@@ -339,12 +339,15 @@ function periodo(s){
   return p;
 }
 
-/* Pedido de virada. Guarda até duas viradas na fila, para o dedo poder ir na frente da cobra. */
+/* Pedido de virada. Guarda até duas viradas na fila, para o dedo poder ir na frente da cobra.
+   Pedir o contrário da última virada ainda na fila é mudar de ideia: troca a virada, em vez de jogar o pedido fora. */
 function vira(s,d){
   if(!DIRS[d]||s.status!=='jogo')return false;
-  const u=s.fila.length?s.fila[s.fila.length-1]:s.dir;
-  if(d===u||d===OPP[u]||s.fila.length>=2)return false;
-  s.fila.push(d);return true;
+  const f=s.fila,n=f.length,u=n?f[n-1]:s.dir;
+  if(d===u)return false;
+  if(d===OPP[u]){if(!n)return false;f[n-1]=d;return true}
+  if(n>=2)return false;
+  f.push(d);return true;
 }
 
 function meta(s){const m=s.cfg.meta;if(!m)return null;return{tipo:m.tipo,n:m.n,feito:Math.min(m.n,m.tipo==='frutas'?s.comidas:s.abracos)}}
@@ -618,7 +621,7 @@ function salva(){
   try{const t=JSON.stringify(SV);localStorage.setItem(CHAVE,t);salvoOk=localStorage.getItem(CHAVE)===t}catch(e){salvoOk=false}
   $('salvo').textContent=salvoOk?'Jogo salvo neste aparelho':'Este navegador não está guardando o jogo';
 }
-const vibra=p=>{try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+const vibra=p=>{try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}};
 const sorte=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- Som: tudo sintetizado, criado só depois do primeiro toque. Falha de áudio nunca derruba o jogo. ---------- */
@@ -984,15 +987,18 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 function tema(){if(!S)return TEMAS.quintal;if(S.cfg.semfim)return TEMAS.semfim;return TEMAS[lugarDe(S.cfg.id).id]}
+/* A fase 6 não tem dica própria: em tela de toque, ensina a virar sem levantar o dedo. */
+const TOQUE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const dicaDe=cfg=>cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
 function comeca(cfg,noite){
   noiteAgora=!!noite;
   S=Sim.cria(cfg,PASSO?12345:(Math.random()*2147483647)|0,{noite:noiteAgora});
-  esperando=true;pausado=false;fim=null;acc=0;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;
+  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;
   angCab=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
   mostra('t-jogo');$('veu').hidden=true;
   const m=Sim.meta(S);
   $('m-ico').innerHTML=cfg.semfim?'':ICO[m.tipo==='frutas'?'laranja':'coracao'];
-  $('dica').innerHTML='<b>'+(cfg.semfim?'Sem fim':'Fase '+cfg.id+' · '+cfg.nome)+'</b><span id="dica2">'+(cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(cfg.dica||'Deslize para começar.'))+'</span>';
+  $('dica').innerHTML='<b>'+(cfg.semfim?'Sem fim':'Fase '+cfg.id+' · '+cfg.nome)+'</b><span id="dica2">'+(cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
   $('dedo').hidden=cfg.id!==1||Sim.feita(SV,1);
   hud();ajusta();
 }
@@ -1024,17 +1030,19 @@ function pintaFundo(cw,ch){
 const PX=k=>({x:PAD+(k.x+.5)*U,y:PAD+(k.y+.5)*U});
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 
-function pecasCobra(k){
+/* k: avanço da cabeça neste passo. kr: avanço do rabo (só difere de k depois de uma virada na casa da cabeça). */
+function pecasCobra(k,kr){
   const c=S.cobra,n=c.length,mv=S.moveu&&k<1,pecas=[];let cur=[];
+  const de=mv?(desvio?desvio.cab:PX(c[1])):null;
   for(let i=0;i<n;i++){
     const g=c[i];
-    cur.push(i===0&&mv&&!g.de?mix(PX(c[1]),PX(g),k):PX(g));
-    if(g.de&&i<n-1){pecas.push(cur);cur=[i===0&&mv?mix(PX(c[1]),PX(g.de),k):PX(g.de)]}
+    cur.push(i===0&&mv&&!g.de?mix(de,PX(g),k):PX(g));
+    if(g.de&&i<n-1){pecas.push(cur);cur=[i===0&&mv?mix(de,PX(g.de),k):PX(g.de)]}
   }
   if(mv&&S.rabo){
     const u=c[n-1];
-    if(u.de){pecas.push(cur);cur=[PX(u.de),mix(PX(S.rabo),PX(u.de),k)]}
-    else cur.push(mix(PX(S.rabo),PX(u),k));
+    if(u.de){pecas.push(cur);cur=[PX(u.de),mix(PX(S.rabo),PX(u.de),kr)]}
+    else cur.push(mix(PX(S.rabo),PX(u),kr));
   }
   pecas.push(cur);return pecas;
 }
@@ -1080,12 +1088,40 @@ function evento(e){
   else if(e.t==='nasce')nasc[e.x+','+e.y]=agora;
   else if(e.t==='chega'){for(const b of S.bichos)if(b.id===e.id){const p=PX(b);nasc['b'+b.id]=agora;solta('po',p.x,p.y,8,{cor:'#fff',v:50,vm:.5})}}
 }
-function tique(){
-  const ev=Sim.passo(S);
+function depoisDoPasso(ev){
   for(const e of ev)evento(e);
   hud();
   if(S.status!=='jogo')acaba();
   else if(ev.length){const n=Sim.trofeus(SV,S);if(n.length)trofeusNovos(n)}
+}
+/* ---------- Virada na casa onde a cabeça está ----------
+   A cobra só vira no centro de uma casa. Se o pedido chega logo depois de a cabeça passar do centro, a virada vale
+   para a casa que ela acabou de deixar: o último passo é desfeito e refeito já na direção nova, e a cabeça segue em
+   diagonal até o trilho novo, na mesma velocidade. Sem isso ela andaria mais uma casa inteira antes de obedecer.
+   Só vale para um passo reto e sem acontecimento (nada comido, nada abraçado), e só se a virada sai para casa livre. */
+const JANELA=.45;
+let antesPasso=null,desvio=null;
+const perAgora=()=>Sim.periodo(S)*(desvio?desvio.estica:1);
+function tique(){
+  const guarda=PASSO?null:Sim.clona(S),dirA=S.dir,reto=!S.fila.length;
+  desvio=null;
+  const ev=Sim.passo(S);
+  antesPasso=guarda&&reto&&S.moveu&&S.status==='jogo'&&S.dir===dirA&&!S.cobra[0].de&&ev.every(e=>e.t==='anda'||e.t==='pulo')?guarda:null;
+  depoisDoPasso(ev);
+}
+function viraNaCasa(d){
+  if(!antesPasso||desvio||S.fila.length||d===S.dir||d===Sim.OPP[S.dir])return false;
+  const k0=acc/Sim.periodo(S);
+  if(k0>=JANELA)return false;
+  const T=Sim.clona(antesPasso);
+  if(!Sim.vira(T,d))return false;
+  const ev=Sim.passo(T);
+  if(!T.moveu||T.dir!==d||T.status==='morreu')return false;
+  const cab=mix(PX(S.cobra[1]),PX(S.cobra[0]),k0),alvo=PX(T.cobra[0].de||T.cobra[0]);
+  S=T;antesPasso=null;acc=0;
+  desvio={cab,k0,estica:Math.max(1,Math.hypot(alvo.x-cab.x,alvo.y-cab.y)/U)};
+  depoisDoPasso(ev.filter(e=>e.t!=='anda'&&e.t!=='pulo')); /* galinha e sapo já fizeram barulho neste passo */
+  return true;
 }
 function acaba(){
   fim=S.status;
@@ -1139,23 +1175,33 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&tela==='t-
 /* ---------- Toque: deslizar em qualquer lugar da tela. O dedo não precisa levantar para virar de novo. ---------- */
 function manda(d){
   if(tela!=='t-jogo'||!S||fim||pausado)return;
-  if(esperando){esperando=false;acc=PASSO?0:Sim.periodo(S);$('dedo').hidden=true;if(!S.cfg.dica&&!S.cfg.semfim)$('dica2').textContent=''}
-  Sim.vira(S,d);
+  if(esperando){esperando=false;acc=PASSO?0:Sim.periodo(S);$('dedo').hidden=true;if(!dicaDe(S.cfg)&&!S.cfg.semfim)$('dica2').textContent=''}
+  if(!PASSO&&viraNaCasa(d))return;
+  const ok=Sim.vira(S,d);
   if(PASSO)tique();
+  else if(ok&&!S.moveu)acc=perAgora(); /* parada no susto ou atrás de um bicho: vira já no próximo quadro */
 }
+/* Quem levanta o dedo e desliza de novo a cada virada não pode esperar: o primeiro deslize de um toque vale com
+   pouco caminho (LIM1), e um deslize curto e rápido, que termina antes disso, vale na hora de soltar (LIMSOLTA).
+   Para virar de novo sem levantar o dedo o caminho é maior (LIM), para um tremor não virar a cobra. */
 let dedo=null;
-const LIM=16;
+const LIM=16,LIM1=10,LIMSOLTA=8;
 const tj=$('t-jogo');
-tj.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!$('veu').hidden)return;dedo={id:e.pointerId,x:e.clientX,y:e.clientY,virou:false};try{tj.setPointerCapture(e.pointerId)}catch(_){}});
-tj.addEventListener('pointermove',e=>{
-  if(!dedo||e.pointerId!==dedo.id)return;
+function desliza(e,lim){
   const dx=e.clientX-dedo.x,dy=e.clientY-dedo.y;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<LIM)return;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<lim)return;
   manda(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));
   dedo.x=e.clientX;dedo.y=e.clientY;dedo.virou=true;
+}
+tj.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!$('veu').hidden)return;dedo={id:e.pointerId,x:e.clientX,y:e.clientY,virou:false};try{tj.setPointerCapture(e.pointerId)}catch(_){}});
+tj.addEventListener('pointermove',e=>{if(dedo&&e.pointerId===dedo.id)desliza(e,dedo.virou?LIM:LIM1)});
+tj.addEventListener('pointerup',e=>{
+  if(!dedo||e.pointerId!==dedo.id)return;
+  if(!dedo.virou)desliza(e,LIMSOLTA);
+  if(PASSO&&!dedo.virou&&tela==='t-jogo'&&S&&!fim&&!pausado&&!esperando)tique();
+  dedo=null;
 });
-const solto=e=>{if(!dedo||e.pointerId!==dedo.id)return;if(PASSO&&!dedo.virou&&tela==='t-jogo'&&S&&!fim&&!pausado&&!esperando)tique();dedo=null};
-tj.addEventListener('pointerup',solto);tj.addEventListener('pointercancel',solto);
+tj.addEventListener('pointercancel',e=>{if(dedo&&e.pointerId===dedo.id)dedo=null});
 tj.addEventListener('touchmove',e=>{if($('veu').hidden)e.preventDefault()},{passive:false});
 const TECLA={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R',w:'U',s:'D',a:'L',d:'R',W:'U',S:'D',A:'L',D:'R'};
 window.addEventListener('keydown',e=>{
@@ -1183,7 +1229,7 @@ function desenhaJogo(dt){
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cv.width,cv.height);
   if(treme>0){c.translate((Math.random()-.5)*treme*7,(Math.random()-.5)*treme*7);treme=Math.max(0,treme-dt*2.6)}
   c.drawImage(fundo,0,0,cv.width/dpr,cv.height/dpr);
-  const per=Sim.periodo(S),k=PASSO||esperando?1:Math.min(1,acc/per),kb=k*k*(3-2*k);
+  const per=perAgora(),k=PASSO||esperando?1:Math.min(1,acc/per),kr=desvio?desvio.k0+(1-desvio.k0)*k:k,kb=kr*kr*(3-2*kr);
   /* espaço abraçado: pisca em rosa */
   for(const f of flashes){
     const a=1-f.v/f.vm;c.fillStyle='rgba(236,100,133,'+(.55*a).toFixed(3)+')';
@@ -1206,7 +1252,7 @@ function desenhaJogo(dt){
   }
   /* a Jurema */
   const quente=S.pimenta>0,cor=quente?QUENTE:COBRA,morta=S.status==='morreu';
-  const pecas=pecasCobra(k).map(suaviza),A=amostra(pecas,U*.07);
+  const pecas=pecasCobra(k,kr).map(suaviza),A=amostra(pecas,U*.07);
   pintaCorpo(c,A,U,t,cor,morta?0:esperando?.5:1);
   for(const p of S.portais){let usa=false;for(const g of S.cobra)if((g.x===p.x&&g.y===p.y)||(g.de&&g.de.x===p.x&&g.de.y===p.y)){usa=true;break}if(usa){const q=PX(p);dBoca(c,q.x,q.y,U)}}
   const hp=pecas[0][0],alvoAng=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
@@ -1271,7 +1317,7 @@ function quadro(a){
   if(tela==='t-jogo'&&S){
     if(!PASSO&&!esperando&&!pausado){
       acc+=dt*1000;
-      if(!fim){let per=Sim.periodo(S),n=0;while(acc>=per&&!fim&&n++<3){acc-=per;tique();per=Sim.periodo(S)}}
+      if(!fim){let per=perAgora(),n=0;while(acc>=per&&!fim&&n++<3){acc-=per;tique();per=perAgora()}}
     }
     if(!pausado)anda(dt);
     desenhaJogo(dt);
