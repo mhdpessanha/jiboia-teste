@@ -202,7 +202,7 @@ body.noite .estrelas div.s i{color:#B8C7FF}
 /* ===== Simulação pura: sem tela, sem relógio, sem sorteio fora da semente. Roda igual no navegador e no Node. ===== */
 const Sim=(()=>{
 'use strict';
-const VERSAO=1;
+const VERSAO=3;
 const DIRS={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},OPP={U:'D',D:'U',L:'R',R:'L'},ORD=['U','R','D','L'];
 const DX=[0,1,0,-1],DY=[-1,0,1,0];
 const TIPOS={c:'caramujo',g:'galinha',s:'sapo',K:'capivara'},FRUTAS={o:'laranja',p:'pimenta',j:'jilo'};
@@ -274,6 +274,23 @@ const LUGARES=[
 const SEMFIM={id:0,nome:'Sem fim',semfim:true,dir:'R',len:4,frutas:2,periodo:215,graca:1,
   mapa:['...........','...........','...........','..#.....#..','...........','...........','.....S.....','...........','...........','..#.....#..','...........','...........','...........']};
 
+/* Quintal do dia: um Sem fim com pedras sorteadas pela data (número AAAAMMDD), igual para todo mundo naquele dia.
+   As pedras ficam espelhadas nos quatro cantos, longe da cerca, do meio e umas das outras: nunca fecham um beco.
+   A data também é a semente da partida, então frutas e bichos chegam iguais para todos. */
+function doDia(d){
+  d=d|0;let r=Math.imul(d,0x9E3779B1)|0;
+  const rd=()=>{r=(r+0x6D2B79F5)|0;let t=Math.imul(r^(r>>>15),1|r);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+  const W=11,H=13,g=[];for(let y=0;y<H;y++)g.push(new Array(W).fill('.'));
+  const n=2+Math.floor(rd()*3),ps=[];let guarda=0;
+  while(ps.length<n&&guarda++<200){
+    const x=1+Math.floor(rd()*4),y=1+Math.floor(rd()*5);
+    if(ps.every(q=>Math.max(Math.abs(q[0]-x),Math.abs(q[1]-y))>=2))ps.push([x,y]);
+  }
+  for(const q of ps){const x=q[0],y=q[1];g[y][x]=g[y][W-1-x]=g[H-1-y][x]=g[H-1-y][W-1-x]='#'}
+  g[6][5]='S';
+  return{id:0,nome:'Quintal do dia',semfim:true,dia:d,dir:'R',len:4,frutas:2+(rd()<.35?1:0),periodo:215,graca:1,mapa:g.map(l=>l.join(''))};
+}
+
 /* Troféus. Os secretos não aparecem no álbum antes da hora; os com `depois` só mostram o nome quando a fase
    indicada estiver concluída, para não entregar o que ainda vem. */
 const TROFEUS=[
@@ -285,13 +302,15 @@ const TROFEUS=[
  {id:'comprida',nome:'Comprida',desc:'Chegou a 30 gomos de jiboia.'},
  {id:'semfim1',nome:'Sem fim, com começo',desc:'Fez 500 pontos no Sem fim.',depois:6},
  {id:'semfim2',nome:'Sem fim mesmo',desc:'Fez 2000 pontos no Sem fim.',depois:6},
+ {id:'dia3',nome:'Freguesa',desc:'Jogou o Quintal do dia em três dias diferentes.',secreto:true},
  {id:'estrelas',nome:'Céu cheio',desc:'Pegou todas as estrelas de dia.'},
  {id:'noite',nome:'Coruja',desc:'Terminou todas as fases à noite.',secreto:true},
  {id:'triplo',nome:'Abraço de urso',desc:'Três bichos num abraço só.',secreto:true},
  {id:'cesta',nome:'Salada de frutas',desc:'Abraçou três frutas de uma vez.',secreto:true},
  {id:'medrosa',nome:'Coração na boca',desc:'Venceu uma fase com cinco sustos.',secreto:true},
  {id:'jilo',nome:'Alguém gosta de jiló',desc:'Comeu três jilós numa partida só.',secreto:true},
- {id:'cocegas',nome:'Cócegas',desc:'Fez cócegas na Jurema.',secreto:true}
+ {id:'cocegas',nome:'Cócegas',desc:'Fez cócegas na Jurema.',secreto:true},
+ {id:'vagalume',nome:'Luz acesa',desc:'Abraçou um vaga-lume. Acendeu tudo.',secreto:true}
 ];
 
 function rnd(s){s.rs=(s.rs+0x6D2B79F5)|0;let t=Math.imul(s.rs^(s.rs>>>15),1|s.rs);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}
@@ -307,7 +326,7 @@ function cria(cfg,seed,opc){
   const s={v:VERSAO,W,H,cfg,noite:!!opc.noite,pedra:new Uint8Array(W*H),cobra:[],dir:cfg.dir||'R',fila:[],cresce:0,rabo:null,moveu:false,
     frutas:[],bichos:[],portais:[],tick:0,tempo:0,pts:0,comidas:0,abracos:0,sustos:0,medo:0,pimenta:0,jilos:0,
     status:'jogo',causa:'',rs:(seed|0)||7,nid:1,maiorAbraco:0,maiorCesta:0,maiorTam:0,prox:18,proxP:0,ev:[],
-    graca:cfg.graca!=null?cfg.graca:(opc.noite?1:2)};
+    vagas:[],vaga:0,luz:0,proxV:8,graca:cfg.graca!=null?cfg.graca:2};
   let hx=-1,hy=-1;const pares={};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const ch=m[y][x];
@@ -328,12 +347,13 @@ function cria(cfg,seed,opc){
   return s;
 }
 
-/* Milissegundos entre dois passos. */
+/* Milissegundos entre dois passos. Assustada, a Jurema não corre: a pimenta não encurta o tempo de reagir ao susto.
+   À noite o passo é um pouco mais curto; o desafio de verdade é o escuro, que é coisa da tela. */
 function periodo(s){
   let p=s.cfg.periodo||220;
   if(s.cfg.semfim)p=Math.max(125,p-1.2*s.comidas-3*s.abracos);
-  if(s.noite)p*=.82;
-  if(s.pimenta>0)p*=.62;
+  if(s.noite)p*=.9;
+  if(s.pimenta>0&&!s.medo)p*=.62;
   return p;
 }
 
@@ -349,7 +369,8 @@ function vira(s,d){
 }
 
 function meta(s){const m=s.cfg.meta;if(!m)return null;return{tipo:m.tipo,n:m.n,feito:Math.min(m.n,m.tipo==='frutas'?s.comidas:s.abracos)}}
-function par(cfg,noite){return Math.round((cfg.par||60)*(noite?.85:1))}
+/* No escuro leva mais tempo achar as coisas: a estrela de rapidez da noite dá folga. */
+function par(cfg,noite){return Math.round((cfg.par||60)*(noite?1.3:1))}
 /* Estrelas em bits: 1 concluiu, 2 foi rápida, 4 não levou susto. */
 function estrelas(s){if(s.status!=='venceu')return 0;return 1|(s.tempo/1000<=par(s.cfg,s.noite)?2:0)|(s.sustos===0?4:0)}
 
@@ -409,7 +430,7 @@ function repoe(s,ev){
 /* O abraço: todo espaço pequeno que a cobra fecha (sozinha ou com ajuda de cerca e pedra) e que não seja maior
    que ela. Bicho e fruta lá dentro são abraçados. */
 function abracos(s,ev){
-  if(!s.bichos.length&&!s.frutas.length)return;
+  if(!s.bichos.length&&!s.frutas.length&&!s.vagas.length)return;
   const W=s.W,H=s.H,N=W*H,g=new Int16Array(N),c=s.cobra;
   for(let i=0;i<N;i++)if(s.pedra[i])g[i]=-1;
   for(const k of c)g[k.y*W+k.x]=-2;
@@ -439,7 +460,8 @@ function abracos(s,ev){
       if(ok)bs.push(b);
     }
     for(const f of s.frutas)if(g[f.y*W+f.x]===id)fs.push(f);
-    if(!bs.length&&!fs.length)continue;
+    const vs=s.vagas.filter(v=>g[v.y*W+v.x]===id);
+    if(!bs.length&&!fs.length&&!vs.length)continue;
     const dobro=s.pimenta>0?2:1;
     if(bs.length){
       s.bichos=s.bichos.filter(b=>bs.indexOf(b)<0);
@@ -449,6 +471,10 @@ function abracos(s,ev){
     if(fs.length>s.maiorCesta)s.maiorCesta=fs.length;
     ev.push({t:'abraco',bichos:bs.map(b=>({id:b.id,t:b.t,x:b.x,y:b.y,w:b.w,olha:b.olha})),frutas:fs.length,cel:cp.cel});
     for(const f of fs)come(s,s.frutas.indexOf(f),ev,true);
+    if(vs.length){
+      s.vagas=s.vagas.filter(v=>vs.indexOf(v)<0);s.vaga+=vs.length;s.luz=LUZ;s.proxV=s.tick+LUZ+12;
+      ev.push({t:'luz',vagas:vs.map(v=>({x:v.x,y:v.y}))});
+    }
   }
 }
 
@@ -499,6 +525,25 @@ function moveBichos(s,ev){
   }
 }
 
+/* Vaga-lumes: só de noite, um por vez. Voam por cima de tudo e não atrapalham ninguém. Abraçado, o vaga-lume
+   acende o quintal inteiro por LUZ passos; o próximo só chega um tempo depois de a luz acabar. */
+const LUZ=60;
+function moveVagas(s,ev){
+  for(const v of s.vagas){
+    v.px=v.x;v.py=v.y;
+    if(v.cd>0){v.cd--;continue}
+    v.cd=2;
+    if(rnd(s)<.45)continue;
+    const k=Math.floor(rnd(s)*4),x=v.x+DX[k],y=v.y+DY[k];
+    if(dentro(s,x,y)&&!s.pedra[y*s.W+x]){v.x=x;v.y=y}
+  }
+  if(!s.vagas.length&&!s.luz&&s.tick>=s.proxV){
+    const p=sorteia(s,5);
+    if(p){s.vagas.push({id:s.nid++,x:p.x,y:p.y,px:p.x,py:p.y,cd:2});ev.push({t:'vaga',x:p.x,y:p.y})}
+    else s.proxV=s.tick+6;
+  }
+}
+
 /* Um passo do jogo. Devolve a lista de acontecimentos, para a tela animar e tocar som. */
 function passo(s){
   const ev=s.ev=[];
@@ -531,8 +576,10 @@ function passo(s){
   }
   abracos(s,ev);
   moveBichos(s,ev);
+  if(s.noite)moveVagas(s,ev);
   s.tick++;s.tempo+=per;
   if(s.pimenta>0)s.pimenta--;
+  if(s.luz>0)s.luz--;
   if(c.length>s.maiorTam)s.maiorTam=c.length;
   const m=meta(s);
   if(m&&m.feito>=m.n){s.status='venceu';ev.push({t:'vence'})}
@@ -544,19 +591,29 @@ function clona(s){
   const n=Object.assign({},s);
   n.cobra=s.cobra.map(k=>k.de?{x:k.x,y:k.y,de:k.de}:{x:k.x,y:k.y});
   n.fila=s.fila.slice();n.frutas=s.frutas.map(f=>({x:f.x,y:f.y,t:f.t}));
-  n.bichos=s.bichos.map(b=>Object.assign({},b));n.ev=[];n.rabo=null;
+  n.bichos=s.bichos.map(b=>Object.assign({},b));n.vagas=s.vagas.map(v=>Object.assign({},v));n.ev=[];n.rabo=null;
   return n;
 }
 
 /* ----- Jogo salvo ----- */
-function novoSave(){return{v:VERSAO,fases:{},noite:{},semfim:{rec:0,jogos:0},trofeus:{},visto:{},som:2}}
+/* fases e noite, por fase: e estrelas (bits), t melhor tempo (ms), n partidas terminadas, g vitórias, m soma dos
+   tempos das vitórias (ms). n, g e m existem para calibrar a estrela de rapidez com tempos de gente.
+   dia: o Quintal do dia. d é a data do último dia jogado, rec e jogos valem só para esse dia; dias conta em
+   quantos dias diferentes a pessoa jogou e melhor é o maior resultado de todos os dias. */
+function novoSave(){return{v:VERSAO,fases:{},noite:{},semfim:{rec:0,jogos:0},dia:{d:0,rec:0,jogos:0,dias:0,melhor:0},trofeus:{},visto:{},som:2}}
 /* Aceita qualquer jogo salvo antigo e devolve um no formato atual. Versões novas acrescentam passos aqui. */
 function migra(o){
   const s=novoSave();
   if(!o||typeof o!=='object'||!(o.v>=1))return s;
-  const tab=(de,para)=>{if(de&&typeof de==='object')for(const k in de){const a=de[k],id=+k;if(a&&fase(id))para[id]={e:(a.e|0)&7,t:Math.max(0,+a.t||0)}}};
+  /* até a versão 2 só havia estrelas e melhor tempo: quem já venceu a fase entra com uma partida, uma vitória e esse tempo */
+  const num=v=>Math.max(0,Math.floor(+v||0));
+  const tab=(de,para)=>{if(de&&typeof de==='object')for(const k in de){const a=de[k],id=+k;if(a&&fase(id)){
+    const e=(a.e|0)&7,t=Math.max(0,+a.t||0),g=a.g!=null?num(a.g):e&1,n=Math.max(g,a.n!=null?num(a.n):g),m=a.m!=null?num(a.m):g?Math.round(t):0;
+    para[id]={e,t,n,g,m}}}};
   tab(o.fases,s.fases);tab(o.noite,s.noite);
   if(o.semfim){s.semfim.rec=Math.max(0,+o.semfim.rec||0);s.semfim.jogos=Math.max(0,+o.semfim.jogos||0)}
+  /* versão 1 não tinha o Quintal do dia */
+  if(o.dia&&typeof o.dia==='object')for(const k in s.dia)s.dia[k]=Math.max(0,Math.floor(+o.dia[k]||0));
   if(o.trofeus)for(const t of TROFEUS)if(o.trofeus[t.id])s.trofeus[t.id]=1;
   if(o.visto&&typeof o.visto==='object')for(const k in o.visto)if(o.visto[k])s.visto[k]=1;
   if(o.som===0||o.som===1||o.som===2)s.som=o.som;
@@ -574,11 +631,18 @@ function totalEstrelas(sv,noite){let n=0;const t=noite?sv.noite:sv.fases;for(con
 /* Anota no jogo salvo o fim de uma partida. */
 function registra(sv,s){
   const r={e:0,antes:0,rec:false};
-  if(s.cfg.semfim){sv.semfim.jogos++;if(s.pts>sv.semfim.rec){sv.semfim.rec=s.pts;r.rec=true}}
-  else if(s.status==='venceu'){
-    const tab=s.noite?sv.noite:sv.fases,id=s.cfg.id,a=tab[id]||{e:0,t:0};
-    r.antes=a.e;r.e=estrelas(s);a.e|=r.e;
-    const t=Math.round(s.tempo);if(!a.t||t<a.t)a.t=t;
+  if(s.cfg.dia){
+    const D=sv.dia;if(D.d!==s.cfg.dia){D.d=s.cfg.dia;D.rec=0;D.jogos=0;D.dias++}
+    D.jogos++;if(s.pts>D.rec){D.rec=s.pts;r.rec=true}if(s.pts>D.melhor)D.melhor=s.pts;
+  }else if(s.cfg.semfim){sv.semfim.jogos++;if(s.pts>sv.semfim.rec){sv.semfim.rec=s.pts;r.rec=true}}
+  else{
+    const tab=s.noite?sv.noite:sv.fases,id=s.cfg.id,a=tab[id]||{e:0,t:0,n:0,g:0,m:0};
+    a.n++;
+    if(s.status==='venceu'){
+      r.antes=a.e;r.e=estrelas(s);a.e|=r.e;
+      const t=Math.round(s.tempo);if(!a.t||t<a.t)a.t=t;
+      a.g++;a.m+=t;
+    }
     tab[id]=a;
   }
   return r;
@@ -587,15 +651,28 @@ function registra(sv,s){
 function trofeus(sv,s){
   const tem={
     abraco1:s.abracos>=1,duplo:s.maiorAbraco>=2,triplo:s.maiorAbraco>=3,cesta:s.maiorCesta>=3,
-    comprida:s.maiorTam>=30,jilo:s.jilos>=3,medrosa:s.status==='venceu'&&s.sustos>=5,
+    comprida:s.maiorTam>=30,jilo:s.jilos>=3,medrosa:s.status==='venceu'&&s.sustos>=5,vagalume:s.vaga>=1,
     quintal:LUGARES[0].fases.every(i=>feita(sv,i)),pomar:LUGARES[1].fases.every(i=>feita(sv,i)),brejo:LUGARES[2].fases.every(i=>feita(sv,i)),
     estrelas:FASES.every(f=>sv.fases[f.id]&&sv.fases[f.id].e===7),
     noite:FASES.every(f=>feita(sv,f.id,true)),
-    semfim1:!!s.cfg.semfim&&s.pts>=500,semfim2:!!s.cfg.semfim&&s.pts>=2000
+    semfim1:!!s.cfg.semfim&&s.pts>=500,semfim2:!!s.cfg.semfim&&s.pts>=2000,dia3:sv.dia.dias>=3
   };
   const novos=[];
   for(const t of TROFEUS)if(tem[t.id]&&!sv.trofeus[t.id]){sv.trofeus[t.id]=1;novos.push(t)}
   return novos;
+}
+/* Tempos para calibrar: uma linha de texto com, por fase, partidas/vitórias/melhor tempo/tempo médio (em segundos),
+   de dia (D) e de noite (N), mais o Sem fim (SF recorde/partidas) e o Quintal do dia (QD melhor/dias).
+   Não leva nome nem nada do aparelho. leTempos acha essas linhas no meio de qualquer texto colado. */
+function tempos(sv){
+  const lado=t=>FASES.map(f=>{const a=t[f.id];return a&&a.n?f.id+':'+a.n+'/'+a.g+'/'+(a.t/1000).toFixed(1)+'/'+(a.g?(a.m/a.g/1000).toFixed(1):'0'):''}).filter(Boolean).join(' ');
+  return'ENROLADA-TEMPOS 1 D '+lado(sv.fases)+' N '+lado(sv.noite)+' SF '+sv.semfim.rec+'/'+sv.semfim.jogos+' QD '+sv.dia.melhor+'/'+sv.dia.dias;
+}
+function leTempos(txt){
+  const sai=[],re=/ENROLADA-TEMPOS\s+1\s+D\s([^N]*)N\s([^S]*)SF\s+(\d+)\/(\d+)\s+QD\s+(\d+)\/(\d+)/g;let m;
+  const lado=t=>{const o={};for(const p of t.trim().split(/\s+/)){const q=/^(\d+):(\d+)\/(\d+)\/([\d.]+)\/([\d.]+)$/.exec(p);if(q&&fase(+q[1]))o[+q[1]]={n:+q[2],g:+q[3],t:+q[4],m:+q[5]}}return o};
+  while((m=re.exec(String(txt))))sai.push({dia:lado(m[1]),noite:lado(m[2]),semfim:{rec:+m[3],jogos:+m[4]},qd:{melhor:+m[5],dias:+m[6]}});
+  return sai;
 }
 function ganha(sv,id){for(const t of TROFEUS)if(t.id===id&&!sv.trofeus[id]){sv.trofeus[id]=1;return t}return null}
 
@@ -625,8 +702,8 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,DIRS,OPP,FASES,LUGARES,SEMFIM,TROFEUS,fase,cria,passo,vira,periodo,meta,par,estrelas,clona,
-  novoSave,migra,feita,liberada,terminou,totalEstrelas,registra,trofeus,ganha,bichoEm,portalEm,gesto};
+return{VERSAO,DIRS,OPP,FASES,LUGARES,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,meta,par,estrelas,clona,
+  novoSave,migra,feita,liberada,terminou,totalEstrelas,registra,trofeus,ganha,tempos,leTempos,bichoEm,portalEm,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
 </script>
@@ -647,6 +724,9 @@ function salva(){
 }
 const vibra=p=>{try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}};
 const sorte=a=>a[Math.floor(Math.random()*a.length)];
+/* A data de hoje no relógio do aparelho, como número AAAAMMDD, e por extenso curto (18/12). */
+const hoje=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const dataBr=d=>String(d%100).padStart(2,'0')+'/'+String(Math.floor(d/100)%100).padStart(2,'0');
 
 /* ---------- Som: tudo sintetizado, criado só depois do primeiro toque. Falha de áudio nunca derruba o jogo. ---------- */
 const Som=(()=>{
@@ -730,7 +810,8 @@ const Som=(()=>{
     jilo:t=>nota(380,t,.26,'sawtooth',.06,170),
     esbarra:t=>nota(240,t,.07,'triangle',.08,200),
     trofeu:t=>{nota(880,t,.12,'triangle',.12);nota(1320,t+.1,.25,'triangle',.12)},
-    cocegas:t=>{for(let i=0;i<6;i++)nota(i%2?900:1150,t+i*.07,.06,'triangle',.1)}
+    cocegas:t=>{for(let i=0;i<6;i++)nota(i%2?900:1150,t+i*.07,.06,'triangle',.1)},
+    luz:t=>{[784,1047,1319,1568,2093].forEach((f,i)=>{nota(f,t+i*.06,.4,'sine',.09);nota(f*1.5,t+i*.06+.03,.25,'triangle',.03)})}
   };
   function fx(n,folga){
     if(!ctx||!SV.som||ctx.state!=='running'||!FX[n])return;
@@ -933,7 +1014,7 @@ function pintaCabeca(c,x,y,ang,u,t,o){
 let tela='t-inicio',S=null,noiteAgora=false,modoNoite=false,esperando=false,pausado=false,fim=null,acc=0;
 let U=32,dpr=1,fundo=null,angCab=0,felizAte=0,treme=0,agora=0;
 const PAD=9;
-let parts=[],flashes=[],fantasmas=[],nasc={},filaAviso=[],avisoOn=false;
+let parts=[],flashes=[],fantasmas=[],nasc={},filaAviso=[],avisoOn=false,breu=null,escuro=0;
 const cv=$('cv'),cx=cv.getContext('2d');
 
 function mostra(id){
@@ -979,6 +1060,7 @@ function abreMapa(){
     h+='</div></section>';
   }
   if(Sim.feita(SV,6))h+='<button class="linha" data-a="semfim"><div><b>Sem fim'+(SV.visto.semfim?'':'<span class="novo">novo</span>')+'</b><span>'+(SV.semfim.rec?'Recorde: '+SV.semfim.rec+' pontos':'Até onde a Jurema aguenta?')+'</span></div><em>Jogar</em></button>';
+  if(SV.semfim.jogos>0||SV.dia.dias>0){const d=hoje(),r=SV.dia.d===d?SV.dia.rec:0;h+='<button class="linha" data-a="dia"><div><b>Quintal do dia'+(SV.visto.dia?'':'<span class="novo">novo</span>')+'</b><span>'+dataBr(d)+' · '+(r?'seu melhor: '+r+' pontos':'igual para todo mundo')+'</span></div><em>Jogar</em></button>'}
   const nt=Object.keys(SV.trofeus).length;
   if(nt)h+='<button class="linha" data-a="album"><div><b>Álbum</b><span>'+nt+(nt===1?' troféu':' troféus')+'</span></div><em>Ver</em></button>';
   $('mp-lista').innerHTML=h;
@@ -988,6 +1070,7 @@ $('mp-lista').addEventListener('click',ev=>{
   if(b.dataset.f)comeca(Sim.fase(+b.dataset.f),modoNoite&&Sim.terminou(SV));
   else if(b.dataset.n){modoNoite=b.dataset.n==='1';if(modoNoite)SV.visto.noite=1;abreMapa()}
   else if(b.dataset.a==='semfim'){SV.visto.semfim=1;comeca(Sim.SEMFIM,false)}
+  else if(b.dataset.a==='dia'){SV.visto.dia=1;comeca(Sim.doDia(hoje()),false)}
   else if(b.dataset.a==='album')abreAlbum();
 });
 function abreAlbum(){
@@ -998,7 +1081,17 @@ function abreAlbum(){
     else if(t.secreto||(t.depois&&!Sim.feita(SV,t.depois)))h+='<div class="trofeu falta"><i>?</i><div><b>Troféu secreto</b><span>Surpresa.</span></div></div>';
     else h+='<div class="trofeu falta"><i>★</i><div><b>'+t.nome+'</b><span>'+t.desc+'</span></div></div>';
   }
+  /* Para quem está ajudando a testar: manda os tempos de cada fase, que servem para acertar a estrela de rapidez. */
+  if(Sim.feita(SV,6))h+='<button class="linha" data-a="tempos"><div><b>Ajudar a calibrar</b><span>Mande seus tempos para quem fez o jogo. A Jurema agradece.</span></div><em>Copiar</em></button>';
   $('al-conta').textContent=n+' de '+Sim.TROFEUS.length+' troféus';$('al-lista').innerHTML=h;
+}
+$('al-lista').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.a!=='tempos')return;Som.fx('clique');espalha(Sim.tempos(SV),b.querySelector('em'))});
+/* Entrega um texto ao aparelho: folha de compartilhar, se houver; senão copia. */
+function espalha(txt,onde){
+  try{
+    if(navigator.share)navigator.share({text:txt}).catch(()=>{});
+    else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{onde.textContent='Copiado!'},()=>{});
+  }catch(e){}
 }
 $('b-volta').onclick=()=>{Som.fx('clique');abreMapa()};
 $('b-som').onclick=()=>{Som.troca();botaoSom();Som.fx('clique')};
@@ -1010,25 +1103,29 @@ $('b-jurema').onclick=()=>{
 };
 
 /* ---------- Partida ---------- */
-function tema(){if(!S)return TEMAS.quintal;if(S.cfg.semfim)return TEMAS.semfim;return TEMAS[lugarDe(S.cfg.id).id]}
+function tema(){if(!S)return TEMAS.quintal;if(S.cfg.dia)return TEMAS[['quintal','pomar','brejo','semfim'][S.cfg.dia%4]];if(S.cfg.semfim)return TEMAS.semfim;return TEMAS[lugarDe(S.cfg.id).id]}
 /* A fase 6 não tem dica própria: em tela de toque, ensina a virar sem levantar o dedo. */
 const TOQUE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
-const dicaDe=cfg=>cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
+const dicaDe=cfg=>noiteAgora?(cfg.id===1?'Está escuro. A Jurema só enxerga de pertinho.':''):cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
 function comeca(cfg,noite){
+  if(cfg.dia)cfg=Sim.doDia(hoje()); /* "de novo" depois da meia-noite já é o quintal do dia seguinte */
   noiteAgora=!!noite;
-  S=Sim.cria(cfg,PASSO?12345:(Math.random()*2147483647)|0,{noite:noiteAgora});
-  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;
+  S=Sim.cria(cfg,cfg.dia||(PASSO?12345:(Math.random()*2147483647)|0),{noite:noiteAgora});
+  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
   angCab=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
+  falas=[];falaIni='';esbarraT=0;
+  const ch=cfg.semfim?'semfim':noiteAgora?(cfg.id===1?'noite':''):CHEGADA[cfg.id]?cfg.id:'';
+  if(ch&&!SV.visto['fala-'+ch]){falaIni=CHEGADA[ch];SV.visto['fala-'+ch]=1}
   mostra('t-jogo');$('veu').hidden=true;
   const m=Sim.meta(S);
   $('m-ico').innerHTML=cfg.semfim?'':ICO[m.tipo==='frutas'?'laranja':'coracao'];
-  $('dica').innerHTML='<b>'+(cfg.semfim?'Sem fim':'Fase '+cfg.id+' · '+cfg.nome)+'</b><span id="dica2">'+(cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
+  $('dica').innerHTML='<b>'+(cfg.dia?'Quintal do dia · '+dataBr(cfg.dia):cfg.semfim?'Sem fim':'Fase '+cfg.id+' · '+cfg.nome)+'</b><span id="dica2">'+(cfg.dia?'O mesmo quintal para todo mundo, só hoje.':cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
   $('dedo').hidden=cfg.id!==1||Sim.feita(SV,1);
   hud();ajusta();
 }
 function hud(){
   if(!S)return;
-  if(S.cfg.semfim){$('m-txt').textContent=S.pts;$('m-tempo').textContent=SV.semfim.rec?'recorde '+SV.semfim.rec:''}
+  if(S.cfg.semfim){const d=S.cfg.dia,r=d?(SV.dia.d===d?SV.dia.rec:0):SV.semfim.rec;$('m-txt').textContent=S.pts;$('m-tempo').textContent=r?(d?'hoje ':'recorde ')+r:''}
   else{const m=Sim.meta(S);$('m-txt').textContent=m.feito+'/'+m.n;$('m-tempo').textContent=Math.floor(S.tempo/1000)+' s'}
 }
 function ajusta(){
@@ -1038,6 +1135,7 @@ function ajusta(){
   const cw=S.W*U+2*PAD,ch=S.H*U+2*PAD;dpr=Math.min(3,window.devicePixelRatio||1);
   cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.width=cw+'px';cv.style.height=ch+'px';
   pintaFundo(cw,ch);
+  if(noiteAgora){breu=document.createElement('canvas');breu.width=cw;breu.height=ch}
 }
 function pintaFundo(cw,ch){
   fundo=document.createElement('canvas');fundo.width=cv.width;fundo.height=cv.height;
@@ -1086,6 +1184,32 @@ const FRASEFRUTA=['De barriga cheia.','Jiboia vegetariana. Ninguém perguntou.',
 const FRASEFIM={cerca:['A cerca venceu. Por enquanto.','Cerca: 1. Jurema: 0.'],pedra:['Pedra não abraça de volta.','A pedra nem se mexeu.'],corpo:['A Jurema se abraçou. Não era a ideia.','Mordeu o próprio rabo. Não recomenda.']};
 let ultimoBicho='';
 
+/* ---------- Falas: balões curtos, em doses pequenas ----------
+   A Jurema fala uma vez ao chegar em certos pontos do caminho (CHEGADA; fica anotado em SV.visto). Os bichos
+   respondem ao abraço: sempre na primeira vez de cada espécie, de vez em quando depois. E reclamam do esbarrão. */
+const CHEGADA={3:'Olha, um caramujo! Vem cá.',7:'Que cheiro de laranja!',13:'Brejo. Meu pé ia afundar, se eu tivesse pé.',18:'Oi! Posso?',noite:'Quem apagou a luz?',semfim:'Hoje eu abraço até cansar.'};
+const FALA={caramujo:['Hã? Aconteceu alguma coisa?','…','Já acabou?','Eu estava de saída. Desde ontem.'],
+  galinha:['Có! Eu nem te conheço!','Vou contar pra todo mundo.','Có-como assim?','Minhas penas!'],
+  sapo:['Croac. Tá, só hoje.','Eu ia pular. Juro.','Croac.'],capivara:['Tanto faz.','Hm.']};
+const ESBARRA={caramujo:['Com licença.','Sem pressa.'],galinha:['Ei!','Olha a fila!'],sapo:['Olha por onde rasteja.'],capivara:['…']};
+let falas=[],falaIni='',esbarraT=0;
+function fala(txt,x,y,o){o=o||{};falas=falas.filter(f=>!!f.cab!==!!o.cab);falas.push({txt,x,y,cab:!!o.cab,v:-(o.espera||0),vm:o.vm||1.9})}
+/* evita: ponto que o balão não deve cobrir (a cabeça da Jurema, quando quem fala é um bicho). */
+function balao(c,x,y,txt,a,evita){
+  let tam=Math.max(11,Math.round(U*.36));const fonte=()=>{c.font='700 '+tam+'px Nunito,system-ui,sans-serif'};fonte();
+  const larg=S.W*U-6;let w=c.measureText(txt).width+tam*1.1;
+  if(w>larg){tam=Math.max(9,Math.floor(tam*larg/w));fonte();w=Math.min(larg,c.measureText(txt).width+tam*1.1)}
+  const h=tam*1.8,bx=Math.max(PAD+3,Math.min(PAD+S.W*U-w-3,x-w/2)),px=Math.max(bx+h*.5,Math.min(bx+w-h*.5,x));
+  const cabe=q=>q>=PAD+2&&q+h<=PAD+S.H*U-2,tapa=q=>evita&&evita.x>bx-U*.45&&evita.x<bx+w+U*.45&&evita.y>q-U*.45&&evita.y<q+h+U*.45;
+  const ops=[y-U*.6-h,y+U*.6,y-U*1.6-h,y+U*1.6].filter(cabe);
+  const by=ops.find(q=>!tapa(q))??ops[0]??y+U*.6,cima=by<y;
+  c.globalAlpha=a;c.fillStyle='#fff';c.strokeStyle='rgba(28,58,41,.6)';c.lineWidth=1.5;c.lineJoin='round';
+  c.beginPath();if(cima){c.moveTo(px-5,by+h-2);c.lineTo(px,by+h+6);c.lineTo(px+5,by+h-2)}else{c.moveTo(px-5,by+2);c.lineTo(px,by-6);c.lineTo(px+5,by+2)}c.closePath();c.stroke();
+  rr(c,bx,by,w,h,h*.42);c.fill();c.stroke();
+  c.beginPath();if(cima){c.moveTo(px-4,by+h-2);c.lineTo(px,by+h+4.5);c.lineTo(px+4,by+h-2)}else{c.moveTo(px-4,by+2);c.lineTo(px,by-4.5);c.lineTo(px+4,by+2)}c.closePath();c.fill();
+  c.fillStyle='#1C3A29';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,bx+w/2,by+h/2+tam*.06);c.textBaseline='alphabetic';c.globalAlpha=1;
+}
+
 function evento(e){
   const h=PX(S.cobra[0]);
   if(e.t==='come'){
@@ -1101,6 +1225,8 @@ function evento(e){
       for(const b of e.bichos){const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fantasmas.push({b,v:0,vm:.9});solta('cor',p.x,p.y,7*b.w,{v:55,sobe:50,vm:1,tam:.16});ultimoBicho=b.t}
       const p=PX({x:e.bichos[0].x,y:e.bichos[0].y});
       texto(p.x,p.y-U*.7,S.cfg.semfim?'+'+100*e.bichos.length*e.bichos.length*(S.pimenta>0?2:1):e.bichos.length>2?'abraço de urso!':e.bichos.length>1?'abraço coletivo!':'abraço!','#FFE1EA');
+      const b0=e.bichos[0],pool=FALA[b0.t],nova=!SV.visto['fala-'+b0.t];
+      if(pool&&(nova||Math.random()<(S.cfg.semfim?.15:.3))){SV.visto['fala-'+b0.t]=1;const q=PX({x:b0.x+(b0.w-1)/2,y:b0.y+(b0.w-1)/2});fala(nova?pool[0]:sorte(pool),q.x,q.y,{espera:.55})}
     }else if(e.frutas){felizAte=agora+600;for(const i of e.cel){const x=i%S.W,y=(i-x)/S.W,p=PX({x,y});solta('cor',p.x,p.y,1,{v:20,sobe:40,vm:.7,tam:.11})}}
   }else if(e.t==='susto'){if(e.n===1){Som.fx('susto');texto(h.x,h.y-U*.7,'!','#fff');vibra(30)}}
   else if(e.t==='morre'){Som.fx('morre');treme=1;vibra([60,40,90]);solta('estrela',h.x,h.y,6,{v:70,vm:.9,tam:.15,cor:'#FFE58A'})}
@@ -1108,7 +1234,8 @@ function evento(e){
   else if(e.t==='pulo')Som.fx('pulo',120);
   else if(e.t==='anda')Som.fx('galinha',1800);
   else if(e.t==='portal')Som.fx('portal');
-  else if(e.t==='esbarra')Som.fx('esbarra',500);
+  else if(e.t==='esbarra'){Som.fx('esbarra',500);if(agora-esbarraT>6000&&Math.random()<.5){const b=S.bichos.find(x=>x.id===e.id);if(b&&ESBARRA[b.t]){esbarraT=agora;const q=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fala(sorte(ESBARRA[b.t]),q.x,q.y)}}}
+  else if(e.t==='luz'){Som.fx('luz');felizAte=agora+1300;vibra([12,30,12]);texto(h.x,h.y-U*.7,'acendeu!','#F4FFC2');for(const v of e.vagas){const p=PX(v);solta('po',p.x,p.y,14,{cor:'#ECFFA0',v:90,vm:.9,tam:.09})}}
   else if(e.t==='nasce')nasc[e.x+','+e.y]=agora;
   else if(e.t==='chega'){for(const b of S.bichos)if(b.id===e.id){const p=PX(b);nasc['b'+b.id]=agora;solta('po',p.x,p.y,8,{cor:'#fff',v:50,vm:.5})}}
 }
@@ -1151,6 +1278,7 @@ function acaba(){
   fim=S.status;
   const eraFeita=!S.cfg.semfim&&Sim.feita(SV,S.cfg.id,noiteAgora),tinhaTudo=Sim.terminou(SV);
   const r=Sim.registra(SV,S),nov=Sim.trofeus(SV,S);
+  if(S.cfg.semfim&&!S.cfg.dia&&SV.semfim.jogos===1&&!SV.dia.dias)avisa('Novo no mapa: Quintal do dia');
   salva();trofeusNovos(nov);
   let final=false;
   if(fim==='venceu'&&!eraFeita&&!noiteAgora){
@@ -1166,8 +1294,9 @@ function cartaoFim(r,final){
   if(tela!=='t-jogo'||!fim)return;
   const cfg=S.cfg;let h='';
   if(cfg.semfim){
-    h='<h3>'+(r.rec?'Recorde novo!':'Fim do passeio')+'</h3><p class="pontos">'+S.pts+'</p><p class="sub">'+S.abracos+(S.abracos===1?' abraço':' abraços')+' · '+S.comidas+(S.comidas===1?' laranja':' laranjas')+(r.rec?'':' · recorde '+SV.semfim.rec)+'</p>'+
-      '<p class="graca">'+sorte(FRASEFIM[S.causa]||FRASEFIM.cerca)+'</p><div class="acoes"><button class="bt" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button></div>';
+    const d=cfg.dia;
+    h='<h3>'+(r.rec?(d?'Melhor de hoje!':'Recorde novo!'):'Fim do passeio')+'</h3><p class="pontos">'+S.pts+'</p><p class="sub">'+(d?'Quintal do dia · '+dataBr(d)+'<br>':'')+S.abracos+(S.abracos===1?' abraço':' abraços')+' · '+S.comidas+(S.comidas===1?' laranja':' laranjas')+(r.rec||!(d?SV.dia.rec:SV.semfim.rec)?'':' · '+(d?'melhor de hoje '+SV.dia.rec:'recorde '+SV.semfim.rec))+'</p>'+
+      '<p class="graca">'+sorte(FRASEFIM[S.causa]||FRASEFIM.cerca)+'</p><div class="acoes"><button class="bt" data-a="denovo">De novo</button>'+(d?'<div class="duas"><button class="bt leve" data-a="conta">Compartilhar</button><button class="bt leve" data-a="mapa">Mapa</button></div>':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div>';
   }else if(fim==='venceu'){
     const e=r.e,seg=Math.round(S.tempo/100)/10,p=Sim.par(cfg,noiteAgora),prox=Sim.fase(cfg.id+1);
     const frase=final?'O brejo inteiro foi abraçado. De dia. E de noite, quem abraça?':cfg.meta.tipo==='abracos'?sorte(FRASEBICHO[ultimoBicho]||FRASEFRUTA):sorte(FRASEFRUTA);
@@ -1183,7 +1312,7 @@ function cartaoFim(r,final){
 }
 function pausa(){
   if(tela!=='t-jogo'||fim||pausado)return;pausado=true;
-  cartao('<h3>Pausa</h3><p class="sub">'+(S.cfg.semfim?'Sem fim':'Fase '+S.cfg.id+' · '+S.cfg.nome)+'</p><div class="acoes"><button class="bt" data-a="segue">Continuar</button><div class="duas"><button class="bt leve" data-a="denovo">Recomeçar</button><button class="bt leve" data-a="mapa">Mapa</button></div><button class="bt leve" data-a="som">'+NOMESOM[SV.som]+'</button></div>');
+  cartao('<h3>Pausa</h3><p class="sub">'+(S.cfg.dia?'Quintal do dia':S.cfg.semfim?'Sem fim':'Fase '+S.cfg.id+' · '+S.cfg.nome)+'</p><div class="acoes"><button class="bt" data-a="segue">Continuar</button><div class="duas"><button class="bt leve" data-a="denovo">Recomeçar</button><button class="bt leve" data-a="mapa">Mapa</button></div><button class="bt leve" data-a="som">'+NOMESOM[SV.som]+'</button></div>');
 }
 $('b-pausa').onclick=()=>{Som.fx('clique');pausa()};
 $('cartao').addEventListener('click',ev=>{
@@ -1193,13 +1322,19 @@ $('cartao').addEventListener('click',ev=>{
   else if(a==='prox')comeca(Sim.fase(S.cfg.id+1),noiteAgora);
   else if(a==='mapa'){S=null;abreMapa()}
   else if(a==='som'){Som.troca();b.textContent=NOMESOM[SV.som]}
+  else if(a==='conta')conta(b);
 });
+/* Resultado do Quintal do dia em uma linha, para mandar a quem também joga. Sem link e sem nome de ninguém. */
+function conta(b){
+  const txt='Enrolada · Quintal do dia '+dataBr(S.cfg.dia)+' · '+S.pts+' pontos, '+S.abracos+(S.abracos===1?' abraço':' abraços')+'. E você?';
+  espalha(txt,b);
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tela==='t-jogo'&&!esperando&&!fim)pausa()});
 
 /* ---------- Toque: deslizar em qualquer lugar da tela. O dedo não precisa levantar para virar de novo. ---------- */
 function manda(d){
   if(tela!=='t-jogo'||!S||fim||pausado)return;
-  if(esperando){esperando=false;acc=PASSO?0:Sim.periodo(S);$('dedo').hidden=true;if(!dicaDe(S.cfg)&&!S.cfg.semfim)$('dica2').textContent=''}
+  if(esperando){esperando=false;acc=PASSO?0:Sim.periodo(S);$('dedo').hidden=true;if(falaIni){fala(falaIni,0,0,{cab:true,vm:1.3});falas[falas.length-1].v=.2;falaIni=''}if(!dicaDe(S.cfg)&&!S.cfg.semfim)$('dica2').textContent=''}
   if(!PASSO&&viraNaCasa(d))return;
   const ok=Sim.vira(S,d);
   if(PASSO)tique();
@@ -1285,6 +1420,7 @@ function desenhaJogo(dt){
   const trem=S.medo>0?Math.sin(agora/18)*1.3:0;
   pintaCabeca(c,hp.x+trem,hp.y,angCab,U,t,{cor,humor,olhar,lingua,escala:sai});
   if(quente&&Math.random()<dt*14)parts.push({tipo:'po',x:hp.x,y:hp.y,vx:(Math.random()-.5)*30,vy:-30-Math.random()*30,v:0,vm:.5,tam:U*.09,cor:'rgba(255,255,255,.7)'});
+  if(noiteAgora)pintaNoite(c,dt,hp,t,k,kb);
   /* partículas */
   for(const p of parts){
     const q=p.v/p.vm,a=Math.max(0,1-q);
@@ -1296,9 +1432,42 @@ function desenhaJogo(dt){
     else{c.fillStyle=p.cor;bola(c,p.x,p.y,p.tam*(1-q*.5))}
   }
   c.globalAlpha=1;
-  if(noiteAgora){
-    /* vaga-lumes */
-    for(let i=0;i<7;i++){const x=PAD+((Math.sin(t*.21+i*2.1)+1)/2)*S.W*U,y=PAD+((Math.cos(t*.17+i*1.3)+1)/2)*S.H*U,a=.35+.35*Math.sin(t*2+i);c.fillStyle='rgba(255,240,150,'+a.toFixed(2)+')';bola(c,x,y,U*.05);c.fillStyle='rgba(255,240,150,'+(a*.25).toFixed(2)+')';bola(c,x,y,U*.14)}
+  if(esperando&&falaIni)balao(c,hp.x,hp.y,falaIni,1);
+  for(const f of falas)if(f.v>=0)balao(c,f.cab?hp.x:f.x,f.cab?hp.y:f.y,f.txt,Math.max(0,Math.min(1,f.v/.12,(f.vm-f.v)/.3)),f.cab?null:hp);
+}
+/* ---------- Noite: breu, com luz em volta da cabeça, do corpo e dos vaga-lumes ----------
+   O breu é pintado num canvas à parte, na resolução da página (não precisa de mais), e furado onde há luz.
+   No escuro sobra o brilho dos olhos dos bichos e um reflexo nas frutas: dá para saber onde, não o quê. */
+const RLUZ=2.7,RVAGA=1.8;
+function pintaNoite(c,dt,hp,t,k,kb){
+  const alvo=S.status!=='jogo'||S.luz>8?0:S.luz>0?1-S.luz/8:1;
+  escuro+=(alvo-escuro)*Math.min(1,dt*3);
+  const pv=S.vagas.map(v=>{const p=k<1?mix(PX({x:v.px,y:v.py}),PX(v),kb):PX(v);return{x:p.x+Math.sin(t*2.3+v.id)*U*.18,y:p.y+Math.cos(t*1.7+v.id)*U*.14-U*.1,f:v.id}});
+  if(breu&&escuro>.01){
+    const b=breu.getContext('2d');
+    b.globalCompositeOperation='source-over';b.clearRect(0,0,breu.width,breu.height);
+    b.fillStyle='rgba(7,9,28,'+(.94*escuro).toFixed(3)+')';rr(b,PAD,PAD,S.W*U,S.H*U,8);b.fill();
+    b.globalCompositeOperation='destination-out';
+    const fura=(x,y,r,f)=>{const g=b.createRadialGradient(x,y,r*.2,x,y,r);g.addColorStop(0,'rgba(0,0,0,'+f+')');g.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=g;b.beginPath();b.arc(x,y,r,0,6.2832);b.fill()};
+    for(let i=1;i<S.cobra.length;i++){const q=PX(S.cobra[i]);fura(q.x,q.y,U*.8,.4)}
+    fura(hp.x,hp.y,U*RLUZ*(1+.015*Math.sin(t*3)),1);
+    for(const v of pv)fura(v.x,v.y,U*RVAGA,.95);
+    c.drawImage(breu,0,0);
+    /* quanto de escuro há num ponto: 0 dentro de alguma luz, 1 longe de todas */
+    const longe=(x,y)=>{let m=Math.hypot(x-hp.x,y-hp.y)/(U*RLUZ);for(const v of pv)m=Math.min(m,Math.hypot(x-v.x,y-v.y)/(U*RVAGA));return Math.max(0,Math.min(1,(m-.62)*3.5))*escuro};
+    for(const f of S.frutas){const p=PX(f),a=longe(p.x,p.y)*(.4+.3*Math.sin(t*2.4+f.x*2+f.y));if(a>.02){c.fillStyle='rgba(255,236,190,'+a.toFixed(2)+')';bola(c,p.x,p.y,U*.045)}}
+    for(const bi of S.bichos){
+      const o=(bi.w-1)/2,z=PX({x:bi.x+o,y:bi.y+o}),p=bi.mov&&k<1?mix(PX({x:bi.px+o,y:bi.py+o}),z,kb):z;
+      if((t*.7+bi.id*1.3)%3.1<.13)continue; /* pisca */
+      const a=longe(p.x,p.y)*.85;if(a<.02)continue;
+      c.fillStyle='rgba(255,246,170,'+a.toFixed(2)+')';const d=U*.09*bi.w;
+      bola(c,p.x-d,p.y-U*.08,U*.04*Math.sqrt(bi.w));bola(c,p.x+d,p.y-U*.08,U*.04*Math.sqrt(bi.w));
+    }
+  }
+  for(const v of pv){
+    const a=.6+.4*Math.sin(t*5+v.f);
+    c.fillStyle='rgba(214,255,120,'+(.2*a).toFixed(2)+')';bola(c,v.x,v.y,U*.36);
+    c.fillStyle='rgba(240,255,170,'+a.toFixed(2)+')';bola(c,v.x,v.y,U*.085);
   }
 }
 function anda(dt){
@@ -1306,6 +1475,7 @@ function anda(dt){
   parts=parts.filter(p=>p.v<p.vm);
   for(const f of flashes)f.v+=dt;flashes=flashes.filter(f=>f.v<f.vm);
   for(const g of fantasmas)g.v+=dt;fantasmas=fantasmas.filter(g=>g.v<g.vm);
+  for(const f of falas)f.v+=dt;falas=falas.filter(f=>f.v<f.vm);
 }
 
 /* Tela de início: a Jurema dá voltas no nome do jogo. */
@@ -1348,7 +1518,7 @@ window.addEventListener('resize',ajusta);
 botaoSom();salva();
 requestAnimationFrame(quadro);
 /* Porta dos fundos para os testes de tela. */
-window.__jiboia={estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),mapa:abreMapa};
+window.__jiboia={estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa};
 })();
 </script>
 </body>
