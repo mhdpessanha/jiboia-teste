@@ -599,8 +599,34 @@ function trofeus(sv,s){
 }
 function ganha(sv,id){for(const t of TROFEUS)if(t.id===id&&!sv.trofeus[id]){sv.trofeus[id]=1;return t}return null}
 
+/* ---------- Gesto: o caminho do dedo vira pedidos de virada. Sem tela, para testar com traços simulados. ----------
+   A conta parte de onde o dedo estava GT ms atrás (ou do começo do toque, ou da última virada): dedo devagar,
+   que só escorrega, nunca junta caminho.
+   - Primeira virada de um toque: G1 px, e a direção tem que ser clara (RAZ1 vezes o outro eixo). Um deslize
+     curto que acaba antes disso vale na hora de soltar o dedo (GSOLTA).
+   - Depois de uma virada, no mesmo toque: seguir na mesma linha (o resto do deslize, ou o dedo voltando) não
+     vale nada. Só vale virar para o lado, com caminho maior (G2) e direção bem clara (RAZ2): isso segura o
+     gancho que o dedo faz ao levantar. */
+const G1=14,GSOLTA=10,G2=22,RAZ1=1.6,RAZSOLTA=1.2,RAZ2=2,GT=170,GSEGUE=4;
+const gesto={
+  novo(x,y,t){return{h:[{x,y,t}],ult:null}},
+  move(g,x,y,t,solta){
+    const h=g.h;
+    while(h.length>1&&h[1].t<=t-GT)h.shift();
+    const dx=x-h[0].x,dy=y-h[0].y,ax=Math.abs(dx),ay=Math.abs(dy),M=Math.max(ax,ay),m=Math.min(ax,ay);
+    const d=ax>ay?(dx>0?'R':'L'):(dy>0?'D':'U'),fixa=()=>{h.length=0;h.push({x,y,t})};
+    if(g.ult){
+      if(d===g.ult||d===OPP[g.ult]){if(M>=GSEGUE)fixa();else h.push({x,y,t});return null}
+      if(M>=G2&&M>=RAZ2*m){fixa();g.ult=d;return d}
+    }else if(solta?M>=GSOLTA&&(M>=RAZSOLTA*m||M>=2*G1):M>=G1&&(M>=RAZ1*m||M>=2*G1)){fixa();g.ult=d;return d}
+    h.push({x,y,t});
+    return null;
+  },
+  solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
+};
+
 return{VERSAO,DIRS,OPP,FASES,LUGARES,SEMFIM,TROFEUS,fase,cria,passo,vira,periodo,meta,par,estrelas,clona,
-  novoSave,migra,feita,liberada,terminou,totalEstrelas,registra,trofeus,ganha,bichoEm,portalEm};
+  novoSave,migra,feita,liberada,terminou,totalEstrelas,registra,trofeus,ganha,bichoEm,portalEm,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
 </script>
@@ -1179,23 +1205,18 @@ function manda(d){
   if(PASSO)tique();
   else if(ok&&!S.moveu)acc=perAgora(); /* parada no susto ou atrás de um bicho: vira já no próximo quadro */
 }
-/* Quem levanta o dedo e desliza de novo a cada virada não pode esperar: o primeiro deslize de um toque vale com
-   pouco caminho (LIM1), e um deslize curto e rápido, que termina antes disso, vale na hora de soltar (LIMSOLTA).
-   Para virar de novo sem levantar o dedo o caminho é maior (LIM), para um tremor não virar a cobra. */
+/* Quem decide o que é virada é o Sim.gesto (bloco core): lá estão os limites e o porquê de cada um. */
 let dedo=null;
-const LIM=16,LIM1=10,LIMSOLTA=8;
 const tj=$('t-jogo');
-function desliza(e,lim){
-  const dx=e.clientX-dedo.x,dy=e.clientY-dedo.y;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<lim)return;
-  manda(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));
-  dedo.x=e.clientX;dedo.y=e.clientY;dedo.virou=true;
+function desliza(e,solta){
+  const d=Sim.gesto.move(dedo.g,e.clientX,e.clientY,e.timeStamp,solta);
+  if(d){dedo.virou=true;manda(d)}
 }
-tj.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!$('veu').hidden)return;dedo={id:e.pointerId,x:e.clientX,y:e.clientY,virou:false};try{tj.setPointerCapture(e.pointerId)}catch(_){}});
-tj.addEventListener('pointermove',e=>{if(dedo&&e.pointerId===dedo.id)desliza(e,dedo.virou?LIM:LIM1)});
+tj.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!$('veu').hidden)return;dedo={id:e.pointerId,g:Sim.gesto.novo(e.clientX,e.clientY,e.timeStamp),virou:false};try{tj.setPointerCapture(e.pointerId)}catch(_){}});
+tj.addEventListener('pointermove',e=>{if(dedo&&e.pointerId===dedo.id)desliza(e,false)});
 tj.addEventListener('pointerup',e=>{
   if(!dedo||e.pointerId!==dedo.id)return;
-  if(!dedo.virou)desliza(e,LIMSOLTA);
+  desliza(e,true);
   if(PASSO&&!dedo.virou&&tela==='t-jogo'&&S&&!fim&&!pausado&&!esperando)tique();
   dedo=null;
 });
