@@ -1,8 +1,10 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v1.4**.
+Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v1.5**.
 
-Novidades da v1.4: o susto ficou mais justo, porque assustada a Jurema não corre, nem com pimenta. A Jurema e os bichos agora falam, de vez em quando. No álbum, depois das primeiras fases, aparece "Ajudar a calibrar": o botão copia uma linha só com números (seus tempos em cada fase) para você mandar a quem fez o jogo. E tem coisa nova mais para a frente, para quem já foi longe. Quem já jogou continua de onde parou.
+Novidades da v1.5: o jogo ganhou ícone e agora abre sem internet. Depois de abrir uma vez com sinal, ele fica guardado no aparelho; com sinal, você sempre recebe a versão mais nova. Quem já tinha o jogo na Tela de Início precisa adicionar de novo para ver o ícone novo. Quem já jogou continua de onde parou.
+
+Da v1.4: o susto ficou mais justo, porque assustada a Jurema não corre, nem com pimenta. A Jurema e os bichos agora falam, de vez em quando. No álbum, depois das primeiras fases, aparece "Ajudar a calibrar": o botão copia uma linha só com números (seus tempos em cada fase) para você mandar a quem fez o jogo. E tem coisa nova mais para a frente, para quem já foi longe.
 
 Da v1.3: a Jurema não vira mais sem querer. Dedo que só escorrega na tela, ou que volta pelo mesmo caminho, não conta como deslize.
 
