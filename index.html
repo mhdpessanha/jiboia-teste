@@ -424,7 +424,7 @@ function frutaEm(s,x,y){for(let i=0;i<s.frutas.length;i++)if(s.frutas[i].x===x&&
 function cria(cfg,seed,opc){
   opc=opc||{};
   const m=cfg.mapa,H=m.length,W=m[0].length;
-  const s={v:VERSAO,W,H,cfg,noite:!!opc.noite,pedra:new Uint8Array(W*H),agua:new Uint8Array(W*H),cobra:[],dir:cfg.dir||'R',fila:[],cresce:0,rabo:null,moveu:false,
+  const s={v:VERSAO,W,H,cfg,noite:!!opc.noite,pedra:new Uint8Array(W*H),agua:new Uint8Array(W*H),cobra:[],dir:cfg.dir||'R',ult:cfg.dir||'R',fila:[],cresce:0,rabo:null,moveu:false,
     frutas:[],bichos:[],portais:[],tick:0,tempo:0,pts:0,comidas:0,abracos:0,sustos:0,medo:0,pimenta:0,jilos:0,molhou:0,
     status:'jogo',causa:'',rs:(seed|0)||7,nid:1,maiorAbraco:0,maiorCesta:0,maiorTam:0,prox:18,proxP:0,ev:[],
     vagas:[],vaga:0,luz:0,proxV:8,graca:cfg.graca!=null?cfg.graca:2};
@@ -472,13 +472,38 @@ function periodo(s){
   return p;
 }
 
+/* O que há na casa seguinte à cabeça, na direção d. */
+function adiante(s,d){
+  const c=s.cobra,h=c[0],r={nx:h.x+DIRS[d][0],ny:h.y+DIRS[d][1],de:null,tipo:'livre',alvo:null};
+  if(dentro(s,r.nx,r.ny)){const pt=portalEm(s,r.nx,r.ny);if(pt&&pt.par>=0){r.de={x:r.nx,y:r.ny};const q=s.portais[pt.par];r.nx=q.x;r.ny=q.y}}
+  if(!dentro(s,r.nx,r.ny))r.tipo='cerca';
+  else if(s.pedra[r.ny*s.W+r.nx])r.tipo='pedra';
+  else if(s.agua[r.ny*s.W+r.nx])r.tipo='agua';
+  else{
+    const lim=c.length-(s.cresce>0?0:1);
+    for(let i=0;i<lim;i++)if(c[i].x===r.nx&&c[i].y===r.ny){r.tipo='corpo';break}
+    if(r.tipo==='livre'){r.alvo=bichoEm(s,r.nx,r.ny);if(r.alvo)r.tipo='bicho'}
+  }
+  return r;
+}
+/* Para onde o próximo passo vai tentar ir: a primeira virada da fila que não seja voltar por cima do pescoço.
+   O pescoço fica do lado contrário ao último passo de verdade (s.ult). Uma virada que deu em parede muda
+   para onde a Jurema olha (s.dir), mas não tira o pescoço do lugar. */
+function rumo(s){for(const d of s.fila)if(d!==OPP[s.ult])return d;return s.dir}
+/* No próximo passo a Jurema sai do lugar? A tela usa isto para só adiantar o passo de uma virada que resolve. */
+function sai(s){return s.status==='jogo'&&adiante(s,rumo(s)).tipo==='livre'}
+
 /* Pedido de virada. Guarda até duas viradas na fila, para o dedo poder ir na frente da cobra.
-   Pedir o contrário da última virada ainda na fila é mudar de ideia: troca a virada, em vez de jogar o pedido fora. */
+   Pedir o contrário da última virada ainda na fila é mudar de ideia: troca a virada, em vez de jogar o pedido fora.
+   Assustada, a Jurema está parada: uma virada na fila que não a tira do lugar não segura o pedido seguinte. */
 function vira(s,d){
   if(!DIRS[d]||s.status!=='jogo')return false;
-  const f=s.fila,n=f.length,u=n?f[n-1]:s.dir;
+  const f=s.fila,n=f.length;
+  if(!n){if(d===s.dir||d===OPP[s.ult])return false;f.push(d);return true}
+  if(s.medo>0&&!sai(s)){if(d===OPP[s.ult]||d===rumo(s))return false;f.length=0;if(d!==s.dir)f.push(d);return true}
+  const u=f[n-1];
   if(d===u)return false;
-  if(d===OPP[u]){if(!n)return false;f[n-1]=d;return true}
+  if(d===OPP[u]){if(n===1&&d===OPP[s.ult])return false;if(n===1&&d===s.dir)f.length=0;else f[n-1]=d;return true}
   if(n>=2)return false;
   f.push(d);return true;
 }
@@ -687,17 +712,8 @@ function passo(s){
   const ev=s.ev=[];
   if(s.status!=='jogo')return ev;
   const c=s.cobra,h=c[0];
-  while(s.fila.length){const d=s.fila.shift();if(d!==OPP[s.dir]){s.dir=d;break}}
-  let nx=h.x+DIRS[s.dir][0],ny=h.y+DIRS[s.dir][1],de=null,tipo='livre',alvo=null;
-  if(dentro(s,nx,ny)){const pt=portalEm(s,nx,ny);if(pt&&pt.par>=0){de={x:nx,y:ny};const q=s.portais[pt.par];nx=q.x;ny=q.y}}
-  if(!dentro(s,nx,ny))tipo='cerca';
-  else if(s.pedra[ny*s.W+nx])tipo='pedra';
-  else if(s.agua[ny*s.W+nx])tipo='agua';
-  else{
-    const lim=c.length-(s.cresce>0?0:1);
-    for(let i=0;i<lim;i++)if(c[i].x===nx&&c[i].y===ny){tipo='corpo';break}
-    if(tipo==='livre'){alvo=bichoEm(s,nx,ny);if(alvo)tipo='bicho'}
-  }
+  while(s.fila.length){const d=s.fila.shift();if(d!==OPP[s.ult]){s.dir=d;break}}
+  const a=adiante(s,s.dir),nx=a.nx,ny=a.ny,de=a.de,tipo=a.tipo,alvo=a.alvo;
   s.moveu=false;s.rabo=null;
   const per=periodo(s);
   if(tipo==='bicho'){alvo.medo=true;ev.push({t:'esbarra',id:alvo.id})}
@@ -710,7 +726,7 @@ function passo(s){
     const nh={x:nx,y:ny};if(de){nh.de=de;ev.push({t:'portal',x:de.x,y:de.y,x2:nx,y2:ny})}
     c.unshift(nh);
     if(s.cresce>0)s.cresce--;else s.rabo=c.pop();
-    s.moveu=true;
+    s.moveu=true;s.ult=s.dir;
     const fi=frutaEm(s,nx,ny);if(fi>=0)come(s,fi,ev,false);
   }
   abracos(s,ev);
@@ -861,7 +877,7 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,meta,par,estrelas,clona,
+return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,meta,par,estrelas,clona,sai,
   novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,leTempos,bichoEm,portalEm,casas,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
@@ -1352,7 +1368,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='16';
+const VERSAOJOGO='17';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -1625,7 +1641,7 @@ function manda(d){
   if(!PASSO&&viraNaCasa(d))return;
   const ok=Sim.vira(S,d);
   if(PASSO)tique();
-  else if(ok&&!S.moveu)acc=perAgora(); /* parada no susto ou atrás de um bicho: vira já no próximo quadro */
+  else if(ok&&!S.moveu&&Sim.sai(S))acc=perAgora(); /* parada no susto ou atrás de um bicho: se a virada a tira do lugar, vira já no próximo quadro. Virada que dá em parede espera o relógio, para não gastar o susto antes da hora */
 }
 /* Quem decide o que é virada é o Sim.gesto (bloco core): lá estão os limites e o porquê de cada um. */
 let dedo=null;
