@@ -1,8 +1,10 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v1.7**.
+Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v1.8**.
 
-Novidades da v1.7: um conserto no susto. Assustada perto da parede, a Jurema às vezes batia rápido demais quando a gente deslizava duas vezes seguidas; um deslize para o lado errado gastava o tempo do susto na hora. Agora o susto dura sempre o mesmo tempo, e ela não tenta mais voltar por cima do próprio pescoço.
+Novidades da v1.8: virar duas vezes seguidas perto da cerca ficou mais justo. Quando a Jurema entra na fileira colada na cerca, ela espera um instante pela sua segunda virada antes de se assustar. Vindo em linha reta, o susto continua igual.
+
+Da v1.7: um conserto no susto. Assustada perto da parede, a Jurema às vezes batia rápido demais quando a gente deslizava duas vezes seguidas; um deslize para o lado errado gastava o tempo do susto na hora. Agora o susto dura sempre o mesmo tempo, e ela não tenta mais voltar por cima do próprio pescoço.
 
 Da v1.6: o jogo ficou bem mais comprido. Cada lugar tem agora dez fases em vez de seis, e as novas são mais longas. Quem já jogou continua de onde parou, com as estrelas que tinha, e encontra as fases novas já abertas nos lugares por onde passou (os números das fases mudaram por causa disso). No fim do mapa apareceu "Ajustes", com som e créditos. O primeiro toque na tela de início já começa o jogo. E tem coisa nova mais para a frente, para quem já foi longe.
 

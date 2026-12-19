@@ -492,6 +492,15 @@ function adiante(s,d){
 function rumo(s){for(const d of s.fila)if(d!==OPP[s.ult])return d;return s.dir}
 /* No próximo passo a Jurema sai do lugar? A tela usa isto para só adiantar o passo de uma virada que resolve. */
 function sai(s){return s.status==='jogo'&&adiante(s,rumo(s)).tipo==='livre'}
+/* O próximo passo daria susto? Cerca, pedra, água ou o próprio corpo. Bicho só segura, não assusta. */
+function assusta(s){if(s.status!=='jogo')return false;const t=adiante(s,rumo(s)).tipo;return t!=='livre'&&t!=='bicho'}
+/* Folga da segunda virada. Quem vira para a fileira colada na parede tem um passo só para virar de novo, e o dedo
+   leva mais que isso entre um deslize e outro (no vídeo do dono, a segunda virada chegava uns 60 ms depois do susto).
+   Então, se o passo logo depois de uma virada daria susto, a Jurema espera um instante parada antes de se assustar;
+   a virada que chegar nesse instante vale como se tivesse chegado a tempo, sem susto. Vindo em linha reta não há
+   folga: o susto sai na hora, como sempre. virou: o último passo mudou de direção; acc e per: o relógio da tela, em ms. */
+const FOLGA=130;
+function folga(s,virou,acc,per){return !!virou&&s.medo===0&&acc<per+Math.min(FOLGA,per*.6)&&assusta(s)}
 
 /* Pedido de virada. Guarda até duas viradas na fila, para o dedo poder ir na frente da cobra.
    Pedir o contrário da última virada ainda na fila é mudar de ideia: troca a virada, em vez de jogar o pedido fora.
@@ -877,7 +886,7 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,meta,par,estrelas,clona,sai,
+return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,meta,par,estrelas,clona,sai,assusta,folga,FOLGA,
   novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,leTempos,bichoEm,portalEm,casas,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
@@ -1368,7 +1377,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='17';
+const VERSAOJOGO='18';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -1392,7 +1401,7 @@ function comeca(cfg,noite){
   if(cfg.dia)cfg=Sim.doDia(hoje()); /* "de novo" depois da meia-noite já é o quintal do dia seguinte */
   noiteAgora=!!noite;
   S=Sim.cria(cfg,cfg.dia||(PASSO?12345:(Math.random()*2147483647)|0),{noite:noiteAgora});
-  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
+  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;virou=false;segura=false;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
   angCab=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
   falas=[];falaIni='';esbarraT=0;
   const ch=cfg.semfim?'semfim':noiteAgora?(cfg.id===1?'noite':''):CHEGADA[cfg.id]?cfg.id:'';
@@ -1550,12 +1559,13 @@ function depoisDoPasso(ev){
    diagonal até o trilho novo, na mesma velocidade. Sem isso ela andaria mais uma casa inteira antes de obedecer.
    Só vale para um passo reto e sem acontecimento (nada comido, nada abraçado), e só se a virada sai para casa livre. */
 const JANELA=.45;
-let antesPasso=null,desvio=null;
+let antesPasso=null,desvio=null,virou=false,segura=false;
 const perAgora=()=>Sim.periodo(S)*(desvio?desvio.estica:1);
 function tique(){
-  const guarda=PASSO?null:Sim.clona(S),dirA=S.dir,reto=!S.fila.length;
+  const guarda=PASSO?null:Sim.clona(S),dirA=S.dir,ultA=S.ult,reto=!S.fila.length;
   desvio=null;
   const ev=Sim.passo(S);
+  virou=S.moveu&&S.ult!==ultA;
   antesPasso=guarda&&reto&&S.moveu&&S.status==='jogo'&&S.dir===dirA&&!S.cobra[0].de&&ev.every(e=>e.t==='anda'||e.t==='pulo')?guarda:null;
   depoisDoPasso(ev);
 }
@@ -1568,7 +1578,7 @@ function viraNaCasa(d){
   const ev=Sim.passo(T);
   if(!T.moveu||T.dir!==d||T.status==='morreu')return false;
   const cab=mix(PX(S.cobra[1]),PX(S.cobra[0]),k0),alvo=PX(T.cobra[0].de||T.cobra[0]);
-  S=T;antesPasso=null;acc=0;
+  S=T;antesPasso=null;acc=0;virou=true;
   desvio={cab,k0,estica:Math.max(1,Math.hypot(alvo.x-cab.x,alvo.y-cab.y)/U)};
   depoisDoPasso(ev.filter(e=>e.t!=='anda'&&e.t!=='pulo')); /* galinha e sapo já fizeram barulho neste passo */
   return true;
@@ -1821,7 +1831,9 @@ function quadro(a){
   if(tela==='t-jogo'&&S){
     if(!PASSO&&!esperando&&!pausado){
       acc+=dt*1000;
-      if(!fim){let per=perAgora(),n=0;while(acc>=per&&!fim&&n++<3){acc-=per;tique();per=perAgora()}}
+      /* segura: a Jurema está parada na folga da segunda virada (Sim.folga). Ao sair dela o relógio recomeça do zero,
+         para o passo seguinte não vir mais curto. */
+      if(!fim){let per=perAgora(),n=0;while(acc>=per&&!fim&&n++<3){if(Sim.folga(S,virou,acc,per)){segura=true;break}if(segura){segura=false;acc=per}acc-=per;tique();per=perAgora()}}
     }
     if(!pausado)anda(dt);
     desenhaJogo(dt);
