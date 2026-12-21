@@ -1,8 +1,10 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v1.9**.
+Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v2.0**.
 
-Novidades da v1.9: a logo do estúdio, Tres Gatos, aparece na abertura e nos ajustes, e a Jurema agora dá a volta num círculo em torno do título na tela inicial.
+Novidades da v2.0: a abertura ganhou uma animação com os três gatos do estúdio (um toque na tela pula). Nas fases de abraçar, o topo da tela mostra os bichos que faltam, e cada um acende quando é abraçado. As cinco primeiras fases ficaram um pouco mais lentas, e quem perde três vezes seguidas numa fase pode tentar "Mais devagar". Algumas fases do Quintal e do Pomar trocaram de lugar; quem já jogou continua com as estrelas que tinha. O começo do Sem fim e do Quintal do dia ficou mais tranquilo: até os 150 pontos, o susto dura dois passos.
+
+Da v1.9: a logo do estúdio, Tres Gatos, aparece na abertura e nos ajustes, e a Jurema agora dá a volta num círculo em torno do título na tela inicial.
 
 Da v1.8: virar duas vezes seguidas perto da cerca ficou mais justo. Quando a Jurema entra na fileira colada na cerca, ela espera um instante pela sua segunda virada antes de se assustar. Vindo em linha reta, o susto continua igual.
 

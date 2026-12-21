@@ -50,7 +50,9 @@ h1,h2,h3,p{margin:0}
    No app ela continua a tela de abertura do iPhone, que tem a mesma logo no mesmo lugar (32,94% da altura). */
 .tg-molde{position:absolute;width:0;height:0;overflow:hidden}
 #abre{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#FFF7EC;transition:opacity .4s ease}
-#abre svg{display:block;width:min(32.94vh,72vw);height:auto}
+#abre svg{display:block;width:min(32.94vh,72vw);height:auto;overflow:visible}
+#abre use{opacity:0}
+#abre.parada use{opacity:1}
 #abre.some{opacity:0}
 
 /* Botões */
@@ -127,9 +129,16 @@ body.noite .fase .est .s{color:#B8C7FF}
 #t-jogo{touch-action:none}
 .hud{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
 .meta{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--titulo);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+.meta.fila{justify-content:flex-start;padding-left:4px}
+.meta>:empty{display:none}
 .meta i{display:grid;place-items:center}
 .meta svg{width:24px;height:24px}
-.tempo{min-width:64px;text-align:right;font-weight:800;font-size:15px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+#m-verbo{font-size:17px;line-height:1;color:var(--tinta2)}
+#m-bichos{display:flex;align-items:center;gap:3px}
+#m-bichos canvas{display:block;filter:grayscale(1);opacity:.6;transition:opacity .25s,filter .25s}
+#m-bichos canvas.on{filter:none;opacity:1;animation:alvo .45s}
+@keyframes alvo{0%{transform:scale(.6)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+.tempo{min-width:48px;text-align:right;font-weight:800;font-size:15px;color:var(--tinta2);font-variant-numeric:tabular-nums}
 #palco{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 6px}
 #cv{display:block}
 #dica{min-height:56px;padding:6px 20px 14px;text-align:center;font-weight:700;font-size:15px;color:var(--tinta2);text-wrap:balance}
@@ -162,7 +171,7 @@ body.noite .estrelas div.s i{color:#B8C7FF}
 #aviso{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--tinta);color:var(--folha);border-radius:14px;padding:9px 16px;font-weight:800;font-size:15px;text-align:center;
   box-shadow:0 4px 0 rgba(0,0,0,.2);z-index:9;animation:aviso 2.6s both;pointer-events:none}
 @keyframes aviso{0%{transform:translate(-50%,-70px)}10%,88%{transform:translate(-50%,0)}100%{transform:translate(-50%,-70px)}}
-@media (prefers-reduced-motion:reduce){.fase.vez,#toque,#dedo{animation:none}#abre{transition:none}}
+@media (prefers-reduced-motion:reduce){#m-bichos canvas.on{animation:none}.fase.vez,#toque,#dedo{animation:none}#abre{transition:none}}
 </style>
 </head>
 <body>
@@ -190,7 +199,7 @@ body.noite .estrelas div.s i{color:#B8C7FF}
   <section id="t-jogo" class="tela">
     <header class="hud">
       <button id="b-pausa" class="ib" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
-      <div class="meta"><i id="m-ico"></i><b id="m-txt"></b></div>
+      <div class="meta"><span id="m-verbo"></span><i id="m-ico"></i><b id="m-txt"></b><span id="m-bichos"></span></div>
       <div id="m-tempo" class="tempo"></div>
     </header>
     <div id="palco"><canvas id="cv"></canvas><div id="dedo" hidden></div></div>
@@ -232,19 +241,19 @@ const TIPOS={c:'caramujo',g:'galinha',s:'sapo',K:'capivara',h:'pato',v:'pato',H:
    três casas de água, uma de cada lado). patinhos: quantos filhotes seguem cada pata (2 se não disser).
    meta: frutas (laranjas comidas) ou abracos (bichos abraçados). par: segundos para a estrela de rapidez. */
 const FASES=[
- {id:1,nome:'Primeira laranja',dir:'R',len:3,frutas:1,meta:{tipo:'frutas',n:3},periodo:250,par:20,
+ {id:1,nome:'Primeira laranja',dir:'R',len:3,frutas:1,meta:{tipo:'frutas',n:3},periodo:330,par:20,
   dica:'Deslize o dedo para virar. Pegue as laranjas.',
   mapa:['.......','.......','.......','..S....','.......','.......','.......']},
- {id:2,nome:'Mais fome',dir:'R',len:3,frutas:2,meta:{tipo:'frutas',n:6},periodo:235,par:30,
+ {id:2,nome:'Mais fome',dir:'R',len:3,frutas:2,meta:{tipo:'frutas',n:6},periodo:300,par:30,
   dica:'Cada laranja deixa a Jurema mais comprida.',
   mapa:['.........','.........','..#...#..','.........','....S....','.........','..#...#..','.........','.........']},
- {id:3,nome:'O caramujo',dir:'R',len:8,frutas:0,meta:{tipo:'abracos',n:1},periodo:240,par:15,
+ {id:3,nome:'O caramujo',dir:'R',len:8,frutas:0,meta:{tipo:'abracos',n:1},periodo:290,par:15,
   dica:'Jiboia abraça. Dê a volta no caramujo até fechar.',
   mapa:['...........','...........','...........','...........','.....c.....','...........','...........','.......S...','...........']},
- {id:4,nome:'Abraço curto',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:1},periodo:235,par:30,
+ {id:4,nome:'Abraço curto',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:1},periodo:270,par:30,
   dica:'Curta demais para abraçar? Coma laranjas.',
   mapa:['...........','...........','...........','.......c...','...........','...........','...S.......','...........','...........']},
- {id:5,nome:'A galinha',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:1},periodo:230,par:35,
+ {id:5,nome:'A galinha',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:1},periodo:250,par:35,
   dica:'A galinha não para quieta. Faça uma volta maior.',
   mapa:['...........','...........','..#.....#..','.....g.....','...........','...........','...........','...........','.....S.....','...........','...........']},
  {id:6,nome:'Todo mundo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:55,
@@ -362,8 +371,8 @@ const FASES=[
    e foram encaixadas dentro dos lugares. O número que aparece na tela é a posição na ordem (num). Os números de
    identificação nunca mudam, porque é por eles que o jogo salvo guarda estrelas e tempos. */
 const LUGARES=[
- {id:'quintal',nome:'Quintal',fases:[1,2,3,4,5,6,25,26,27,28]},
- {id:'pomar',nome:'Pomar',fases:[7,8,9,10,11,12,29,30,31,32]},
+ {id:'quintal',nome:'Quintal',fases:[1,2,3,4,5,6,27,26,25,28]},
+ {id:'pomar',nome:'Pomar',fases:[7,8,9,10,11,12,29,30,32,31]},
  {id:'brejo',nome:'Brejo',fases:[13,14,15,16,17,33,34,35,36,18]},
  {id:'lagoa',nome:'Lagoa',fases:[19,20,21,22,23,37,38,39,40,24]}
 ];
@@ -437,7 +446,7 @@ function frutaEm(s,x,y){for(let i=0;i<s.frutas.length;i++)if(s.frutas[i].x===x&&
 function cria(cfg,seed,opc){
   opc=opc||{};
   const m=cfg.mapa,H=m.length,W=m[0].length;
-  const s={v:VERSAO,W,H,cfg,noite:!!opc.noite,pedra:new Uint8Array(W*H),agua:new Uint8Array(W*H),cobra:[],dir:cfg.dir||'R',ult:cfg.dir||'R',fila:[],cresce:0,rabo:null,moveu:false,
+  const s={v:VERSAO,W,H,cfg,noite:!!opc.noite,calma:!!opc.calma,pedra:new Uint8Array(W*H),agua:new Uint8Array(W*H),cobra:[],dir:cfg.dir||'R',ult:cfg.dir||'R',fila:[],cresce:0,rabo:null,moveu:false,
     frutas:[],bichos:[],portais:[],tick:0,tempo:0,pts:0,comidas:0,abracos:0,sustos:0,medo:0,pimenta:0,jilos:0,molhou:0,
     status:'jogo',causa:'',rs:(seed|0)||7,nid:1,maiorAbraco:0,maiorCesta:0,maiorTam:0,prox:18,proxP:0,ev:[],
     vagas:[],vaga:0,luz:0,proxV:8,graca:cfg.graca!=null?cfg.graca:2};
@@ -477,10 +486,15 @@ function cria(cfg,seed,opc){
 
 /* Milissegundos entre dois passos. Assustada, a Jurema não corre: a pimenta não encurta o tempo de reagir ao susto.
    À noite o passo é um pouco mais curto; o desafio de verdade é o escuro, que é coisa da tela. */
+/* Passos de susto antes de bater. No Sem fim é um só, mas quem acabou de chegar (menos de 150 pontos) ganha dois. */
+const CALOURO=150;
+function graca(s){return s.cfg.semfim&&s.graca<2&&s.pts<CALOURO?2:s.graca}
+/* calma: a ajuda de quem perdeu três vezes seguidas na mesma fase. Tudo 30% mais devagar. */
 function periodo(s){
   let p=s.cfg.periodo||220;
   if(s.cfg.semfim)p=Math.max(125,p-1.2*s.comidas-3*s.abracos);
   if(s.noite)p*=.9;
+  if(s.calma)p*=1.3;
   if(s.pimenta>0&&!s.medo)p*=.62;
   return p;
 }
@@ -741,7 +755,7 @@ function passo(s){
   if(tipo==='bicho'){alvo.medo=true;ev.push({t:'esbarra',id:alvo.id})}
   else if(tipo!=='livre'){
     /* O susto: antes de bater, a Jurema freia. Dá tempo de virar. */
-    if(s.medo<s.graca){if(!s.medo){s.sustos++;if(tipo==='agua')s.molhou++}s.medo++;ev.push({t:'susto',n:s.medo,causa:tipo})}
+    if(s.medo<graca(s)){if(!s.medo){s.sustos++;if(tipo==='agua')s.molhou++}s.medo++;ev.push({t:'susto',n:s.medo,causa:tipo})}
     else{s.status='morreu';s.causa=tipo;ev.push({t:'morre',causa:tipo});return ev}
   }else{
     s.medo=0;
@@ -833,11 +847,14 @@ function registra(sv,s){
   }else if(s.cfg.semfim){sv.semfim.jogos++;if(s.pts>sv.semfim.rec){sv.semfim.rec=s.pts;r.rec=true}}
   else{
     const tab=s.noite?sv.noite:sv.fases,id=s.cfg.id,a=tab[id]||{e:0,t:0,n:0,g:0,m:0};
-    a.n++;
+    /* Partida no "Mais devagar" vale estrela e abre a fase seguinte, mas não entra nos números da calibração
+       (n, g, t, m): foi jogada em outro ritmo, e misturada com as outras entortaria os tempos dos testadores. */
+    const conta=!s.calma;
+    if(conta)a.n++;
     if(s.status==='venceu'){
       r.antes=a.e;r.e=estrelas(s);a.e|=r.e;
-      const t=Math.round(s.tempo);if(!a.t||t<a.t)a.t=t;
-      a.g++;a.m+=t;
+      const t=Math.round(s.tempo);
+      if(conta){if(!a.t||t<a.t)a.t=t;a.g++;a.m+=t}
     }
     tab[id]=a;
   }
@@ -899,7 +916,7 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,meta,par,estrelas,clona,sai,assusta,folga,FOLGA,
+return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,sai,assusta,folga,FOLGA,
   novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,leTempos,bichoEm,portalEm,casas,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
@@ -952,7 +969,7 @@ const dataBr=d=>String(d%100).padStart(2,'0')+'/'+String(Math.floor(d/100)%100).
 
 /* ---------- Som: tudo sintetizado, criado só depois do primeiro toque. Falha de áudio nunca derruba o jogo. ---------- */
 const Som=(()=>{
-  let ctx=null,master=null,mus=null,ruido=null,passoM=0,proxM=0,tom=0,ritmo=1;const ult={};
+  let ctx=null,master=null,mus=null,ruido=null,passoM=0,proxM=0,tom=0,ritmo=1,calada=false;const ult={};
   /* iPhone, no site: som feito por código fica mudo com a chave de silencioso, a não ser que a página se declare como
      mídia ('playback'). No app o jogo se declara som ambiente, como os outros jogos: respeita a chave de silencioso,
      não interrompe a música de outro app e não aparece na ilha do topo como se fosse um tocador.
@@ -1006,7 +1023,7 @@ const Som=(()=>{
     cur={m:{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0)+12*(+m[3]+1),len:1};MEL[b*8+i]=cur})});
   function bomba(){
     if(!ctx||ctx.state!=='running')return;
-    const quer=SV.som===2?.5:0;
+    const quer=SV.som===2&&!calada?.5:0;
     mus.gain.setTargetAtTime(quer,ctx.currentTime,.15);
     if(!quer){proxM=0;return}
     const col=.27*ritmo;
@@ -1038,14 +1055,25 @@ const Som=(()=>{
     agua:t=>{chiado(1100,t,.2,.11,.9);nota(320,t,.16,'sine',.09,140)},
     trofeu:t=>{nota(880,t,.12,'triangle',.12);nota(1320,t+.1,.25,'triangle',.12)},
     cocegas:t=>{for(let i=0;i<6;i++)nota(i%2?900:1150,t+i*.07,.06,'triangle',.1)},
+    /* Abertura do estúdio: passos, salto, espreguiçada e o acorde da logo (v é o volume do passo). */
+    abpasso:(t,v)=>{nota(95,t,.09,'sine',.2*(v||1),50);chiado(300,t,.04,.05*(v||1),.8)},
+    abpassinho:(t,v)=>nota(150,t,.06,'sine',.09*(v||1),90),
+    abhmpf:t=>nota(170,t,.16,'triangle',.08,120),
+    absalto:t=>nota(480,t,.42,'sine',.1,1250),
+    abpouso:t=>{nota(110,t,.12,'sine',.24,55);chiado(250,t,.06,.08,.7);nota(659,t+.02,.35,'triangle',.1)},
+    abestica:t=>{nota(250,t,.3,'sine',.09,470);nota(470,t+.3,.36,'sine',.09,230)},
+    abfecha:t=>[523,659,784].forEach((f,i)=>{nota(f,t+i*.09,.4,'triangle',.14);nota(f*4,t+i*.09,.08,'sine',.03)}),
+    abpisca:t=>nota(1568,t,.3,'sine',.05),
+    abnome:t=>[784,1047,1319].forEach((f,i)=>nota(f,t+i*.13,.3,'triangle',.06)),
+    abacorde:t=>{[262,392,523,659].forEach(f=>nota(f,t,1.3,'triangle',.07));nota(1047,t,1.1,'sine',.05)},
     luz:t=>{[784,1047,1319,1568,2093].forEach((f,i)=>{nota(f,t+i*.06,.4,'sine',.09);nota(f*1.5,t+i*.06+.03,.25,'triangle',.03)})}
   };
-  function fx(n,folga){
+  function fx(n,folga,v){
     if(!ctx||!SV.som||ctx.state!=='running'||!FX[n])return;
     const a=performance.now();if(folga&&ult[n]&&a-ult[n]<folga)return;ult[n]=a;
-    try{FX[n](ctx.currentTime+.005)}catch(e){}
+    try{FX[n](ctx.currentTime+.005,v)}catch(e){}
   }
-  return{acorda,fx,estado:()=>(ctx?ctx.state:'sem')+' '+((navigator.audioSession&&navigator.audioSession.type)||'?'),noite(on){tom=on?-3:0;ritmo=on?1.12:1},
+  return{acorda,fx,cala(on){calada=!!on},estado:()=>(ctx?ctx.state:'sem')+' '+((navigator.audioSession&&navigator.audioSession.type)||'?'),noite(on){tom=on?-3:0;ritmo=on?1.12:1},
     troca(){SV.som=(SV.som+2)%3;if(SV.som)acorda();salva();return SV.som}};
 })();
 ['pointerdown','touchend','keydown'].forEach(n=>window.addEventListener(n,()=>Som.acorda(),{capture:true,passive:true}));
@@ -1391,7 +1419,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='19';
+const VERSAOJOGO='20';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -1412,10 +1440,46 @@ function tema(){if(!S)return TEMAS.quintal;if(S.cfg.dia)return TEMAS[['quintal',
 /* A fase 6 não tem dica própria: em tela de toque, ensina a virar sem levantar o dedo. */
 const TOQUE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 const dicaDe=cfg=>noiteAgora?(cfg.id===1?'Está escuro. A Jurema só enxerga de pertinho.':''):cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
-function comeca(cfg,noite){
+/* ---------- Alvos no topo ----------
+   Nas fases de abraçar, o topo mostra um bicho para cada abraço que falta, apagado até ser abraçado. Antes era um
+   coração com "0/3", que se lia como vidas. As vagas começam com os bichos que a fase tem no início; se o abraçado
+   for de outra espécie, a vaga troca de desenho. */
+let alvos=[];
+function pintaAlvo(a){
+  const px=a.px,d=Math.min(3,window.devicePixelRatio||1),c=a.el.getContext('2d'),b={t:a.t,id:0,olha:1,w:1,x:-1,y:-1};
+  // desenha uma vez num rascunho para medir o bicho e depois o põe no meio da vaga, ocupando-a inteira
+  const R=160,r=document.createElement('canvas');r.width=r.height=R;
+  const rc=r.getContext('2d',{willReadFrequently:true});dBicho(rc,b,R/2,R/2,R/4,0,0);
+  const im=rc.getImageData(0,0,R,R).data;let x0=R,y0=R,x1=-1,y1=-1;
+  for(let y=0;y<R;y++)for(let x=0;x<R;x++)if(im[(y*R+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  /* bicho comprido (o jacaré) ganha uma vaga mais larga quando há lugar: num quadrado ele virava um risco */
+  const bw=x1-x0+1,bh=y1-y0+1,larg=x1>=0&&a.largo&&bw>bh*1.6?Math.round(px*Math.min(2.6,bw/bh)):px;
+  a.el.width=Math.round(larg*d);a.el.height=Math.round(px*d);a.el.style.width=larg+'px';a.el.style.height=px+'px';
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,larg,px);
+  if(x1<0){dBicho(c,b,px/2,px/2,px*.8,0,0);return}
+  const k=Math.min(larg*.96/bw,px*.96/bh);
+  dBicho(c,b,larg/2-((x0+x1+1)/2-R/2)*k,px/2-((y0+y1+1)/2-R/2)*k,R/4*k,0,0);
+}
+function montaAlvos(n){
+  const el=$('m-bichos');el.textContent='';alvos=[];if(!n)return;
+  /* o tamanho sai do espaço que sobra ao lado do verbo: até 32 px, e nunca menos de 16 */
+  const tipos=S.bichos.map(b=>b.t),sobra=el.parentNode.clientWidth-$('m-verbo').offsetWidth-16,px=Math.max(16,Math.min(26,Math.floor(sobra/6)-3));
+  for(let i=0;i<n;i++){const a={t:tipos.length?tipos[i%tipos.length]:'caramujo',on:false,px,largo:n<=3,el:document.createElement('canvas')};alvos.push(a);el.appendChild(a.el);pintaAlvo(a)}
+  el.setAttribute('aria-label','Abrace '+n+(n===1?' bicho':' bichos'));
+}
+function acendeAlvo(t){
+  const a=alvos.find(x=>!x.on&&x.t===t)||alvos.find(x=>!x.on);if(!a)return;
+  if(a.t!==t){a.t=t;pintaAlvo(a)}
+  a.on=true;a.el.className='on';
+}
+/* ---------- Ajuda de quem empacou ----------
+   Três derrotas seguidas na mesma fase e o cartão oferece "Mais devagar" (Sim: opc.calma). Vale até vencer ou sair. */
+let calma=false;const derrotas={},EMPACOU=3;
+function comeca(cfg,noite,devagar){
+  calma=!!devagar&&!cfg.semfim;
   if(cfg.dia)cfg=Sim.doDia(hoje()); /* "de novo" depois da meia-noite já é o quintal do dia seguinte */
   noiteAgora=!!noite;
-  S=Sim.cria(cfg,cfg.dia||(PASSO?12345:(Math.random()*2147483647)|0),{noite:noiteAgora});
+  S=Sim.cria(cfg,cfg.dia||(PASSO?12345:(Math.random()*2147483647)|0),{noite:noiteAgora,calma});
   esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;virou=false;segura=false;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
   angCab=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
   falas=[];falaIni='';esbarraT=0;
@@ -1423,15 +1487,16 @@ function comeca(cfg,noite){
   if(ch&&!SV.visto['fala-'+ch]){falaIni=CHEGADA[ch];SV.visto['fala-'+ch]=1}
   mostra('t-jogo');$('veu').hidden=true;
   const m=Sim.meta(S);
-  $('m-ico').innerHTML=cfg.semfim?'':ICO[m.tipo==='frutas'?'laranja':'coracao'];
-  $('dica').innerHTML='<b>'+(cfg.dia?'Quintal do dia · '+dataBr(cfg.dia):cfg.semfim?'Sem fim':'Fase '+Sim.num(cfg.id)+' · '+cfg.nome)+'</b><span id="dica2">'+(cfg.dia?'O mesmo quintal para todo mundo, só hoje.':cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
+  const ab=!cfg.semfim&&m.tipo==='abracos';
+  $('m-verbo').textContent=cfg.semfim?'':ab?'Abrace':'Coma';$('m-verbo').parentNode.classList.toggle('fila',!cfg.semfim);$('m-ico').innerHTML=cfg.semfim||ab?'':ICO.laranja;montaAlvos(ab?m.n:0);
+  $('dica').innerHTML='<b>'+(cfg.dia?'Quintal do dia · '+dataBr(cfg.dia):cfg.semfim?'Sem fim':'Fase '+Sim.num(cfg.id)+' · '+cfg.nome+(calma?' · devagar':''))+'</b><span id="dica2">'+(cfg.dia?'O mesmo quintal para todo mundo, só hoje.':cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
   $('dedo').hidden=cfg.id!==1||Sim.feita(SV,1);
   hud();ajusta();
 }
 function hud(){
   if(!S)return;
   if(S.cfg.semfim){const d=S.cfg.dia,r=d?(SV.dia.d===d?SV.dia.rec:0):SV.semfim.rec;$('m-txt').textContent=S.pts;$('m-tempo').textContent=r?(d?'hoje ':'recorde ')+r:''}
-  else{const m=Sim.meta(S);$('m-txt').textContent=m.feito+'/'+m.n;$('m-tempo').textContent=Math.floor(S.tempo/1000)+' s'}
+  else{const m=Sim.meta(S);$('m-txt').textContent=m.tipo==='abracos'?'':m.feito+'/'+m.n;$('m-tempo').textContent=Math.floor(S.tempo/1000)+' s'}
 }
 function ajusta(){
   if(!S||tela!=='t-jogo')return;
@@ -1504,7 +1569,7 @@ let ultimoBicho='';
 /* ---------- Falas: balões curtos, em doses pequenas ----------
    A Jurema fala uma vez ao chegar em certos pontos do caminho (CHEGADA; fica anotado em SV.visto). Os bichos
    respondem ao abraço: sempre na primeira vez de cada espécie, de vez em quando depois. E reclamam do esbarrão. */
-const CHEGADA={3:'Olha, um caramujo! Vem cá.',7:'Que cheiro de laranja!',13:'Brejo. Meu pé ia afundar, se eu tivesse pé.',18:'Oi! Posso?',19:'Patinhos! Eu quero todos.',20:'Água. Eu não nado. Mas olho.',24:'Ele está sorrindo? Acho que está sorrindo.',32:'Dia de feira. Cabe todo mundo?',38:'Uma ponte! Passa uma de cada vez. No caso, eu.',noite:'Quem apagou a luz?',semfim:'Hoje eu abraço até cansar.'};
+const CHEGADA={1:'Jiboia abraça. O quintal ainda não sabe disso.',3:'Olha, um caramujo! Vem cá.',7:'Que cheiro de laranja!',13:'Brejo. Meu pé ia afundar, se eu tivesse pé.',18:'Oi! Posso?',19:'Patinhos! Eu quero todos.',20:'Água. Eu não nado. Mas olho.',24:'Ele está sorrindo? Acho que está sorrindo.',32:'Dia de feira. Cabe todo mundo?',38:'Uma ponte! Passa uma de cada vez. No caso, eu.',noite:'Quem apagou a luz?',semfim:'Hoje eu abraço até cansar.'};
 const FALA={caramujo:['Hã? Aconteceu alguma coisa?','…','Já acabou?','Eu estava de saída. Desde ontem.'],
   galinha:['Có! Eu nem te conheço!','Vou contar pra todo mundo.','Có-como assim?','Minhas penas!'],
   sapo:['Croac. Tá, só hoje.','Eu ia pular. Juro.','Croac.'],capivara:['Tanto faz.','Hm.'],
@@ -1540,7 +1605,7 @@ function evento(e){
     flashes.push({cel:e.cel,v:0,vm:.8});
     if(e.bichos.length){
       Som.fx('abraco');felizAte=agora+1300;vibra('abraco');
-      for(const b of e.bichos){const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fantasmas.push({b,v:0,vm:.9});solta('cor',p.x,p.y,7*b.w,{v:55,sobe:50,vm:1,tam:.16});ultimoBicho=b.t;
+      for(const b of e.bichos){acendeAlvo(b.t);const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fantasmas.push({b,v:0,vm:.9});solta('cor',p.x,p.y,7*b.w,{v:55,sobe:50,vm:1,tam:.16});ultimoBicho=b.t;
         if(b.fila)for(const f of b.fila){const q=PX(f);solta('cor',q.x,q.y,4,{v:45,sobe:50,vm:1,tam:.13})}}
       const p=PX({x:e.bichos[0].x,y:e.bichos[0].y});
       texto(p.x,p.y-U*.7,S.cfg.semfim?'+'+100*e.bichos.length*e.bichos.length*(S.pimenta>0?2:1):e.bichos.length>2?'abraço de urso!':e.bichos.length>1?'abraço coletivo!':e.bichos[0].t==='pato'?'abraço em família!':'abraço!','#FFE1EA');
@@ -1604,6 +1669,7 @@ function acaba(){
   /* o lugar seguinte, e se ele já estava aberto antes desta partida (para quem jogou antes das fases novas, está) */
   const lg=S.cfg.semfim?null:lugarDe(S.cfg.id),pl=lg?Sim.LUGARES[Sim.LUGARES.indexOf(lg)+1]:null,tinhaLugar=!!pl&&Sim.liberada(SV,pl.fases[0],false);
   const r=Sim.registra(SV,S),nov=Sim.trofeus(SV,S);
+  if(!S.cfg.semfim){const k=S.cfg.id+(noiteAgora?'n':'');derrotas[k]=fim==='morreu'?(derrotas[k]||0)+1:0}
   if(S.cfg.semfim&&!S.cfg.dia&&SV.semfim.jogos===1&&!SV.dia.dias)avisa('Novo no mapa: Quintal do dia');
   salva();trofeusNovos(nov);
   /* dois finais: a capivara abre a noite; o jacaré fecha a Lagoa */
@@ -1634,7 +1700,8 @@ function cartaoFim(r,final){
       '<div class="duas"><button class="bt leve" data-a="denovo">De novo</button>'+(final||!prox?'':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div></div>';
     if(final)modoNoite=false;
   }else{
-    h='<h3>Ai.</h3><p class="graca">'+sorte(FRASEFIM[S.causa]||FRASEFIM.cerca)+'</p><div class="acoes"><button class="bt" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button></div>';
+    const emp=!calma&&derrotas[cfg.id+(noiteAgora?'n':'')]>=EMPACOU;
+    h='<h3>Ai.</h3><p class="graca">'+(emp?'Essa é das difíceis. Quer que a Jurema vá mais devagar?':sorte(FRASEFIM[S.causa]||FRASEFIM.cerca))+'</p><div class="acoes">'+(emp?'<button class="bt" data-a="calma">Mais devagar</button><div class="duas"><button class="bt leve" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button></div>':'<button class="bt" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button>')+'</div>';
   }
   cartao(h);
 }
@@ -1646,7 +1713,8 @@ $('b-pausa').onclick=()=>{Som.fx('clique');pausa()};
 $('cartao').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;Som.fx('clique');const a=b.dataset.a;
   if(a==='segue'){pausado=false;$('veu').hidden=true}
-  else if(a==='denovo')comeca(S.cfg,noiteAgora);
+  else if(a==='denovo')comeca(S.cfg,noiteAgora,calma);
+  else if(a==='calma')comeca(S.cfg,noiteAgora,true);
   else if(a==='prox')comeca(Sim.seguinte(S.cfg.id),noiteAgora);
   else if(a==='mapa'){S=null;abreMapa()}
   else if(a==='som'){Som.troca();b.textContent=NOMESOM[SV.som]}
@@ -1892,27 +1960,211 @@ if(NATIVO)nat('Preferences','get',{key:CHAVE}).then(r=>{
   /* No app a música começa junto com a tela de início, sem esperar o primeiro toque. */
   Som.acorda();
 });
-/* ---------- Abertura: a logo do estúdio ----------
-   Fica 1,3 s na tela e some num instante (ABRE; o dono pediu que a logo fique visível por um tempo de verdade, mesmo
-   que o jogo demore um pouco mais para começar). O tempo conta a partir do primeiro quadro pintado, não do
-   carregamento. No app são 0,9 s, porque a tela de abertura do iPhone já mostrou a mesma logo antes; a casca do app
-   deixa uma cópia dela na frente até receber o aviso `Abertura.pronta`, para a logo não piscar enquanto a página
-   carrega. Um toque ou uma tecla só tiram a logo da frente: esse mesmo toque não começa o jogo, mas já destrava o som. */
+/* ---------- Abertura: os três gatos do estúdio ----------
+   Uns cinco segundos e meio (DUR): a verde entra marchando e senta, a rosa vem correndo e salta para o meio, a azul
+   chega devagar, se espreguiça e senta; os corpos somem atrás das cabeças, as três dão um pulinho, a rosa pisca e a
+   cena termina exatamente na logo parada (mesmas peças do molde `tg-*`, mesmo lugar e tamanho). Toca toda vez que o
+   jogo abre. As cabeças e o nome são clonados do molde: se a logo mudar, a abertura muda junto.
+   Cada gata é um boneco: ombro (S), anca (H), quatro pés e rabo; o tronco e as patas são curvas refeitas a cada
+   quadro a partir desses pontos. `pose*` diz onde eles estão em cada instante e `desenha(t)` pinta o instante t.
+   O tempo conta a partir do primeiro quadro pintado. No app, a tela de abertura do iPhone é só o creme; a casca deixa
+   uma cópia dela na frente até receber o aviso `Abertura.pronta`. Um toque ou uma tecla só tiram a abertura da frente:
+   esse mesmo toque não começa o jogo, mas já destrava o som. A música espera a abertura acabar (`Som.cala`).
+   Com "reduzir movimento" ligado, fica só a logo parada por 1,3 s. */
 (()=>{
-  const a=$('abre');if(!a)return;let foi=false,contando=false;
-  const ABRE=NATIVO?900:1300;
+  const a=$('abre');if(!a)return;let foi=false,contando=false,rq=0,t0=0,preso=false;
+  const DUR=5.6,ABRE=1300,NS=a.querySelector('svg').namespaceURI,TINTA='#1E1B2E',CHAO=96,ESC=.85;
+  const R={verde:1.5,salto:1.55,voo:.5,rosaSenta:2.32,azul:2.8,estica:.7,azulSenta:3.5,fecha:3.9,nome:4.05,estudio:4.62};
+  const parado=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+  const lim=v=>v<0?0:v>1?1:v,mix=(x,y,p)=>x+(y-x)*p,f=n=>n.toFixed(1);
+  const suave=p=>{p=lim(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
+  const degrau=(x,y,v)=>{const p=lim((v-x)/(y-x));return p*p*(3-2*p)};
+  const quique=p=>{p=lim(p);return 1+2.70158*Math.pow(p-1,3)+1.70158*Math.pow(p-1,2)};
+  const cria=(n,at)=>{const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);return e};
+  let desenha=()=>{};
+  try{if(!parado)desenha=monta()}catch(e){desenha=()=>{}}
+  if(desenha.length===0)a.classList.add('parada');
+
+  function monta(){
+    const svg=a.querySelector('svg'),usos=[...svg.querySelectorAll('use')],molde=$('tg-gatos'),nome=$('tg-nome');
+    if(usos.length!==3||!molde||molde.children.length!==3||!nome)throw 0;
+    const ESCURA={'#4FC3F7':'#2FA4DB','#FF5FA2':'#E2408A','#5CCB5F':'#3FA846'};
+    const cena=cria('g',{transform:usos[0].getAttribute('transform')});svg.insertBefore(cena,usos[0]);
+    /* ordem de chegada: verde (direita), rosa (meio), azul (esquerda) */
+    const G=[2,1,0].map(k=>{
+      const m=molde.children[k],x=+/translate\(([-\d.]+)/.exec(m.getAttribute('transform'))[1];
+      const cor=m.firstElementChild.getAttribute('fill'),esc=ESCURA[cor]||cor;
+      const el=cria('g'),chao=cria('ellipse',{cy:CHAO*ESC+1,ry:6,fill:TINTA}),bicho=cria('g'),tras=cria('g'),cab=m.cloneNode(true);
+      const rabo=cria('path',{fill:'none',stroke:cor,'stroke-width':13,'stroke-linecap':'round'}),tronco=cria('path',{fill:cor});
+      const pata=c=>{const g=cria('g');g.append(cria('path',{fill:'none',stroke:c,'stroke-width':18,'stroke-linecap':'round'}),cria('ellipse',{rx:12,ry:8,fill:c}));return g};
+      const pt={fl:pata(esc),tl:pata(esc),fp:pata(cor),tp:pata(cor)};
+      cab.removeAttribute('transform');
+      tras.append(rabo,pt.fl,pt.tl,tronco,pt.fp,pt.tp);bicho.append(tras,cab);
+      const esc0=cria('g',{transform:'scale('+ESC+')'});esc0.append(bicho);el.append(chao,esc0);cena.append(el);
+      /* a rosa anda de olhos abertos e só pisca quando a logo fecha */
+      const pisca=cab.querySelector('path[d^="M14,-4"]');let olho=null;
+      if(pisca){olho=cria('ellipse',{cx:24,cy:-6,rx:8,ry:11,fill:TINTA});pisca.before(olho)}
+      return{x,el,chao,bicho,tras,cab,rabo,tronco,pt,pisca,olho};
+    });
+    /* o nome, letra por letra: cada pedaço do traço vai para a letra que o contém (os miolos do "e", do "a", do "o") */
+    const letras=[];
+    try{
+      const gl=cria('g');svg.insertBefore(gl,usos[1]);
+      for(const d of nome.getAttribute('d').split(/(?=M)/)){
+        const p=cria('path',{d,fill:nome.getAttribute('fill')||TINTA});gl.append(p);const b=p.getBBox();p.remove();
+        const L=letras.find(l=>b.x>=l.x-.5&&b.x+b.width<=l.x+l.w+.5&&b.y>=l.y-.5&&b.y+b.height<=l.y+l.h+.5);
+        if(L)L.d+=d;else letras.push({d,x:b.x,y:b.y,w:b.width,h:b.height});
+      }
+      letras.sort((p,q)=>p.x-q.x);
+      for(const l of letras){l.el=cria('path',{d:l.d,fill:nome.getAttribute('fill')||TINTA,opacity:0});gl.append(l.el);l.cx=l.x+l.w/2;l.cy=l.y+l.h*.6}
+      usos[1].style.display='none';
+    }catch(e){letras.length=0}
+    usos[0].style.display='none';
+    const estudio=usos[2];
+    /* os gatos entram pela borda da tela, seja qual for a largura */
+    let V={};
+    const plano=()=>{const cx=svg.getBoundingClientRect(),u=cx.width/svg.viewBox.baseVal.width*.95||1;
+      const meia=Math.min(560,Math.max(280,innerWidth/2/u));V={verde:(130+meia+80)/(R.verde-.15),azul:210,rosa:400,xSalto:-190}};
+    plano();
+    const falta=(T,v,t)=>{const tau=T-t,d=.3;return tau<=0?0:tau>d?v*(tau-d/2):v*tau*tau/(2*d)};
+    const PES={fp:-26,fl:-15,tp:-106,tl:-95};
+    const pose=()=>({cab:{x:0,y:0,r:0},S:{x:-34,y:34},H:{x:-98,y:36},
+      pes:{fp:{x:PES.fp,y:90},fl:{x:PES.fl,y:90},tp:{x:PES.tp,y:90},tl:{x:PES.tl,y:90}},rabo:{alto:.6,senta:0,abana:0},giro:0,pulo:0});
+    /* passada: cada pata apoia 60% do ciclo e avança no ar nos outros 40% */
+    function anda(P,dist,k,o){
+      const fases=o.trote?{tp:0,fl:.05,tl:.5,fp:.55}:{tp:0,fp:.25,tl:.5,fl:.75},c=dist/o.ciclo;
+      for(const n in fases){
+        let u=c+fases[n];u-=Math.floor(u);let fx,fy=0;
+        if(u<.6)fx=o.passo/2-o.passo*(u/.6);else{const v=(u-.6)/.4;fx=-o.passo/2+o.passo*degrau(0,1,v);fy=Math.sin(Math.PI*v)*o.ergue}
+        P.pes[n].x+=k*fx;P.pes[n].y-=k*fy;
+      }
+      const w=c*Math.PI*4;
+      P.S.y+=k*o.bal*Math.sin(w);P.H.y+=k*o.bal*Math.sin(w+1.3);P.cab.y+=k*o.bal*.8*Math.sin(w+.7);P.cab.r+=k*o.cab*Math.sin(w/2);
+    }
+    function senta(P,p){
+      const al={S:{x:6,y:44},H:{x:-10,y:54},pes:{fp:{x:20,y:90},fl:{x:-6,y:90},tp:{x:-36,y:90},tl:{x:-22,y:90}}};
+      for(const n of ['S','H']){P[n].x=mix(P[n].x,al[n].x,p);P[n].y=mix(P[n].y,al[n].y,p)}
+      for(const n in al.pes){P.pes[n].x=mix(P.pes[n].x,al.pes[n].x,p);P.pes[n].y=mix(P.pes[n].y,al.pes[n].y,p)}
+      P.rabo.senta=p;P.cab.y-=5*Math.sin(Math.PI*p);
+    }
+    const POSE=[
+      t=>{ /* verde: marcha brava, senta e olha para trás, impaciente */
+        const P=pose(),resta=falta(R.verde,V.verde,t),tau=R.verde-t,k=tau<=0?0:Math.min(1,tau/.3);
+        anda(P,-resta,k,{ciclo:96,passo:52,ergue:15,bal:3,cab:2,trote:true});
+        P.rabo.alto=1;P.rabo.abana=4*Math.sin(t*22)*k+5*Math.sin(t*9)*(1-k);
+        senta(P,suave((t-R.verde-.05)/.38));
+        const esp=degrau(2.1,2.35,t)*(1-degrau(3.3,3.6,t));P.cab.r-=7*esp;P.cab.x-=4*esp;
+        P.x=130-resta;return P},
+      t=>{ /* rosa: corre, agacha, salta e amortece o pouso */
+        const P=pose(),tL=R.salto,u=(t-tL)/R.voo,x=t<tL?V.xSalto-V.rosa*(tL-t):mix(V.xSalto,0,lim(u));
+        const ar=u<=0||u>=1?0:degrau(0,.16,u)*(1-degrau(.82,1,u));
+        anda(P,x,t<tL?1:0,{ciclo:108,passo:58,ergue:17,bal:4,cab:2.5,trote:true});
+        if(t<tL){const ag=degrau(tL-.16,tL,t);P.S.y+=7*ag;P.H.y+=10*ag;P.cab.y+=6*ag}
+        if(u>0&&u<1){
+          P.pulo=86*4*u*(1-u);P.giro=mix(-22,18,u)*ar;P.cab.r=-P.giro*.65;P.H.x-=12*ar;P.S.x+=5*ar;
+          const fy=mix(64,84,u),ty=mix(84,62,u*u);
+          P.pes.fp={x:mix(P.pes.fp.x,PES.fp+mix(44,26,u),ar),y:mix(90,fy,ar)};
+          P.pes.fl={x:mix(P.pes.fl.x,PES.fl+mix(52,30,u),ar),y:mix(90,fy-5,ar)};
+          P.pes.tp={x:mix(P.pes.tp.x,PES.tp-mix(34,6,u*u),ar),y:mix(90,ty,ar)};
+          P.pes.tl={x:mix(P.pes.tl.x,PES.tl-mix(42,10,u*u),ar),y:mix(90,ty-5,ar)};
+          P.rabo.alto=mix(.2,1,u);
+        }
+        const tq=t-(tL+R.voo);
+        if(tq>0){const q=lim(tq/.26),am=13*Math.sin(Math.PI*q)*(1-q*.3);P.S.y+=am;P.H.y+=am*1.15;P.cab.y+=am*.9;P.rabo.alto=1}
+        P.rabo.abana=6*Math.sin(t*6);
+        senta(P,suave((t-R.rosaSenta)/.34));
+        P.cab.r-=8*degrau(2.9,3.15,t)*(1-degrau(3.45,3.7,t));   /* espia a azul se espreguiçando */
+        P.x=x;return P},
+      t=>{ /* azul: passeia, se espreguiça (peito no chão, anca para cima, rabo em pé) e senta */
+        const P=pose(),resta=falta(R.azul,V.azul,t),tau=R.azul-t,k=tau<=0?0:Math.min(1,tau/.3);
+        anda(P,-resta,k,{ciclo:84,passo:48,ergue:11,bal:1.8,cab:3.5});
+        P.rabo.alto=.45;P.rabo.abana=9*Math.sin(t*3.2);
+        const e=(t-R.azul)/R.estica,p=e<=0||e>=1?0:degrau(0,.42,e)*(1-degrau(.74,1,e)),tr=p*1.2*Math.sin(t*38)*degrau(.4,.5,e);
+        P.S.x+=10*p;P.S.y+=23*p;P.cab.x+=16*p;P.cab.y+=22*p+tr;P.cab.r-=9*p;P.H.x-=8*p;P.H.y-=17*p+tr;
+        P.pes.fp.x+=44*p;P.pes.fl.x+=50*p;P.pes.tp.x-=6*p;P.pes.tl.x-=6*p;P.rabo.alto=mix(P.rabo.alto,1.25,p);
+        senta(P,suave((t-R.azulSenta)/.34));
+        P.x=-130-resta;return P}];
+    /* pata: curva do quadril ao pé, dobrando no joelho */
+    function pata(el,qx,qy,px,py,lado){
+      const dx=px-qx,dy=py-qy,d=Math.hypot(dx,dy)||1,L=50,dob=d<L?Math.sqrt(L*L/4-d*d/4)*.6:0,mx=(qx+px)/2,my=(qy+py)/2;
+      el.firstChild.setAttribute('d','M'+f(qx)+','+f(qy)+' Q'+f(mx+lado*dob*2*dy/d)+','+f(my-lado*dob*2*dx/d)+' '+f(px)+','+f(py));
+      el.lastChild.setAttribute('cx',f(px+4));el.lastChild.setAttribute('cy',f(py-1));
+    }
+    addEventListener('resize',()=>{if(!foi)plano()});
+    return function(t){
+      G.forEach((g,i)=>{
+        const P=POSE[i](t),S=P.S,H=P.H,tf=R.fecha+i*.09,fecha=suave((t-tf)/.3),sobe=Math.sin(Math.PI*lim((t-tf)/.36)),y=-20*sobe;
+        g.el.setAttribute('transform','translate('+f(P.x)+','+y.toFixed(2)+')');
+        g.bicho.setAttribute('transform','translate(0,'+f(-P.pulo)+') rotate('+f(P.giro)+' -66 58)');
+        if(fecha>=1){g.tras.setAttribute('display','none');g.chao.setAttribute('display','none')}
+        else{
+          g.tras.removeAttribute('display');g.chao.removeAttribute('display');
+          /* tronco: lombo arqueado, anca redonda, barriga e peito */
+          g.tronco.setAttribute('d','M'+f(S.x+10)+','+f(S.y-27)+
+            ' C'+f(S.x-24)+','+f(S.y-36)+' '+f(H.x+22)+','+f(H.y-41)+' '+f(H.x-8)+','+f(H.y-35)+
+            ' C'+f(H.x-42)+','+f(H.y-30)+' '+f(H.x-44)+','+f(H.y+31)+' '+f(H.x-6)+','+f(H.y+32)+
+            ' C'+f(H.x+26)+','+f(H.y+33)+' '+f(S.x-30)+','+f(S.y+25)+' '+f(S.x)+','+f(S.y+30)+
+            ' C'+f(S.x+30)+','+f(S.y+33)+' '+f(S.x+38)+','+f(S.y-12)+' '+f(S.x+10)+','+f(S.y-27)+'Z');
+          pata(g.pt.fp,S.x+4,S.y+10,P.pes.fp.x,P.pes.fp.y,-1);pata(g.pt.fl,S.x+14,S.y+8,P.pes.fl.x,P.pes.fl.y,-1);
+          pata(g.pt.tp,H.x-10,H.y+8,P.pes.tp.x,P.pes.tp.y,1);pata(g.pt.tl,H.x+2,H.y+6,P.pes.tl.x,P.pes.tl.y,1);
+          /* rabo: em pé andando, enrolado no chão sentada */
+          const bx=H.x-34,by=H.y-8,k=P.rabo.alto,s=P.rabo.senta,ab=P.rabo.abana,ond=5*Math.sin(t*4+i*2);
+          g.rabo.setAttribute('d','M'+f(bx+8)+','+f(by+4)+' C'+f(mix(bx-30,bx-24,s))+','+f(mix(by+6-10*k,by+26,s))+' '+
+            f(mix(bx-50+ab*.5,bx-40,s))+','+f(mix(by-8-34*k,by+44,s))+' '+f(mix(bx-34+ab,bx-4+ond,s))+','+f(mix(by-22-50*k,CHAO-7,s)));
+          g.tras.setAttribute('transform','translate(0,'+f(-44*fecha)+') translate(-2,54) scale('+(1-.7*fecha).toFixed(3)+') translate(2,-54)');
+          /* sombra no chão: acompanha o corpo e afina no ar */
+          g.chao.setAttribute('cx',f(mix((S.x+H.x)/2,-2,P.rabo.senta)*ESC));
+          g.chao.setAttribute('rx',f(mix(Math.abs(S.x-H.x)/2+44,52,P.rabo.senta)*(1-.35*P.pulo/86)*ESC*(1-.5*fecha)));
+          g.chao.setAttribute('opacity',(.1*(1-fecha)*(1-.5*P.pulo/86)).toFixed(3));
+          g.chao.setAttribute('transform','translate(0,'+f(-y)+')');
+        }
+        g.cab.setAttribute('transform','translate('+f(P.cab.x)+','+f(P.cab.y)+') rotate('+f(P.cab.r*(1-fecha))+') scale('+(1-.05*sobe).toFixed(3)+','+(1+.07*sobe).toFixed(3)+')');
+        if(g.olho){const pk=t>=R.fecha+.34;g.olho.setAttribute('display',pk?'none':'inline');g.pisca.setAttribute('display',pk?'inline':'none')}
+      });
+      letras.forEach((l,i)=>{
+        const p=(t-R.nome-i*.045)/.34;if(p<=0){l.el.setAttribute('opacity',0);return}
+        const q=quique(p),s=.4+.6*q;l.el.setAttribute('opacity',lim(p*3).toFixed(3));
+        l.el.setAttribute('transform','translate('+l.cx.toFixed(2)+','+(l.cy+18*(1-q)).toFixed(2)+') scale('+s.toFixed(3)+') translate('+(-l.cx).toFixed(2)+','+(-l.cy).toFixed(2)+')');
+      });
+      if(!letras.length)usos[1].style.opacity=suave((t-R.nome)/.4);
+      const pe=suave((t-R.estudio)/.45);estudio.style.opacity=pe;estudio.setAttribute('transform','translate(0,'+(5*(1-pe)).toFixed(2)+')');
+    };
+  }
+  /* sons, na hora em que as coisas acontecem; quem liga o som no meio pega os que faltam */
+  const DEIXAS=[];
+  for(let i=0;i<9;i++)DEIXAS.push([.25+i*.137,'abpasso',.5+.5*i/8]);
+  for(let i=0;i<5;i++)DEIXAS.push([1.1+i*.09,'abpassinho',.8+.1*i]);
+  for(let i=0;i<5;i++)DEIXAS.push([1.95+i*.2,'abpassinho',.9]);
+  DEIXAS.push([1.62,'abhmpf'],[1.55,'absalto'],[2.05,'abpouso'],[2.86,'abestica'],[R.fecha,'abfecha'],[R.fecha+.34,'abpisca'],[4.35,'abnome'],[R.estudio,'abacorde']);
+  DEIXAS.sort((p,q)=>p[0]-q[0]);let deixa=0;
+  function toca(t){while(deixa<DEIXAS.length&&DEIXAS[deixa][0]<=t){const d=DEIXAS[deixa++];if(t-d[0]<.12)Som.fx(d[1],0,d[2])}}
+
   const tecla=e=>{if(foi)return;e.stopImmediatePropagation();some(true)};
   function some(toque){
-    if(foi)return;foi=true;window.removeEventListener('keydown',tecla,true);
+    if(foi)return;foi=true;cancelAnimationFrame(rq);window.removeEventListener('keydown',tecla,true);Som.cala(false);
     a.classList.add('some');if(toque!==true)a.style.pointerEvents='none';
     setTimeout(()=>a.remove(),440);
   }
-  const conta=()=>{if(contando)return;contando=true;nat('Abertura','pronta');setTimeout(some,ABRE)};
+  function passo(agora){
+    if(foi||preso)return;const t=(agora-t0)/1000;
+    if(t>=DUR){desenha(DUR);some();return}
+    desenha(t);toca(t);rq=requestAnimationFrame(passo);
+  }
+  const conta=()=>{
+    if(contando)return;contando=true;nat('Abertura','pronta');
+    if(foi)return;   /* toque ou tecla antes do primeiro quadro: a abertura já saiu, não calar a música */
+    if(desenha.length===0){setTimeout(some,ABRE);return}
+    Som.cala(true);t0=performance.now();rq=requestAnimationFrame(passo);
+    setTimeout(()=>{if(!preso)some()},DUR*1000+600);   /* aba escondida não pinta quadro: não deixar a abertura presa */
+  };
+  if(desenha.length)desenha(0);
   a.addEventListener('pointerdown',()=>some(true));
   a.addEventListener('click',e=>e.stopPropagation());
   window.addEventListener('keydown',tecla,true);
   requestAnimationFrame(()=>requestAnimationFrame(conta));
-  setTimeout(conta,3000);   /* aba escondida não pinta quadro nenhum: não deixar a logo presa */
+  setTimeout(conta,3000);
+  /* para conferir telas: __jiboia.abertura(t) congela a abertura no instante t */
+  window.__abre=t=>{if(foi||!desenha.length)return false;preso=true;contando=true;cancelAnimationFrame(rq);desenha(t);return true};
 })();
 requestAnimationFrame(quadro);
 /* As letras estão embutidas, mas o navegador só as prepara quando alguém usa: pedir já, para os balões do tabuleiro. */
@@ -1921,7 +2173,7 @@ try{document.fonts.load("700 16px Nunito");document.fonts.load("800 16px 'Baloo 
 if('serviceWorker' in navigator&&!window.Capacitor&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost'))
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* Porta dos fundos para os testes de tela. */
-window.__jiboia={som:()=>Som.estado(),estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa};
+window.__jiboia={som:()=>Som.estado(),estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa,abertura:t=>window.__abre&&window.__abre(t)};
 })();
 </script>
 </body>
