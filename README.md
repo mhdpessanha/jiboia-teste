@@ -1,8 +1,10 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v2.0**.
+Jogo de cobrinha feito para o dedo. A Jurema é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v2.2**.
 
-Novidades da v2.0: a abertura ganhou uma animação com os três gatos do estúdio (um toque na tela pula). Nas fases de abraçar, o topo da tela mostra os bichos que faltam, e cada um acende quando é abraçado. As cinco primeiras fases ficaram um pouco mais lentas, e quem perde três vezes seguidas numa fase pode tentar "Mais devagar". Algumas fases do Quintal e do Pomar trocaram de lugar; quem já jogou continua com as estrelas que tinha. O começo do Sem fim e do Quintal do dia ficou mais tranquilo: até os 150 pontos, o susto dura dois passos.
+Novidades da v2.2: o objetivo da fase (o que comer ou quem abraçar) saiu do canto de cima e foi para o meio, logo acima do quintal, com o nome da fase logo abaixo. E um conserto: quando a gente virava bem na hora em que o sapo ia pular, ele às vezes ameaçava o pulo e voltava para o lugar. Agora ele só se mexe quando vai pular de verdade.
+
+Da v2.0: a abertura ganhou uma animação com os três gatos do estúdio (um toque na tela pula). Nas fases de abraçar, o topo da tela mostra os bichos que faltam, e cada um acende quando é abraçado. As cinco primeiras fases ficaram um pouco mais lentas, e quem perde três vezes seguidas numa fase pode tentar "Mais devagar". Algumas fases do Quintal e do Pomar trocaram de lugar; quem já jogou continua com as estrelas que tinha. O começo do Sem fim e do Quintal do dia ficou mais tranquilo: até os 150 pontos, o susto dura dois passos.
 
 Da v1.9: a logo do estúdio, Tres Gatos, aparece na abertura e nos ajustes, e a Jurema agora dá a volta num círculo em torno do título na tela inicial.
 

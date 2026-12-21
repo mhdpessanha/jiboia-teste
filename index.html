@@ -127,9 +127,9 @@ body.noite .fase .est .s{color:#B8C7FF}
 
 /* Jogo */
 #t-jogo{touch-action:none}
-.hud{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
-.meta{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--titulo);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
-.meta.fila{justify-content:flex-start;padding-left:4px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 6px}
+/* O objetivo fica logo acima do quintal e o nome da fase logo abaixo; ajusta() os encosta no tabuleiro. */
+.meta{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--titulo);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
 .meta>:empty{display:none}
 .meta i{display:grid;place-items:center}
 .meta svg{width:24px;height:24px}
@@ -139,11 +139,11 @@ body.noite .fase .est .s{color:#B8C7FF}
 #m-bichos canvas.on{filter:none;opacity:1;animation:alvo .45s}
 @keyframes alvo{0%{transform:scale(.6)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
 .tempo{min-width:48px;text-align:right;font-weight:800;font-size:15px;color:var(--tinta2);font-variant-numeric:tabular-nums}
-#palco{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 6px}
+#palco{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:60px 6px 90px}
 #cv{display:block}
-#dica{min-height:56px;padding:6px 20px 14px;text-align:center;font-weight:700;font-size:15px;color:var(--tinta2);text-wrap:balance}
+#dica{position:absolute;left:0;right:0;top:0;padding:8px 20px 0;text-align:center;font-weight:700;font-size:15px;color:var(--tinta2);text-wrap:balance}
 #dica b{display:block;font-family:var(--titulo);font-weight:800;font-size:17px;color:var(--tinta)}
-#dedo{position:absolute;left:50%;bottom:16%;width:44px;height:44px;margin-left:-60px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 3px rgba(28,58,41,.35);pointer-events:none;animation:dedo 1.5s ease-in-out infinite}
+#dedo{position:absolute;left:50%;top:70%;width:44px;height:44px;margin-left:-60px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 3px rgba(28,58,41,.35);pointer-events:none;animation:dedo 1.5s ease-in-out infinite}
 @keyframes dedo{0%{transform:translateX(0) scale(.85);opacity:0}15%{opacity:1;transform:translateX(0) scale(1)}70%{transform:translateX(76px) scale(1);opacity:1}100%{transform:translateX(76px) scale(.85);opacity:0}}
 #veu{position:absolute;inset:0;background:rgba(20,40,28,.42);display:flex;align-items:flex-end;justify-content:center;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl));animation:some .2s}
 body.noite #veu{background:rgba(6,9,24,.6)}
@@ -199,11 +199,9 @@ body.noite .estrelas div.s i{color:#B8C7FF}
   <section id="t-jogo" class="tela">
     <header class="hud">
       <button id="b-pausa" class="ib" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
-      <div class="meta"><span id="m-verbo"></span><i id="m-ico"></i><b id="m-txt"></b><span id="m-bichos"></span></div>
       <div id="m-tempo" class="tempo"></div>
     </header>
-    <div id="palco"><canvas id="cv"></canvas><div id="dedo" hidden></div></div>
-    <p id="dica"></p>
+    <div id="palco"><div class="meta"><span id="m-verbo"></span><i id="m-ico"></i><b id="m-txt"></b><span id="m-bichos"></span></div><canvas id="cv"></canvas><p id="dica"></p><div id="dedo" hidden></div></div>
     <div id="veu" hidden><div id="cartao" class="cartao"></div></div>
   </section>
 
@@ -786,6 +784,31 @@ function clona(s){
   return n;
 }
 
+/* Refaz o último passo com uma virada. É o que a tela faz quando o pedido chega logo depois de a cabeça passar do
+   centro da casa (viraNaCasa, bloco ui): antes é o estado de antes do passo. Devolve o estado refeito (os
+   acontecimentos ficam em .ev), ou null se a virada não tira a Jurema do lugar. */
+function refaz(antes,d){
+  const T=clona(antes);
+  if(!vira(T,d))return null;
+  passo(T);
+  return T.moveu&&T.dir===d&&T.status!=='morreu'?T:null;
+}
+/* Bichos em dúvida: os que fariam outra coisa se o passo que levou de antes a s fosse refeito com uma virada
+   (o sapo que só pula se a cabeça chegar perto, a galinha que foge). Enquanto a virada ainda pode chegar, a tela
+   não mostra o movimento deles: senão o sapo começava o pulo e voltava para o lugar. Devolve os números deles. */
+function duvida(antes,s){
+  const ids=[],onde={},poe=id=>{if(ids.indexOf(id)<0)ids.push(id)};
+  for(const b of s.bichos)onde[b.id]=b.x+','+b.y;
+  for(const d of ORD){
+    if(d===s.dir||d===OPP[s.dir])continue;
+    const T=refaz(antes,d);if(!T)continue;
+    const la={};
+    for(const b of T.bichos){la[b.id]=1;if(onde[b.id]!==b.x+','+b.y)poe(b.id)}
+    for(const b of s.bichos)if(!la[b.id])poe(b.id);
+  }
+  return ids;
+}
+
 /* ----- Jogo salvo ----- */
 /* fases e noite, por fase: e estrelas (bits), t melhor tempo (ms), n partidas terminadas, g vitórias, m soma dos
    tempos das vitórias (ms). n, g e m existem para calibrar a estrela de rapidez com tempos de gente.
@@ -916,7 +939,7 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,sai,assusta,folga,FOLGA,
+return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,
   novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,leTempos,bichoEm,portalEm,casas,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
@@ -1419,7 +1442,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='20';
+const VERSAOJOGO='22';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -1480,7 +1503,7 @@ function comeca(cfg,noite,devagar){
   if(cfg.dia)cfg=Sim.doDia(hoje()); /* "de novo" depois da meia-noite já é o quintal do dia seguinte */
   noiteAgora=!!noite;
   S=Sim.cria(cfg,cfg.dia||(PASSO?12345:(Math.random()*2147483647)|0),{noite:noiteAgora,calma});
-  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;virou=false;segura=false;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
+  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;duv=[];tarde=null;virou=false;segura=false;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
   angCab=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
   falas=[];falaIni='';esbarraT=0;
   const ch=cfg.semfim?'semfim':noiteAgora?(cfg.id===1?'noite':''):CHEGADA[cfg.id]?cfg.id:'';
@@ -1488,7 +1511,7 @@ function comeca(cfg,noite,devagar){
   mostra('t-jogo');$('veu').hidden=true;
   const m=Sim.meta(S);
   const ab=!cfg.semfim&&m.tipo==='abracos';
-  $('m-verbo').textContent=cfg.semfim?'':ab?'Abrace':'Coma';$('m-verbo').parentNode.classList.toggle('fila',!cfg.semfim);$('m-ico').innerHTML=cfg.semfim||ab?'':ICO.laranja;montaAlvos(ab?m.n:0);
+  $('m-verbo').textContent=cfg.semfim?'':ab?'Abrace':'Coma';$('m-ico').innerHTML=cfg.semfim||ab?'':ICO.laranja;montaAlvos(ab?m.n:0);
   $('dica').innerHTML='<b>'+(cfg.dia?'Quintal do dia · '+dataBr(cfg.dia):cfg.semfim?'Sem fim':'Fase '+Sim.num(cfg.id)+' · '+cfg.nome+(calma?' · devagar':''))+'</b><span id="dica2">'+(cfg.dia?'O mesmo quintal para todo mundo, só hoje.':cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
   $('dedo').hidden=cfg.id!==1||Sim.feita(SV,1);
   hud();ajusta();
@@ -1500,10 +1523,11 @@ function hud(){
 }
 function ajusta(){
   if(!S||tela!=='t-jogo')return;
-  const p=$('palco'),w=p.clientWidth-12,h=p.clientHeight;if(w<50||h<50)return;
+  const p=$('palco'),w=p.clientWidth-12,h=p.clientHeight-150;if(w<50||h<50)return;
   U=Math.max(14,Math.floor(Math.min((w-2*PAD)/S.W,(h-2*PAD)/S.H,48)));
   const cw=S.W*U+2*PAD,ch=S.H*U+2*PAD;dpr=Math.min(3,window.devicePixelRatio||1);
   cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.width=cw+'px';cv.style.height=ch+'px';
+  const topo=cv.offsetTop;p.querySelector('.meta').style.top=(topo-58)+'px';$('dica').style.top=(topo+ch+10)+'px';$('dedo').style.top=(topo+ch-62)+'px';
   pintaFundo(cw,ch);
   if(noiteAgora){breu=document.createElement('canvas');breu.width=cw;breu.height=ch}
 }
@@ -1637,9 +1661,12 @@ function depoisDoPasso(ev){
    A cobra só vira no centro de uma casa. Se o pedido chega logo depois de a cabeça passar do centro, a virada vale
    para a casa que ela acabou de deixar: o último passo é desfeito e refeito já na direção nova, e a cabeça segue em
    diagonal até o trilho novo, na mesma velocidade. Sem isso ela andaria mais uma casa inteira antes de obedecer.
-   Só vale para um passo reto e sem acontecimento (nada comido, nada abraçado), e só se a virada sai para casa livre. */
+   Só vale para um passo reto e sem acontecimento (nada comido, nada abraçado), e só se a virada sai para casa livre.
+   Refeito, o passo pode mudar o que um bicho fez: o sapo pula com a cabeça a duas casas, e com a virada ela pode nem
+   chegar lá. Por isso os bichos em dúvida (Sim.duvida) esperam a janela fechar para se mexer e fazer barulho: duv
+   guarda os números deles e tarde, os acontecimentos que ficaram para depois. */
 const JANELA=.45;
-let antesPasso=null,desvio=null,virou=false,segura=false;
+let antesPasso=null,desvio=null,duv=[],tarde=null,virou=false,segura=false;
 const perAgora=()=>Sim.periodo(S)*(desvio?desvio.estica:1);
 function tique(){
   const guarda=PASSO?null:Sim.clona(S),dirA=S.dir,ultA=S.ult,reto=!S.fila.length;
@@ -1647,20 +1674,22 @@ function tique(){
   const ev=Sim.passo(S);
   virou=S.moveu&&S.ult!==ultA;
   antesPasso=guarda&&reto&&S.moveu&&S.status==='jogo'&&S.dir===dirA&&!S.cobra[0].de&&ev.every(e=>e.t==='anda'||e.t==='pulo')?guarda:null;
-  depoisDoPasso(ev);
+  if(tarde)for(const e of tarde)evento(e);
+  duv=antesPasso?Sim.duvida(antesPasso,S):[];
+  tarde=duv.length?ev.filter(e=>duv.indexOf(e.id)>=0):null;
+  depoisDoPasso(tarde?ev.filter(e=>duv.indexOf(e.id)<0):ev);
 }
 function viraNaCasa(d){
   if(!antesPasso||desvio||S.fila.length||d===S.dir||d===Sim.OPP[S.dir])return false;
   const k0=acc/Sim.periodo(S);
   if(k0>=JANELA)return false;
-  const T=Sim.clona(antesPasso);
-  if(!Sim.vira(T,d))return false;
-  const ev=Sim.passo(T);
-  if(!T.moveu||T.dir!==d||T.status==='morreu')return false;
-  const cab=mix(PX(S.cobra[1]),PX(S.cobra[0]),k0),alvo=PX(T.cobra[0].de||T.cobra[0]);
-  S=T;antesPasso=null;acc=0;virou=true;
-  desvio={cab,k0,estica:Math.max(1,Math.hypot(alvo.x-cab.x,alvo.y-cab.y)/U)};
-  depoisDoPasso(ev.filter(e=>e.t!=='anda'&&e.t!=='pulo')); /* galinha e sapo já fizeram barulho neste passo */
+  const T=Sim.refaz(antesPasso,d);
+  if(!T)return false;
+  const ev=T.ev,novos=duv,cab=mix(PX(S.cobra[1]),PX(S.cobra[0]),k0),alvo=PX(T.cobra[0].de||T.cobra[0]);
+  S=T;antesPasso=null;acc=0;virou=true;duv=[];tarde=null;
+  /* novos: os bichos em dúvida ainda não tinham se mexido na tela; no passo refeito começam do zero */
+  desvio={cab,k0,novos,estica:Math.max(1,Math.hypot(alvo.x-cab.x,alvo.y-cab.y)/U)};
+  depoisDoPasso(ev.filter(e=>(e.t!=='anda'&&e.t!=='pulo')||novos.indexOf(e.id)>=0)); /* os outros já fizeram barulho neste passo */
   return true;
 }
 function acaba(){
@@ -1779,6 +1808,12 @@ function segue(){
 $('t-inicio').addEventListener('click',entra);
 
 /* ---------- Quadro a quadro ---------- */
+/* Quanto do passo o bicho já andou (0 a 1, suavizado). Bicho em dúvida espera a janela da virada na casa fechar e
+   anda no que sobra do passo; se o passo foi refeito, começa do zero. Os outros seguem a cabeça. */
+function kBicho(b,k){
+  const x=desvio?(desvio.novos.indexOf(b.id)>=0?k:desvio.k0+(1-desvio.k0)*k):duv.indexOf(b.id)>=0?Math.max(0,(k-JANELA)/(1-JANELA)):k;
+  return x*x*(3-2*x);
+}
 function desenhaJogo(dt){
   const c=cx,t=agora/1000;
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cv.width,cv.height);
@@ -1802,6 +1837,7 @@ function desenhaJogo(dt){
     c.save();c.translate(p.x,p.y+bob);c.scale(e,e);FRUTA[f.t](c,0,0,U);c.restore();
   }
   for(const b of S.bichos){
+    const kb=kBicho(b,k);
     const o=(b.w-1)/2,a=PX({x:b.px+o,y:b.py+o}),z=PX({x:b.x+o,y:b.y+o}),p=b.mov&&k<1?mix(a,z,kb):z,pulo=b.mov&&k<1?Math.sin(kb*Math.PI):0;
     const n=nasc['b'+b.id],e=n?Math.min(1,(agora-n)/260):1;
     /* os patinhos vêm antes da mãe, do último para o primeiro, um pouco fora do eixo para a fila não ficar dura */
@@ -1870,7 +1906,7 @@ function pintaNoite(c,dt,hp,t,k,kb){
     const longe=(x,y)=>{let m=Math.hypot(x-hp.x,y-hp.y)/(U*RLUZ);for(const v of pv)m=Math.min(m,Math.hypot(x-v.x,y-v.y)/(U*RVAGA));return Math.max(0,Math.min(1,(m-.62)*3.5))*escuro};
     for(const f of S.frutas){const p=PX(f),a=longe(p.x,p.y)*(.4+.3*Math.sin(t*2.4+f.x*2+f.y));if(a>.02){c.fillStyle='rgba(255,236,190,'+a.toFixed(2)+')';bola(c,p.x,p.y,U*.045)}}
     for(const bi of S.bichos){
-      const o=(bi.w-1)/2,z=PX({x:bi.x+o,y:bi.y+o}),p=bi.mov&&k<1?mix(PX({x:bi.px+o,y:bi.py+o}),z,kb):z;
+      const o=(bi.w-1)/2,z=PX({x:bi.x+o,y:bi.y+o}),p=bi.mov&&k<1?mix(PX({x:bi.px+o,y:bi.py+o}),z,kBicho(bi,k)):z;
       if((t*.7+bi.id*1.3)%3.1<.13)continue; /* pisca */
       const a=longe(p.x,p.y)*.85;if(a<.02)continue;
       c.fillStyle='rgba(255,246,170,'+a.toFixed(2)+')';const d=U*.09*bi.w,ox=bi.t==='jacare'?U*.7:0;
@@ -1944,6 +1980,8 @@ function quadro(a){
       /* segura: a Jurema está parada na folga da segunda virada (Sim.folga). Ao sair dela o relógio recomeça do zero,
          para o passo seguinte não vir mais curto. */
       if(!fim){let per=perAgora(),n=0;while(acc>=per&&!fim&&n++<3){if(Sim.folga(S,virou,acc,per)){segura=true;break}if(segura){segura=false;acc=per}acc-=per;tique();per=perAgora()}}
+      /* fechou a janela da virada na casa: os bichos em dúvida fazem o barulho que estavam devendo */
+      if(tarde&&acc>=JANELA*perAgora()){for(const e of tarde)evento(e);tarde=null}
     }
     if(!pausado)anda(dt);
     desenhaJogo(dt);
