@@ -106,11 +106,14 @@ h1,h2,h3,p{margin:0}
 .assina span{font-size:13px;font-weight:800;color:#1E1B2E;opacity:.6}
 .assina svg{display:block;width:min(250px,80%);height:auto}
 .fases{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.fase{aspect-ratio:1/.92;border-radius:14px;background:var(--folha);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.fase{position:relative;aspect-ratio:1/.92;border-radius:14px;background:var(--folha);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
 .fase b{font-family:var(--titulo);font-weight:800;font-size:21px;line-height:1}
 .fase .est{font-size:10px;letter-spacing:.5px;color:var(--linha);line-height:1}
 .fase .est .s{color:var(--jurema)}
 body.noite .fase .est .s{color:#B8C7FF}
+.fase .dv{position:absolute;top:-5px;right:-4px;width:21px;height:21px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
+.fase .dv svg,.estrelas .dv svg{display:block;width:100%;height:100%}
+.estrelas .dv{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:3px}
 .fase.vez{background:var(--mata);color:#fff;animation:vez 1.6s ease-in-out infinite}
 .fase.vez .est{color:rgba(255,255,255,.35)}
 @keyframes vez{50%{transform:scale(1.07)}}
@@ -812,6 +815,7 @@ function duvida(antes,s){
 /* ----- Jogo salvo ----- */
 /* fases e noite, por fase: e estrelas (bits), t melhor tempo (ms), n partidas terminadas, g vitórias, m soma dos
    tempos das vitórias (ms). n, g e m existem para calibrar a estrela de rapidez com tempos de gente.
+   Como o "Mais devagar" não conta em g, fase concluída com g zerado é fase vencida só devagar (ver devagar()).
    dia: o Quintal do dia. d é a data do último dia jogado, rec e jogos valem só para esse dia; dias conta em
    quantos dias diferentes a pessoa jogou e melhor é o maior resultado de todos os dias. */
 function novoSave(){return{v:VERSAO,fases:{},noite:{},livre:{},livreN:{},semfim:{rec:0,jogos:0},dia:{d:0,rec:0,jogos:0,dias:0,melhor:0},trofeus:{},visto:{},som:2,vib:1}}
@@ -844,6 +848,10 @@ function migra(o){
   return s;
 }
 function feita(sv,id,noite){const a=(noite?sv.noite:sv.fases)[id];return !!(a&&a.e&1)}
+/* Fase vencida só no "Mais devagar": concluída, e nenhuma vitória em ritmo normal. Ganha um caramujo no mapa, que
+   sai na primeira vitória em ritmo normal. Vale para jogo salvo antigo também: desde que o "Mais devagar" existe
+   (versão 20) ele fica fora de g. */
+function devagar(sv,id,noite){const a=(noite?sv.noite:sv.fases)[id];return !!(a&&a.e&1&&!a.g)}
 /* A noite abre com a capivara (fase 18) e continua aberta quando chegam lugares novos. */
 const FIMDODIA=18;
 function noiteAberta(sv){return feita(sv,FIMDODIA,false)}
@@ -863,7 +871,7 @@ function totalEstrelas(sv,noite){let n=0;const t=noite?sv.noite:sv.fases;for(con
 
 /* Anota no jogo salvo o fim de uma partida. */
 function registra(sv,s){
-  const r={e:0,antes:0,rec:false};
+  const r={e:0,antes:0,rec:false,devagar:false,livrou:false};
   if(s.cfg.dia){
     const D=sv.dia;if(D.d!==s.cfg.dia){D.d=s.cfg.dia;D.rec=0;D.jogos=0;D.dias++}
     D.jogos++;if(s.pts>D.rec){D.rec=s.pts;r.rec=true}if(s.pts>D.melhor)D.melhor=s.pts;
@@ -877,7 +885,10 @@ function registra(sv,s){
     if(s.status==='venceu'){
       r.antes=a.e;r.e=estrelas(s);a.e|=r.e;
       const t=Math.round(s.tempo);
+      /* devagar: a fase fica (ou continua) vencida só devagar. livrou: era assim e acaba de ser vencida no ritmo normal. */
+      const era=!!(r.antes&1&&!a.g);
       if(conta){if(!a.t||t<a.t)a.t=t;a.g++;a.m+=t}
+      r.devagar=!a.g;r.livrou=era&&!r.devagar;
     }
     tab[id]=a;
   }
@@ -939,7 +950,7 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,
+return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,devagar,
   novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,leTempos,bichoEm,portalEm,casas,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
@@ -1362,7 +1373,9 @@ const ICO={
   som1:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 4V6L7 10H4z"/><path d="M15 9.5a3.5 3.5 0 010 5"/></svg>',
   som0:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 4V6L7 10H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>',
   laranja:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="#F59A23" stroke="#B8610F" stroke-width="1.5"/><ellipse cx="14.5" cy="4.6" rx="3.4" ry="1.7" transform="rotate(-25 14.5 4.6)" fill="#3F9B4B"/></svg>',
-  coracao:'<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0110-1.5A5 5 0 0122 8c0 3-2 7-10 13z" fill="#EC6485" stroke="#B93A5C" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+  coracao:'<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 8a5 5 0 0110-1.5A5 5 0 0122 8c0 3-2 7-10 13z" fill="#EC6485" stroke="#B93A5C" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  /* o caramujo das fases vencidas só no "Mais devagar": o mesmo bicho do quintal (dCaramujo), em miniatura */
+  caramujo:'<svg viewBox="0 0 24 24" fill="none" stroke="#8C6B3F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.3" y="14.1" width="21.1" height="5.4" rx="2.7" fill="#F1DFAE"/><path d="M20 14.8l2-6.5M17.3 14.8l1-7.2"/><circle cx="22" cy="8.3" r="1.2" fill="#5B4526" stroke="none"/><circle cx="18.3" cy="7.6" r="1.2" fill="#5B4526" stroke="none"/><circle cx="9.8" cy="10" r="7.5" fill="#D98A3D"/><path d="M13.66 12.11A4.4 4.4 0 1111.86 6.11M11.06 11.77A1.7 1.7 0 1111.34 9.14" stroke="#9A5B22"/></svg>'
 };
 const NOMESOM=['Som desligado','Só efeitos','Música e efeitos'];
 function botaoSom(){$('b-som').innerHTML=ICO['som'+SV.som];$('b-som').setAttribute('aria-label',NOMESOM[SV.som])}
@@ -1372,7 +1385,10 @@ function estrelinhas(e){let h='';for(const b of[1,2,4])h+='<span class="'+(e&b?'
 function lugarDe(id){for(const l of Sim.LUGARES)if(l.fases.indexOf(id)>=0)return l;return null}
 function abreMapa(){
   const noite=modoNoite&&Sim.noiteAberta(SV);
-  mostra('t-mapa');botaoSom();salva();
+  mostra('t-mapa');botaoSom();
+  /* na primeira vez em que um caramujo aparece no mapa, um aviso diz o que ele é */
+  if(!SV.visto.caramujo&&Sim.FASES.some(f=>Sim.devagar(SV,f.id,noite))){SV.visto.caramujo=1;avisa('Caramujo: fase vencida só devagar');avisa('Vença no ritmo normal e ele sai')}
+  salva();
   const tot=Sim.totalEstrelas(SV,noite),max=Sim.FASES.length*3;
   $('mp-estrelas').textContent=(noite?'Noite · ':'')+tot+' de '+max+' estrelas';
   let h='';
@@ -1387,10 +1403,10 @@ function abreMapa(){
     let vez=false;
     h+='<section class="lugar '+l.id+'"><h3><i></i>'+l.nome+(virgem?'<span class="novo">novo</span>':'')+'</h3><div class="fases">';
     for(const id of l.fases){
-      const lib=Sim.liberada(SV,id,noite),a=(noite?SV.noite:SV.fases)[id],e=a?a.e:0;
+      const lib=Sim.liberada(SV,id,noite),a=(noite?SV.noite:SV.fases)[id],e=a?a.e:0,dv=Sim.devagar(SV,id,noite);
       /* só a primeira fase aberta e ainda não vencida de cada lugar chama a atenção */
       const pisca=lib&&!(e&1)&&!vez;if(pisca)vez=true;
-      h+='<button class="fase'+(lib?'':' trancada')+(pisca?' vez':'')+'" data-f="'+id+'"'+(lib?'':' disabled')+' aria-label="Fase '+Sim.num(id)+(lib?'':' trancada')+'"><b>'+(lib?Sim.num(id):'')+'</b><span class="est">'+estrelinhas(e)+'</span></button>';
+      h+='<button class="fase'+(lib?'':' trancada')+(pisca?' vez':'')+'" data-f="'+id+'"'+(lib?'':' disabled')+' aria-label="Fase '+Sim.num(id)+(lib?'':' trancada')+(dv?', vencida só devagar':'')+'"><b>'+(lib?Sim.num(id):'')+'</b><span class="est">'+estrelinhas(e)+'</span>'+(dv?'<i class="dv">'+ICO.caramujo+'</i>':'')+'</button>';
     }
     h+='</div></section>';
   }
@@ -1442,7 +1458,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='23';
+const VERSAOJOGO='24';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -1496,7 +1512,9 @@ function acendeAlvo(t){
   a.on=true;a.el.className='on';
 }
 /* ---------- Ajuda de quem empacou ----------
-   Três derrotas seguidas na mesma fase e o cartão oferece "Mais devagar" (Sim: opc.calma). Vale até vencer ou sair. */
+   Três derrotas seguidas na mesma fase e o cartão oferece "Mais devagar" (Sim: opc.calma). Vale até vencer ou sair:
+   quem vence devagar recebe no cartão o botão "Ritmo normal" no lugar do "De novo", e a fase fica com um caramujo no
+   mapa até ser vencida no ritmo normal (Sim.devagar). */
 let calma=false;const derrotas={},EMPACOU=3;
 function comeca(cfg,noite,devagar){
   calma=!!devagar&&!cfg.semfim;
@@ -1722,11 +1740,11 @@ function cartaoFim(r,final){
       '<p class="graca">'+sorte(FRASEFIM[S.causa]||FRASEFIM.cerca)+'</p><div class="acoes"><button class="bt" data-a="denovo">De novo</button>'+(d?'<div class="duas"><button class="bt leve" data-a="conta">Compartilhar</button><button class="bt leve" data-a="mapa">Mapa</button></div>':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div>';
   }else if(fim==='venceu'){
     const e=r.e,seg=Math.round(S.tempo/100)/10,p=Sim.par(cfg,noiteAgora),pf=Sim.seguinte(cfg.id),prox=pf&&Sim.liberada(SV,pf.id,noiteAgora)?pf:null;
-    const frase=final==='noite'?'O brejo inteiro foi abraçado. De dia. E de noite, quem abraça?':final==='tudo'?'A lagoa inteira coube num abraço. O jacaré não reagiu. Dizem que isso é bom sinal.':cfg.meta.tipo==='abracos'?sorte(FRASEBICHO[ultimoBicho]||FRASEFRUTA):sorte(FRASEFRUTA);
+    const frase=final==='noite'?'O brejo inteiro foi abraçado. De dia. E de noite, quem abraça?':final==='tudo'?'A lagoa inteira coube num abraço. O jacaré não reagiu. Dizem que isso é bom sinal.':r.devagar?'Foi no passo do caramujo, mas foi. Ele fica no mapa até você vencer esta fase no ritmo normal.':r.livrou?'Agora foi no ritmo normal. O caramujo saiu do mapa. Devagar, mas saiu.':cfg.meta.tipo==='abracos'?sorte(FRASEBICHO[ultimoBicho]||FRASEFRUTA):sorte(FRASEFRUTA);
     h='<h3>'+(final==='noite'?'Abraçou todo mundo!':final==='tudo'?'Abraçou a lagoa!':cfg.meta.tipo==='abracos'?'Abraçado!':'Que fome!')+'</h3><p class="sub">Fase '+Sim.num(cfg.id)+' · '+cfg.nome+'</p><div class="estrelas">'+
-      '<div class="s"><i>★</i>Concluiu</div><div class="'+(e&2?'s':'')+'"><i>★</i>'+(e&2?'Rápida: '+String(seg).replace('.',',')+' s':'Em até '+p+' s')+'</div><div class="'+(e&4?'s':'')+'"><i>★</i>'+(e&4?'Sem susto':S.sustos+(S.sustos===1?' susto':' sustos'))+'</div></div>'+
+      '<div class="s"><i>★</i>'+(r.devagar?'<span class="dv">'+ICO.caramujo+'</span>Devagar':'Concluiu')+'</div><div class="'+(e&2?'s':'')+'"><i>★</i>'+(e&2?'Rápida: '+String(seg).replace('.',',')+' s':'Em até '+p+' s')+'</div><div class="'+(e&4?'s':'')+'"><i>★</i>'+(e&4?'Sem susto':S.sustos+(S.sustos===1?' susto':' sustos'))+'</div></div>'+
       '<p class="graca">'+frase+'</p><div class="acoes">'+(final||!prox?'<button class="bt" data-a="mapa">Ver o mapa</button>':'<button class="bt" data-a="prox">Próxima fase</button>')+
-      '<div class="duas"><button class="bt leve" data-a="denovo">De novo</button>'+(final||!prox?'':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div></div>';
+      '<div class="duas">'+(calma?'<button class="bt leve" data-a="normal">Ritmo normal</button>':'<button class="bt leve" data-a="denovo">De novo</button>')+(final||!prox?'':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div></div>';
     if(final)modoNoite=false;
   }else{
     const emp=!calma&&derrotas[cfg.id+(noiteAgora?'n':'')]>=EMPACOU;
@@ -1744,6 +1762,7 @@ $('cartao').addEventListener('click',ev=>{
   if(a==='segue'){pausado=false;$('veu').hidden=true}
   else if(a==='denovo')comeca(S.cfg,noiteAgora,calma);
   else if(a==='calma')comeca(S.cfg,noiteAgora,true);
+  else if(a==='normal')comeca(S.cfg,noiteAgora,false);
   else if(a==='prox')comeca(Sim.seguinte(S.cfg.id),noiteAgora);
   else if(a==='mapa'){S=null;abreMapa()}
   else if(a==='som'){Som.troca();b.textContent=NOMESOM[SV.som]}
