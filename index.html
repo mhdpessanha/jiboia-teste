@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Enrolada</title>
-<meta name="claude:search" content="Enrolada é um jogo de cobrinha em português, feito para tocar com o dedo no celular. Você desliza para virar a jiboia Jurema, come laranjas para crescer e fecha voltas em torno de caramujos, galinhas, sapos e uma capivara para abraçá-los. Tem fases curtas com estrelas, buracos de tatu, pimenta, um modo sem fim e troféus. Visual de quintal em verde claro, com a cobra dourada. Jogo estilo snake, arcade, casual.">
+<meta name="claude:search" content="Enrolada é um jogo de cobrinha em português, feito para tocar com o dedo no celular. Você desliza para virar a jiboia Jujuba, come laranjas para crescer e fecha voltas em torno de caramujos, galinhas, sapos e uma capivara para abraçá-los. Tem fases curtas com estrelas, buracos de tatu, pimenta, um modo sem fim e troféus. Visual de quintal em verde claro, com a cobra dourada. Jogo estilo snake, arcade, casual.">
 <style>
 /* Letras embutidas, para o jogo abrir sem internet: Baloo 2 (The Baloo 2 Project Authors) e Nunito (The Nunito Project
    Authors), alfabeto latino, pesos variáveis. Licença SIL Open Font License 1.1; os textos estão em wip/letras/. */
@@ -188,7 +188,7 @@ body.noite .estrelas div.s i{color:#B8C7FF}
 
   <section id="t-mapa" class="tela">
     <header class="topo">
-      <button id="b-jurema" class="rosto" aria-label="Jurema"><canvas id="cv-rosto" width="132" height="132"></canvas></button>
+      <button id="b-jurema" class="rosto" aria-label="Jujuba"><canvas id="cv-rosto" width="132" height="132"></canvas></button>
       <div><h2>Enrolada</h2><p id="mp-estrelas"></p></div>
       <button id="b-som" class="ib" aria-label="Som"></button>
     </header>
@@ -243,7 +243,7 @@ const FASES=[
   dica:'Deslize o dedo para virar. Pegue as laranjas.',
   mapa:['.......','.......','.......','..S....','.......','.......','.......']},
  {id:2,nome:'Mais fome',dir:'R',len:3,frutas:2,meta:{tipo:'frutas',n:6},periodo:300,par:30,
-  dica:'Cada laranja deixa a Jurema mais comprida.',
+  dica:'Cada laranja deixa a Jujuba mais comprida.',
   mapa:['.........','.........','..#...#..','.........','....S....','.........','..#...#..','.........','.........']},
  {id:3,nome:'O caramujo',dir:'R',len:8,frutas:0,meta:{tipo:'abracos',n:1},periodo:290,par:15,
   dica:'Jiboia abraça. Dê a volta no caramujo até fechar.',
@@ -416,10 +416,10 @@ const TROFEUS=[
  {id:'cesta',nome:'Salada de frutas',desc:'Abraçou três frutas de uma vez.',secreto:true},
  {id:'medrosa',nome:'Coração na boca',desc:'Venceu uma fase com cinco sustos.',secreto:true},
  {id:'jilo',nome:'Alguém gosta de jiló',desc:'Comeu três jilós numa partida só.',secreto:true},
- {id:'cocegas',nome:'Cócegas',desc:'Fez cócegas na Jurema.',secreto:true},
+ {id:'cocegas',nome:'Cócegas',desc:'Fez cócegas na Jujuba.',secreto:true},
  {id:'vagalume',nome:'Luz acesa',desc:'Abraçou um vaga-lume. Acendeu tudo.',secreto:true},
  {id:'sucuri',nome:'Não é sucuri',desc:'Tentou entrar na água três vezes numa partida só.',secreto:true},
- {id:'soneca',nome:'Soneca',desc:'Demorou tanto para começar que a Jurema dormiu.',secreto:true}
+ {id:'soneca',nome:'Soneca',desc:'Demorou tanto para começar que a Jujuba dormiu.',secreto:true}
 ];
 
 function rnd(s){s.rs=(s.rs+0x6D2B79F5)|0;let t=Math.imul(s.rs^(s.rs>>>15),1|s.rs);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}
@@ -482,7 +482,7 @@ function cria(cfg,seed,opc){
   return s;
 }
 
-/* Milissegundos entre dois passos. Assustada, a Jurema não corre: a pimenta não encurta o tempo de reagir ao susto.
+/* Milissegundos entre dois passos. Assustada, a Jujuba não corre: a pimenta não encurta o tempo de reagir ao susto.
    À noite o passo é um pouco mais curto; o desafio de verdade é o escuro, que é coisa da tela. */
 /* Passos de susto antes de bater. No Sem fim é um só, mas quem acabou de chegar (menos de 150 pontos) ganha dois. */
 const CALOURO=150;
@@ -513,15 +513,15 @@ function adiante(s,d){
 }
 /* Para onde o próximo passo vai tentar ir: a primeira virada da fila que não seja voltar por cima do pescoço.
    O pescoço fica do lado contrário ao último passo de verdade (s.ult). Uma virada que deu em parede muda
-   para onde a Jurema olha (s.dir), mas não tira o pescoço do lugar. */
+   para onde a Jujuba olha (s.dir), mas não tira o pescoço do lugar. */
 function rumo(s){for(const d of s.fila)if(d!==OPP[s.ult])return d;return s.dir}
-/* No próximo passo a Jurema sai do lugar? A tela usa isto para só adiantar o passo de uma virada que resolve. */
+/* No próximo passo a Jujuba sai do lugar? A tela usa isto para só adiantar o passo de uma virada que resolve. */
 function sai(s){return s.status==='jogo'&&adiante(s,rumo(s)).tipo==='livre'}
 /* O próximo passo daria susto? Cerca, pedra, água ou o próprio corpo. Bicho só segura, não assusta. */
 function assusta(s){if(s.status!=='jogo')return false;const t=adiante(s,rumo(s)).tipo;return t!=='livre'&&t!=='bicho'}
 /* Folga da segunda virada. Quem vira para a fileira colada na parede tem um passo só para virar de novo, e o dedo
    leva mais que isso entre um deslize e outro (no vídeo do dono, a segunda virada chegava uns 60 ms depois do susto).
-   Então, se o passo logo depois de uma virada daria susto, a Jurema espera um instante parada antes de se assustar;
+   Então, se o passo logo depois de uma virada daria susto, a Jujuba espera um instante parada antes de se assustar;
    a virada que chegar nesse instante vale como se tivesse chegado a tempo, sem susto. Vindo em linha reta não há
    folga: o susto sai na hora, como sempre. virou: o último passo mudou de direção; acc e per: o relógio da tela, em ms. */
 const FOLGA=130;
@@ -529,7 +529,7 @@ function folga(s,virou,acc,per){return !!virou&&s.medo===0&&acc<per+Math.min(FOL
 
 /* Pedido de virada. Guarda até duas viradas na fila, para o dedo poder ir na frente da cobra.
    Pedir o contrário da última virada ainda na fila é mudar de ideia: troca a virada, em vez de jogar o pedido fora.
-   Assustada, a Jurema está parada: uma virada na fila que não a tira do lugar não segura o pedido seguinte. */
+   Assustada, a Jujuba está parada: uma virada na fila que não a tira do lugar não segura o pedido seguinte. */
 function vira(s,d){
   if(!DIRS[d]||s.status!=='jogo')return false;
   const f=s.fila,n=f.length;
@@ -671,7 +671,7 @@ function moveBichos(s,ev){
     if(b.t==='pato'){
       /* Anda em linha reta, um passo a cada dois da cobra, e nada na água. Os filhotes vão atrás, cada um pisando
          onde o da frente pisou. Barrada (cerca, pedra, cobra, buraco, outro bicho), dá meia-volta. Esbarrada, só
-         dá meia-volta se estava indo na direção da cabeça da Jurema. */
+         dá meia-volta se estava indo na direção da cabeça da Jujuba. */
       const dela=(x,y)=>{for(const f of b.fila)if(f.x===x&&f.y===y)return true;return false};
       const pode=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return false;const o=occ[y*W+x];return !o||o===6||(o===4&&dela(x,y))};
       let virou=false;
@@ -752,7 +752,7 @@ function passo(s){
   const per=periodo(s);
   if(tipo==='bicho'){alvo.medo=true;ev.push({t:'esbarra',id:alvo.id})}
   else if(tipo!=='livre'){
-    /* O susto: antes de bater, a Jurema freia. Dá tempo de virar. */
+    /* O susto: antes de bater, a Jujuba freia. Dá tempo de virar. */
     if(s.medo<graca(s)){if(!s.medo){s.sustos++;if(tipo==='agua')s.molhou++}s.medo++;ev.push({t:'susto',n:s.medo,causa:tipo})}
     else{s.status='morreu';s.causa=tipo;ev.push({t:'morre',causa:tipo});return ev}
   }else{
@@ -786,7 +786,7 @@ function clona(s){
 
 /* Refaz o último passo com uma virada. É o que a tela faz quando o pedido chega logo depois de a cabeça passar do
    centro da casa (viraNaCasa, bloco ui): antes é o estado de antes do passo. Devolve o estado refeito (os
-   acontecimentos ficam em .ev), ou null se a virada não tira a Jurema do lugar. */
+   acontecimentos ficam em .ev), ou null se a virada não tira a Jujuba do lugar. */
 function refaz(antes,d){
   const T=clona(antes);
   if(!vira(T,d))return null;
@@ -1394,7 +1394,7 @@ function abreMapa(){
     }
     h+='</div></section>';
   }
-  if(Sim.feita(SV,6))h+='<button class="linha" data-a="semfim"><div><b>Sem fim'+(SV.visto.semfim?'':'<span class="novo">novo</span>')+'</b><span>'+(SV.semfim.rec?'Recorde: '+SV.semfim.rec+' pontos':'Até onde a Jurema aguenta?')+'</span></div><em>Jogar</em></button>';
+  if(Sim.feita(SV,6))h+='<button class="linha" data-a="semfim"><div><b>Sem fim'+(SV.visto.semfim?'':'<span class="novo">novo</span>')+'</b><span>'+(SV.semfim.rec?'Recorde: '+SV.semfim.rec+' pontos':'Até onde a Jujuba aguenta?')+'</span></div><em>Jogar</em></button>';
   if(SV.semfim.jogos>0||SV.dia.dias>0){const d=hoje(),r=SV.dia.d===d?SV.dia.rec:0;h+='<button class="linha" data-a="dia"><div><b>Quintal do dia'+(SV.visto.dia?'':'<span class="novo">novo</span>')+'</b><span>'+dataBr(d)+' · '+(r?'seu melhor: '+r+' pontos':'igual para todo mundo')+'</span></div><em>Jogar</em></button>'}
   const nt=Object.keys(SV.trofeus).length;
   if(nt)h+='<button class="linha" data-a="album"><div><b>Álbum</b><span>'+nt+(nt===1?' troféu':' troféus')+'</span></div><em>Ver</em></button>';
@@ -1419,7 +1419,7 @@ function abreAlbum(){
     else h+='<div class="trofeu falta"><i>★</i><div><b>'+t.nome+'</b><span>'+t.desc+'</span></div></div>';
   }
   /* Para quem está ajudando a testar: manda os tempos de cada fase, que servem para acertar a estrela de rapidez. */
-  if(Sim.feita(SV,6))h+='<button class="linha" data-a="tempos"><div><b>Ajudar a calibrar</b><span>Mande seus tempos para quem fez o jogo. A Jurema agradece.</span></div><em>Copiar</em></button>';
+  if(Sim.feita(SV,6))h+='<button class="linha" data-a="tempos"><div><b>Ajudar a calibrar</b><span>Mande seus tempos para quem fez o jogo. A Jujuba agradece.</span></div><em>Copiar</em></button>';
   $('al-conta').textContent=n+' de '+Sim.TROFEUS.length+' troféus';$('al-lista').innerHTML=h;
 }
 $('al-lista').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.a!=='tempos')return;Som.fx('clique');espalha(Sim.tempos(SV),b.querySelector('em'))});
@@ -1442,13 +1442,13 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='22';
+const VERSAOJOGO='23';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
     (TEMVIBRA?'<button class="linha" data-a="vib"><div><b>Vibração</b><span>'+(SV.vib===0?'Desligada':'Ligada')+'</span></div><em>'+(SV.vib===0?'Ligar':'Desligar')+'</em></button>':'')+
     '<div class="assina"><span>Um jogo da</span><svg viewBox="200.94 111 1098.13 278" role="img" aria-label="Tres Gatos Game Studio"><use href="#tg-gatos" transform="translate(454.94 261.5) scale(1.15)"/><use href="#tg-nome" transform="translate(448 -594.95) scale(1.75)"/><use href="#tg-estudio" transform="translate(389.62 -519.39) scale(1.6)"/></svg></div>'+
-    '<div class="creditos"><b>Créditos</b><p>Enrolada é um jogo original, feito no Brasil. A Jurema agradece a quem testou.</p>'+
+    '<div class="creditos"><b>Créditos</b><p>Enrolada é um jogo original, feito no Brasil. A Jujuba agradece a quem testou.</p>'+
     '<p>Letras: Baloo 2 (© 2019 The Baloo 2 Project Authors) e Nunito (© 2014 The Nunito Project Authors), usadas sob a SIL Open Font License 1.1.</p>'+
     '<p>O jogo não coleta dados e funciona sem internet. O progresso fica só neste aparelho.</p></div>';
 }
@@ -1462,7 +1462,7 @@ $('b-volta2').onclick=()=>{Som.fx('clique');abreMapa()};
 function tema(){if(!S)return TEMAS.quintal;if(S.cfg.dia)return TEMAS[['quintal','pomar','brejo','semfim'][S.cfg.dia%4]];if(S.cfg.semfim)return TEMAS.semfim;return TEMAS[lugarDe(S.cfg.id).id]}
 /* A fase 6 não tem dica própria: em tela de toque, ensina a virar sem levantar o dedo. */
 const TOQUE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
-const dicaDe=cfg=>noiteAgora?(cfg.id===1?'Está escuro. A Jurema só enxerga de pertinho.':''):cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
+const dicaDe=cfg=>noiteAgora?(cfg.id===1?'Está escuro. A Jujuba só enxerga de pertinho.':''):cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
 /* ---------- Alvos no topo ----------
    Nas fases de abraçar, o topo mostra um bicho para cada abraço que falta, apagado até ser abraçado. Antes era um
    coração com "0/3", que se lia como vidas. As vagas começam com os bichos que a fase tem no início; se o abraçado
@@ -1585,13 +1585,13 @@ function texto(x,y,txt,cor){parts.push({tipo:'txt',x,y,vx:0,vy:-34,v:0,vm:1,tam:
 const FRASEBICHO={caramujo:['O caramujo levou um tempo para entender.','O caramujo achou rápido demais.'],galinha:['A galinha fingiu que não gostou.','A galinha vai contar para todo mundo.'],
   sapo:['O sapo ficou sem pulo.','O sapo coaxou. Deve ser bom sinal.'],capivara:['A capivara não ligou. Mas deixou.'],
   pato:['A pata contou os filhos. Estavam todos.','Os patinhos acharam que era brinquedo.'],jacare:['O jacaré não reagiu. Dizem que isso é bom sinal.']};
-const FRASEFRUTA=['De barriga cheia.','Jiboia vegetariana. Ninguém perguntou.','A Jurema dormiu enrolada. De novo.'];
-const FRASEFIM={cerca:['A cerca venceu. Por enquanto.','Cerca: 1. Jurema: 0.'],pedra:['Pedra não abraça de volta.','A pedra nem se mexeu.'],corpo:['A Jurema se abraçou. Não era a ideia.','Mordeu o próprio rabo. Não recomenda.'],
-  agua:['Jiboia não é sucuri.','A água estava ótima. A Jurema, não.']};
+const FRASEFRUTA=['De barriga cheia.','Jiboia vegetariana. Ninguém perguntou.','A Jujuba dormiu enrolada. De novo.'];
+const FRASEFIM={cerca:['A cerca venceu. Por enquanto.','Cerca: 1. Jujuba: 0.'],pedra:['Pedra não abraça de volta.','A pedra nem se mexeu.'],corpo:['A Jujuba se abraçou. Não era a ideia.','Mordeu o próprio rabo. Não recomenda.'],
+  agua:['Jiboia não é sucuri.','A água estava ótima. A Jujuba, não.']};
 let ultimoBicho='';
 
 /* ---------- Falas: balões curtos, em doses pequenas ----------
-   A Jurema fala uma vez ao chegar em certos pontos do caminho (CHEGADA; fica anotado em SV.visto). Os bichos
+   A Jujuba fala uma vez ao chegar em certos pontos do caminho (CHEGADA; fica anotado em SV.visto). Os bichos
    respondem ao abraço: sempre na primeira vez de cada espécie, de vez em quando depois. E reclamam do esbarrão. */
 const CHEGADA={1:'Jiboia abraça. O quintal ainda não sabe disso.',3:'Olha, um caramujo! Vem cá.',7:'Que cheiro de laranja!',13:'Brejo. Meu pé ia afundar, se eu tivesse pé.',18:'Oi! Posso?',19:'Patinhos! Eu quero todos.',20:'Água. Eu não nado. Mas olho.',24:'Ele está sorrindo? Acho que está sorrindo.',32:'Dia de feira. Cabe todo mundo?',38:'Uma ponte! Passa uma de cada vez. No caso, eu.',noite:'Quem apagou a luz?',semfim:'Hoje eu abraço até cansar.'};
 const FALA={caramujo:['Hã? Aconteceu alguma coisa?','…','Já acabou?','Eu estava de saída. Desde ontem.'],
@@ -1601,7 +1601,7 @@ const FALA={caramujo:['Hã? Aconteceu alguma coisa?','…','Já acabou?','Eu est
 const ESBARRA={caramujo:['Com licença.','Sem pressa.'],galinha:['Ei!','Olha a fila!'],sapo:['Olha por onde rasteja.'],capivara:['…'],pato:['Quá! Olha os meninos!','Com licença, tem criança.']};
 let falas=[],falaIni='',esbarraT=0;
 function fala(txt,x,y,o){o=o||{};falas=falas.filter(f=>!!f.cab!==!!o.cab);falas.push({txt,x,y,cab:!!o.cab,v:-(o.espera||0),vm:o.vm||1.9})}
-/* evita: ponto que o balão não deve cobrir (a cabeça da Jurema, quando quem fala é um bicho). */
+/* evita: ponto que o balão não deve cobrir (a cabeça da Jujuba, quando quem fala é um bicho). */
 function balao(c,x,y,txt,a,evita){
   let tam=Math.max(11,Math.round(U*.36));const fonte=()=>{c.font='700 '+tam+'px Nunito,system-ui,sans-serif'};fonte();
   const larg=S.W*U-6;let w=c.measureText(txt).width+tam*1.1;
@@ -1730,7 +1730,7 @@ function cartaoFim(r,final){
     if(final)modoNoite=false;
   }else{
     const emp=!calma&&derrotas[cfg.id+(noiteAgora?'n':'')]>=EMPACOU;
-    h='<h3>Ai.</h3><p class="graca">'+(emp?'Essa é das difíceis. Quer que a Jurema vá mais devagar?':sorte(FRASEFIM[S.causa]||FRASEFIM.cerca))+'</p><div class="acoes">'+(emp?'<button class="bt" data-a="calma">Mais devagar</button><div class="duas"><button class="bt leve" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button></div>':'<button class="bt" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button>')+'</div>';
+    h='<h3>Ai.</h3><p class="graca">'+(emp?'Essa é das difíceis. Quer que a Jujuba vá mais devagar?':sorte(FRASEFIM[S.causa]||FRASEFIM.cerca))+'</p><div class="acoes">'+(emp?'<button class="bt" data-a="calma">Mais devagar</button><div class="duas"><button class="bt leve" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button></div>':'<button class="bt" data-a="denovo">De novo</button><button class="bt leve" data-a="mapa">Mapa</button>')+'</div>';
   }
   cartao(h);
 }
@@ -1853,7 +1853,7 @@ function desenhaJogo(dt){
     if(b.t==='pato'&&b.fila)for(let i=0;i<b.fila.length;i++){const f=PX(b.fila[i]);c.save();c.globalAlpha=Math.max(0,1-q*q);c.translate(f.x,f.y+U*.1-q*U*.3);c.scale(e,e);dPato(c,0,0,U*.68,t+i,b.olha,{filhote:true});c.restore()}
     c.save();c.globalAlpha=Math.max(0,1-q*q);c.translate(p.x,p.y-q*U*.3);c.scale(e,e);dBicho(c,b,0,0,U,t,0);c.restore();
   }
-  /* a Jurema */
+  /* a Jujuba */
   const quente=S.pimenta>0,cor=quente?QUENTE:COBRA,morta=S.status==='morreu';
   const pecas=pecasCobra(k,kr).map(suaviza),A=amostra(pecas,U*.07);
   pintaCorpo(c,A,U,t,cor,morta?0:esperando?.5:1);
@@ -1927,7 +1927,7 @@ function anda(dt){
   for(const f of falas)f.v+=dt;falas=falas.filter(f=>f.v<f.vm);
 }
 
-/* Tela de início: a Jurema dá voltas no nome do jogo. */
+/* Tela de início: a Jujuba dá voltas no nome do jogo. */
 const ci=$('cv-ini'),cxi=ci.getContext('2d'),tituloIni=document.querySelector('#t-inicio .logo');let iw=0,ih=0;
 const ESPERA=60;   /* segundos parada na tela inicial até a soneca */
 let tIni=0,angIni=0,parada=0,sono=0,dormeT=0,acordaT=0;
@@ -1937,12 +1937,12 @@ function desenhaInicio(){
   const c=cxi,t=agora/1000,q=Math.max(30,Math.min(46,w/9));
   c.setTransform(d,0,0,d,0,0);
   for(let y=0;y*q<h;y++)for(let x=0;x*q<w;x++){c.fillStyle=(x+y)%2?'#DFF1CC':'#D6ECC0';c.fillRect(x*q,y*q,q,q)}
-  /* A Jurema dá a volta num círculo com o título bem no meio (o centro vem de onde o título está de verdade na tela). */
+  /* A Jujuba dá a volta num círculo com o título bem no meio (o centro vem de onde o título está de verdade na tela). */
   const rc=ci.getBoundingClientRect(),rl=tituloIni.getBoundingClientRect(),u=Math.max(24,Math.min(34,w/12));
   const mx=rl.width?rl.left+rl.width/2-rc.left:w/2,my=rl.height?rl.top+rl.height/2-rc.top:h*.46;
   const R=Math.max(70,Math.min(w*.41,210,h*.3,my-u*1.2));
   const pt=a=>({x:mx+R*Math.cos(a),y:my+R*Math.sin(a)});
-  /* Soneca (surpresa, não anunciar): depois de um minuto parada nesta tela a Jurema vai parando e dorme. */
+  /* Soneca (surpresa, não anunciar): depois de um minuto parada nesta tela a Jujuba vai parando e dorme. */
   const dt=Math.min(.1,Math.max(0,t-tIni));tIni=t;
   if(!entrou&&!$('abre')){parada+=dt;if(parada>=ESPERA&&sono<1){sono=Math.min(1,sono+dt/4.5);if(sono>=1){dormeT=t;$('toque').textContent='toque para acordar'}}}
   const dorme=sono>=1,susto=acordaT>0;
@@ -1977,7 +1977,7 @@ function quadro(a){
   if(tela==='t-jogo'&&S){
     if(!PASSO&&!esperando&&!pausado){
       acc+=dt*1000;
-      /* segura: a Jurema está parada na folga da segunda virada (Sim.folga). Ao sair dela o relógio recomeça do zero,
+      /* segura: a Jujuba está parada na folga da segunda virada (Sim.folga). Ao sair dela o relógio recomeça do zero,
          para o passo seguinte não vir mais curto. */
       if(!fim){let per=perAgora(),n=0;while(acc>=per&&!fim&&n++<3){if(Sim.folga(S,virou,acc,per)){segura=true;break}if(segura){segura=false;acc=per}acc-=per;tique();per=perAgora()}}
       /* fechou a janela da virada na casa: os bichos em dúvida fazem o barulho que estavam devendo */
