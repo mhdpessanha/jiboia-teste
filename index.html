@@ -1458,7 +1458,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='24';
+const VERSAOJOGO='25';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -2230,6 +2230,15 @@ try{document.fonts.load("700 16px Nunito");document.fonts.load("800 16px 'Baloo 
 if('serviceWorker' in navigator&&!window.Capacitor&&window.top===window&&(location.protocol==='https:'||location.hostname==='localhost'))
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 /* Porta dos fundos para os testes de tela. */
+/* Botão (ou gesto) de voltar do Android: quem chama é a casca do app (MainActivity). Devolve true quando o jogo
+   cuidou do pedido; com false, o sistema guarda o app, como no botão de início. Na partida, voltar pausa; na pausa,
+   continua; no cartão do fim, vai para o mapa (antes de o cartão aparecer, nada: ele ainda vai precisar da partida);
+   no álbum e nos ajustes, volta ao mapa. */
+window.__voltar=()=>{
+  if(tela==='t-jogo'){if(fim){if(!$('veu').hidden){S=null;abreMapa()}}else if(pausado){pausado=false;$('veu').hidden=true}else pausa();return true}
+  if(tela==='t-album'||tela==='t-ajustes'){abreMapa();return true}
+  return false;
+};
 window.__jiboia={som:()=>Som.estado(),estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa,abertura:t=>window.__abre&&window.__abre(t)};
 })();
 </script>

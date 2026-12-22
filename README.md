@@ -1,8 +1,10 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v2.4**.
+Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v2.5**.
 
-Novidades da v2.4: quem vence uma fase no "Mais devagar" agora vê um caramujo nela, no mapa. A fase continua valendo, com estrela e tudo, e o caramujo vai embora quando ela é vencida no ritmo normal. Depois de uma vitória devagar, o cartão já oferece o botão "Ritmo normal" para tentar na hora. Quem já tinha vencido fases devagar encontra os caramujos no mapa ao abrir esta versão.
+Novidades da v2.5: nada muda no jogo para quem joga por este site ou pelo iPhone. Esta versão prepara o app para Android: lá, o botão de voltar do aparelho pausa a partida e, das outras telas, volta para o mapa.
+
+Da v2.4: quem vence uma fase no "Mais devagar" agora vê um caramujo nela, no mapa. A fase continua valendo, com estrela e tudo, e o caramujo vai embora quando ela é vencida no ritmo normal. Depois de uma vitória devagar, o cartão já oferece o botão "Ritmo normal" para tentar na hora. Quem já tinha vencido fases devagar encontra os caramujos no mapa ao abrir esta versão.
 
 Da v2.3: a cobrinha mudou de nome. Era Jurema; agora é **Jujuba**. O resto do jogo é o mesmo, e quem já jogou continua de onde parou.
 
