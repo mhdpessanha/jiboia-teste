@@ -98,7 +98,7 @@ h1,h2,h3,p{margin:0}
 .lugar{background:var(--papel);border-radius:20px;padding:12px 12px 14px;box-shadow:0 0 0 2px var(--linha)}
 .lugar h3{font-family:var(--titulo);font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px;margin:0 2px 8px}
 .lugar h3 i{width:14px;height:14px;border-radius:5px;flex:none}
-.lugar.quintal h3 i{background:#9BD072}.lugar.pomar h3 i{background:#F59A23}.lugar.brejo h3 i{background:#62BFA0}.lugar.lagoa h3 i{background:#6FC3E0}
+.lugar.quintal h3 i{background:#9BD072}.lugar.pomar h3 i{background:#F59A23}.lugar.brejo h3 i{background:#62BFA0}.lugar.lagoa h3 i{background:#6FC3E0}.lugar.horta h3 i{background:#B9814F}.lugar.curral h3 i{background:#B5533C}.lugar.mata h3 i{background:#4F8F4A}.lugar.jardim h3 i{background:#9B7BD4}.lugar.riacho h3 i{background:#4FA3D9}.lugar.terreiro h3 i{background:#E2703A}
 .creditos{background:var(--papel);border-radius:20px;padding:14px 16px;box-shadow:0 0 0 2px var(--linha);color:var(--tinta2);font-size:14px;font-weight:700;line-height:1.45}
 .creditos b{display:block;font-family:var(--titulo);font-weight:800;font-size:20px;color:var(--tinta);margin-bottom:4px}
 .creditos p+p{margin-top:8px}
@@ -113,6 +113,8 @@ h1,h2,h3,p{margin:0}
 body.noite .fase .est .s{color:#B8C7FF}
 .fase .dv{position:absolute;top:-5px;right:-4px;width:21px;height:21px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.12))}
 .fase .dv svg,.estrelas .dv svg{display:block;width:100%;height:100%}
+.legenda{margin:2px 4px 12px;font-size:12.5px;line-height:1.3;opacity:.72;display:flex;align-items:center;gap:6px}
+.legenda .dv{flex:none;width:17px;height:17px}.legenda .dv svg{display:block;width:100%;height:100%}
 .estrelas .dv{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-right:3px}
 .fase.vez{background:var(--mata);color:#fff;animation:vez 1.6s ease-in-out infinite}
 .fase.vez .est{color:rgba(255,255,255,.35)}
@@ -120,6 +122,7 @@ body.noite .fase .est .s{color:#B8C7FF}
 .fase.trancada{opacity:.45}
 .fase.trancada b::before{content:'';display:block;width:12px;height:10px;border-radius:3px;background:var(--tinta2);box-shadow:0 -7px 0 -3px var(--folha),0 -7px 0 -1px var(--tinta2);margin-top:6px}
 .fase:not(.trancada):active{transform:scale(.94)}
+.mesa button{margin:4px 6px 4px 0;padding:8px 12px;border-radius:12px;background:var(--papel);box-shadow:0 0 0 2px var(--linha);font:inherit}
 .linha{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--papel);border-radius:20px;padding:14px;box-shadow:0 0 0 2px var(--linha)}
 .linha:active{transform:translateY(2px)}
 .linha b{display:block;font-family:var(--titulo);font-weight:800;font-size:20px;line-height:1.1}
@@ -231,151 +234,351 @@ body.noite .estrelas div.s i{color:#B8C7FF}
 /* ===== Simulação pura: sem tela, sem relógio, sem sorteio fora da semente. Roda igual no navegador e no Node. ===== */
 const Sim=(()=>{
 'use strict';
-const VERSAO=5;
+const VERSAO=6;
 const DIRS={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},OPP={U:'D',D:'U',L:'R',R:'L'},ORD=['U','R','D','L'];
 const DX=[0,1,0,-1],DY=[-1,0,1,0];
-const TIPOS={c:'caramujo',g:'galinha',s:'sapo',K:'capivara',h:'pato',v:'pato',H:'pato',V:'pato',J:'jacare'},FRUTAS={o:'laranja',p:'pimenta',j:'jilo'};
+const TIPOS={c:'caramujo',g:'galinha',s:'sapo',K:'capivara',B:'boi',u:'ourico',U:'espinho',w:'pombo',x:'pombo',y:'pombo',z:'pombo',Q:'pavao',q:'pavoa',h:'pato',v:'pato',H:'pato',V:'pato',J:'jacare'},FRUTAS={o:'laranja',p:'pimenta',j:'jilo'};
 
 /* Fases. Legenda do mapa: # pedra, S cabeça, o laranja, p pimenta, j jiló, c caramujo, g galinha, s sapo,
    K capivara (canto de cima à esquerda, ocupa 2x2), 1 a 9 buracos de tatu em pares, ~ água,
    h e v pata que anda na horizontal ou na vertical (H e V: começa dentro da água), J jacaré (o meio dele; ocupa
    três casas de água, uma de cada lado). patinhos: quantos filhotes seguem cada pata (2 se não disser).
+   tatus: os números dos pares de buracos em que mora um tatu (ele começa dentro do primeiro buraco do par).
+   T toca grande, de quatro casas (2x2); havendo duas ou mais, mora nelas um tatu-canastra. toca: passos que o
+   tatu fica dentro do buraco (6 se não disser). espera: passos até ele sair pela primeira vez (4).
+   A e F porteira (A começa aberta, F começa fechada). porteira: [passos aberta, passos fechada] (8 e 6 se não disser).
+   B boi (canto de cima à esquerda, ocupa 2x2; anda na horizontal).
+   u ouriço, U porco-espinho (canto de cima à esquerda, ocupa 2x2). faro: a quantas casas eles percebem a cabeça (5).
+   ardor: passos que a pimenta dura (26 se não disser).
+   w, x, y, z pombinhos: cada letra aparece duas vezes e forma um casal. Q pavão (canto de cima à esquerda, ocupa
+   2x2, não sai do lugar) e q pavoa, o par dele. Casal só é abraçado junto, na mesma volta.
+   > e < riacho: água que corre para a direita ou para a esquerda (a fileira inteira corre para o mesmo lado).
+   = tronco no riacho (casas seguidas formam um tronco só). Z sucuri (casas seguidas no riacho; a cabeça fica do
+   lado para onde a água corre). tronco: de quantos em quantos passos os troncos andam (2 se não disser).
+   vao: quantas casas o tronco leva escondido entre sair por uma ponta e voltar pela outra (3).
    meta: frutas (laranjas comidas) ou abracos (bichos abraçados). par: segundos para a estrela de rapidez. */
 const FASES=[
  {id:1,nome:'Primeira laranja',dir:'R',len:3,frutas:1,meta:{tipo:'frutas',n:3},periodo:330,par:20,
   dica:'Deslize o dedo para virar. Pegue as laranjas.',
   mapa:['.......','.......','.......','..S....','.......','.......','.......']},
- {id:2,nome:'Mais fome',dir:'R',len:3,frutas:2,meta:{tipo:'frutas',n:6},periodo:300,par:30,
+ {id:2,nome:'Mais fome',dir:'R',len:3,frutas:2,meta:{tipo:'frutas',n:6},periodo:300,par:25,
   dica:'Cada laranja deixa a Jujuba mais comprida.',
   mapa:['.........','.........','..#...#..','.........','....S....','.........','..#...#..','.........','.........']},
- {id:3,nome:'O caramujo',dir:'R',len:8,frutas:0,meta:{tipo:'abracos',n:1},periodo:290,par:15,
+ {id:3,nome:'O caramujo',dir:'R',len:8,frutas:0,meta:{tipo:'abracos',n:1},periodo:290,par:10,
   dica:'Jiboia abraça. Dê a volta no caramujo até fechar.',
   mapa:['...........','...........','...........','...........','.....c.....','...........','...........','.......S...','...........']},
- {id:4,nome:'Abraço curto',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:1},periodo:270,par:30,
+ {id:4,nome:'Abraço curto',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:1},periodo:270,par:20,
   dica:'Curta demais para abraçar? Coma laranjas.',
   mapa:['...........','...........','...........','.......c...','...........','...........','...S.......','...........','...........']},
- {id:5,nome:'A galinha',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:1},periodo:250,par:35,
+ {id:5,nome:'A galinha',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:1},periodo:250,par:15,
   dica:'A galinha não para quieta. Faça uma volta maior.',
   mapa:['...........','...........','..#.....#..','.....g.....','...........','...........','...........','...........','.....S.....','...........','...........']},
- {id:6,nome:'Todo mundo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:55,
+ {id:6,nome:'Todo mundo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:30,
   dica:'',
-  mapa:['...........','...........','..g.....g..','...........','...........','.....c.....','...........','...........','...........','.....S.....','...........']},
- {id:7,nome:'Buraco de tatu',dir:'U',len:3,frutas:2,meta:{tipo:'frutas',n:6},periodo:230,par:40,
+  mapa:['...........','...........','..c.....c..','...........','...........','.....g.....','...........','...........','...........','.....S.....','...........']},
+ {id:7,nome:'Buraco de tatu',dir:'U',len:3,frutas:2,meta:{tipo:'frutas',n:6},periodo:230,par:20,
   dica:'Buraco de tatu: entra num, sai no outro.',
   mapa:['.....#.....','.....#.....','.....#.....','.....#.....','.....#.....','..1..#..1..','.....#.....','.....#.....','..S..#.....','.....#.....','.....#.....']},
- {id:8,nome:'No cantinho',dir:'R',len:5,frutas:0,meta:{tipo:'abracos',n:3},periodo:230,par:30,
+ {id:8,nome:'No cantinho',dir:'R',len:5,frutas:0,meta:{tipo:'abracos',n:3},periodo:230,par:15,
   dica:'Sem laranja hoje. A cerca e as pedras também abraçam.',
   mapa:['c........','.........','.........','.........','........c','.........','....S....','.........','...#c#...']},
- {id:9,nome:'Pimenta',dir:'R',len:4,frutas:2,meta:{tipo:'frutas',n:8},periodo:225,par:40,
+ {id:9,nome:'Pimenta',dir:'R',len:4,frutas:2,meta:{tipo:'frutas',n:8},periodo:225,par:25,
   dica:'Pimenta: tudo mais rápido por uns segundos.',
   mapa:['...........','.p.......p.','...#...#...','...........','...........','.....S.....','...........','...........','...#...#...','.p.......p.','...........']},
- {id:10,nome:'Galinheiro',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:60,
-  dica:'',
+ {id:10,nome:'Galinheiro',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:15,
+  dica:'Laranja dentro do abraço também conta.',
   mapa:['...........','...........','..###.###..','..#.....#..','..#..g..#..','....g.g....','..#.....#..','..#.....#..','..###.###..','...........','.....S.....']},
- {id:11,nome:'Ninguém gosta de jiló',dir:'R',corpo:'LLLLDRRRRRRRRDL',frutas:2,meta:{tipo:'frutas',n:6},periodo:235,par:45,
+ {id:11,nome:'Ninguém gosta de jiló',dir:'R',corpo:'LLLLDRRRRRRRRDL',frutas:2,meta:{tipo:'frutas',n:6},periodo:235,par:15,
   dica:'Jiló encolhe. Ninguém gosta, mas ajuda.',
   mapa:['.........','.........','..j...j..','.........','....S....','.........','.........','....j....','.........']},
- {id:12,nome:'Pomar cheio',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:70,
+ {id:12,nome:'Pomar cheio',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:30,
   dica:'',
   mapa:['...........','.c.......g.','...........','...##.##...','...........','...........','.1.......1.','...........','...##.##...','...........','.g.......c.','.....S.....','...........']},
- {id:13,nome:'O sapo',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:1},periodo:230,par:50,
+ {id:13,nome:'O sapo',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:1},periodo:230,par:40,
   dica:'O sapo pula se a sua cabeça chegar perto. Abrace de longe, num canto.',
   mapa:['...........','...........','...........','...........','.....s.....','...........','...........','...........','........S..','...........','...........']},
- {id:14,nome:'Sapos e pedras',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:2},periodo:230,par:70,
+ {id:14,nome:'Sapos e pedras',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'',
   mapa:['...........','...........','..s.....s..','...........','....#.#....','...........','....#.#....','...........','........S..','...........','...........']},
- {id:15,nome:'Brejo cheio',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:90,
+ {id:15,nome:'Brejo cheio',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:35,
   dica:'',
   mapa:['...........','...........','..g.....s..','...........','.....#.....','...........','.1.......1.','...........','.....#.....','..c.....g..','...........','.....S.....','...........']},
- {id:16,nome:'Corre-corre',dir:'R',len:4,frutas:2,pimentas:1,meta:{tipo:'frutas',n:12},periodo:205,par:50,
+ {id:16,nome:'Corre-corre',dir:'R',len:4,frutas:2,pimentas:1,meta:{tipo:'frutas',n:12},periodo:205,par:30,
   dica:'',
   mapa:['...........','...........','..#.....#..','...........','.....#.....','...S.......','.....#.....','...........','..#.....#..','...........','...........']},
- {id:17,nome:'Cada um no seu canto',dir:'R',len:4,frutas:1,meta:{tipo:'abracos',n:4},periodo:225,par:40,
+ {id:17,nome:'Cada um no seu canto',dir:'R',len:4,frutas:1,meta:{tipo:'abracos',n:4},periodo:225,par:10,
   dica:'',
   mapa:['...........','.##.....##.','.#c.....c#.','.##..#..##.','.....#.....','.....S.....','.....#.....','.##..#..##.','.#c.....c#.','.##.....##.','...........']},
- {id:18,nome:'A capivara',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:1},periodo:220,par:75,
+ {id:18,nome:'A capivara',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:3},periodo:220,par:85,
   dica:'Ela é grande. Você vai precisar ser maior.',
-  mapa:['...........','...........','...........','...........','...........','.....K.....','...........','...........','...........','...........','...........','.....S.....','...........']},
- {id:19,nome:'Fila indiana',dir:'R',corpo:'LLLLLDRR',frutas:1,meta:{tipo:'abracos',n:1},periodo:230,par:25,
+  mapa:['...........','...........','...........','...........','...........','...s.K.s...','...........','...........','...........','...........','...........','.....S.....','...........']},
+ {id:19,nome:'Fila indiana',dir:'R',corpo:'LLLLLDRR',frutas:1,meta:{tipo:'abracos',n:1},periodo:230,par:10,
   dica:'A pata anda em linha reta, com os filhos atrás. Abrace a família toda.',
   mapa:['.....h.....','...........','...........','...........','...........','...........','.....S.....','...........','...........']},
- {id:20,nome:'Jiboia não nada',dir:'R',len:8,frutas:2,meta:{tipo:'abracos',n:1},periodo:230,par:40,
-  dica:'Jiboia não nada. Pata nada, e pela água ela escapa.',
+ {id:20,nome:'A Jujuba não nada',dir:'R',len:8,frutas:2,meta:{tipo:'abracos',n:1},periodo:230,par:15,
+  dica:'A Jujuba não nada. Pata nada, e pela água ela escapa.',
   mapa:['....~~~....','....~~~....','...........','.....v.....','...........','...........','...........','...........','...........','...........','........S..','...........']},
- {id:21,nome:'Duas filas',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:45,
+ {id:21,nome:'Duas filas',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:15,
   dica:'',
   mapa:['...........','.h.........','...........','...#...#...','...........','.....S.....','...........','...#...#...','...........','.........h.','...........']},
- {id:22,nome:'Lagoa cheia',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:95,
+ {id:22,nome:'Lagoa cheia',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:55,
   dica:'',
-  mapa:['...........','..g.....c..','...........','.....v.....','...~~~~~...','...~~~~~...','...~~~~~...','...........','...........','..s.....g..','...........','.....S.....','...........']},
- {id:23,nome:'Entre duas águas',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:1},periodo:225,par:100,
+  mapa:['...........','..g.....c..','...........','.....v.....','...~~~~~...','...~~~~~...','...~~~~~...','...........','...........','..s........','...........','.....S.....','...........']},
+ {id:23,nome:'Entre duas águas',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:1},periodo:225,par:40,
   dica:'',
   mapa:['...........','...........','...........','...........','~~.......~~','~~...h...~~','~~.......~~','...........','...........','.....S.....','...........']},
- {id:24,nome:'O jacaré',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:1},periodo:220,par:140,
-  dica:'Ele não sai da água. Então abrace a água.',
+ {id:24,nome:'O jacaré',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:1},periodo:220,par:70,
+  dica:'Ele não sai da água.',
   mapa:['...........','...........','...........','...........','....~~~....','...~~J~~...','....~~~....','...........','...........','...........','...........','.....S.....','...........']},
  /* --- Fases 25 a 40: chegaram depois e ficam no meio dos lugares (ver LUGARES). Mais compridas que as primeiras. --- */
  /* Quintal */
- {id:25,nome:'Vizinhos',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:5},periodo:230,par:110,
+ {id:25,nome:'Vizinhos',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:5},periodo:230,par:55,
   dica:'Vizinhos cabem num abraço só.',
   mapa:['...........','...........','..cc.......','...........','...........','.......cc..','...........','...........','.g.........','.....S.....','...........']},
- {id:26,nome:'Corredores',dir:'R',len:3,frutas:2,meta:{tipo:'frutas',n:10},periodo:230,par:70,
+ {id:26,nome:'Corredores',dir:'R',len:3,frutas:2,meta:{tipo:'frutas',n:10},periodo:230,par:45,
   dica:'',
   mapa:['...........','.##.###.##.','...........','...........','.##.###.##.','.....S.....','.##.###.##.','...........','...........','.##.###.##.','...........']},
- {id:27,nome:'Galinhada',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:60,
+ {id:27,nome:'Galinhada',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
   dica:'',
-  mapa:['...........','..g.....g..','...........','....#.#....','...........','.....g.....','...........','....#.#....','...........','...........','.....S.....','...........']},
- {id:28,nome:'Quintal cheio',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:6},periodo:225,par:90,
-  dica:'',
+  mapa:['...........','..g.....g..','...........','....#.#....','...........','...........','...........','....#.#....','...........','...........','.....S.....','...........']},
+ {id:28,nome:'Quintal cheio',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:6},periodo:225,par:45,
+  dica:'Dois num abraço só valem mais.',
   mapa:['...........','.c.......g.','...........','...#...#...','...........','....cc.....','...........','...........','...#...#...','...........','.g.......g.','.....S.....','...........']},
  /* Pomar */
- {id:29,nome:'Toca do tatu',dir:'U',len:3,frutas:2,meta:{tipo:'frutas',n:10},periodo:230,par:60,
+ {id:29,nome:'Toca do tatu',dir:'U',len:3,frutas:2,meta:{tipo:'frutas',n:10},periodo:230,par:35,
   dica:'',
   mapa:['.....#.....','..1..#..1..','.....#.....','..4..#..2..','.....#.....','###########','.....#.....','..4..#..2..','...S.#.....','..3..#..3..','.....#.....']},
- {id:30,nome:'Galinha apimentada',dir:'R',len:5,frutas:1,pimentas:1,meta:{tipo:'abracos',n:3},periodo:225,par:60,
+ {id:30,nome:'Galinha apimentada',dir:'R',len:5,frutas:1,pimentas:1,meta:{tipo:'abracos',n:3},periodo:225,par:25,
   dica:'',
   mapa:['...........','.1.......g.','...........','..##...##..','.g.........','.....S.....','...........','..##...##..','...........','.....g...1.','...........']},
- {id:31,nome:'Pedágio',dir:'R',len:6,frutas:1,meta:{tipo:'abracos',n:6},periodo:230,par:130,
+ {id:31,nome:'Pedágio',dir:'R',len:6,frutas:1,meta:{tipo:'abracos',n:6},periodo:230,par:60,
   dica:'Tem abraço que cobra pedágio.',
   mapa:['c.........c','...........','...........','....#c#....','...........','.....S.....','...........','...j...j...','...........','.....j.....','c...#c#...c']},
- {id:32,nome:'Feira',dir:'R',len:5,frutas:2,pimentas:1,meta:{tipo:'abracos',n:5},periodo:225,par:100,
+ {id:32,nome:'Feira',dir:'R',len:5,frutas:2,pimentas:1,meta:{tipo:'abracos',n:5},periodo:225,par:40,
   dica:'',
   mapa:['...........','.g.......c.','...........','..##.j.##..','...........','.1.......2.','.....c.....','.2.......1.','...........','..##.j.##..','.c.......g.','.....S.....','...........']},
  /* Brejo */
- {id:33,nome:'Três sapos',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:3},periodo:230,par:90,
+ {id:33,nome:'Três sapos',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:3},periodo:230,par:35,
   dica:'',
   mapa:['...........','...........','..s.....s..','...........','.....#.....','...........','...#...#...','...........','..s.....S..','...........','...........']},
- {id:34,nome:'Do outro lado',dir:'U',corpo:'DDLLUUUUU',frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:80,
+ {id:34,nome:'Do outro lado',dir:'U',corpo:'DDLLUUUUU',frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'',
   mapa:['.....#.....','.....#.....','..s..#..s..','.....#.....','.....#.....','.1...#...1.','.....#.....','.....#.....','.....#..S..','.....#.....','.....#.....']},
- {id:35,nome:'Bagunça no brejo',dir:'R',len:6,frutas:2,pimentas:1,meta:{tipo:'abracos',n:5},periodo:225,par:130,
+ {id:35,nome:'Bagunça no brejo',dir:'R',len:6,frutas:2,pimentas:1,meta:{tipo:'abracos',n:5},periodo:225,par:70,
   dica:'',
   mapa:['...........','.g.......s.','...........','...........','.....c.....','...........','..#.....#..','...........','...........','.s.......g.','...........','.....S.....','...........']},
- {id:36,nome:'Pedras do brejo',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:4},periodo:225,par:140,
+ {id:36,nome:'Pedras do brejo',dir:'U',corpo:'DDLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:4},periodo:225,par:70,
   dica:'',
   mapa:['...........','.s......s..','....#......','........#..','..#........','...........','......#....','..s........','...........','......s..S.','..#........','...........','...........']},
  /* Lagoa */
- {id:37,nome:'Beira d\'água',dir:'R',len:8,frutas:2,patinhos:4,meta:{tipo:'abracos',n:1},periodo:230,par:90,
+ {id:37,nome:'Beira d\'água',dir:'R',len:8,frutas:2,patinhos:4,meta:{tipo:'abracos',n:1},periodo:230,par:35,
   dica:'Quatro filhos. E a água bem ali do lado.',
   mapa:['...........','...........','...........','.....h.....','..~~~~.....','..~~~~.....','...........','...........','...........','........S..','...........']},
- {id:38,nome:'A ponte',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:100,
+ {id:38,nome:'A ponte',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:35,
   dica:'',
   mapa:['...........','..c.....g..','...........','...........','...........','~~~.~~~.~~~','~~~.~~~.~~~','...........','...........','..g.....c..','...........','.....S.....','...........']},
- {id:39,nome:'Pata e sapo',dir:'U',corpo:'DLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:3},periodo:225,par:140,
+ {id:39,nome:'Pata e sapo',dir:'U',corpo:'DLLLLLLLL',frutas:1,meta:{tipo:'abracos',n:3},periodo:225,par:75,
   dica:'',
   mapa:['...........','..s.....s..','...........','...........','...~~~~~...','...~~~~~...','...........','...........','.....h.....','...........','........S..','...........']},
- {id:40,nome:'Duas lagoas',dir:'U',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:225,par:100,
+ {id:40,nome:'Duas lagoas',dir:'U',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:225,par:35,
   dica:'',
-  mapa:['.~~~.......','.~~~.......','...........','..v........','...........','...........','.....S.....','...........','........v..','...........','...........','.......~~~.','.......~~~.']}
+  mapa:['.~~~.......','.~~~.......','...........','..v........','...........','...........','.....S.....','...........','........v..','...........','...........','.......~~~.','.......~~~.']},
+ /* --- Horta (fases 41 a 50): os buracos de tatu têm dono. O tatu sai de um, passeia até o outro e some. --- */
+ {id:41,nome:'O dono do buraco',dir:'R',corpo:'LLLLDRR',frutas:2,meta:{tipo:'abracos',n:1},periodo:240,par:10,tatus:[1],
+  dica:'Esse buraco tem dono. Ele sai, passeia até o outro e some de novo.',
+  mapa:['...........','...........','...........','...1...1...','...........','...........','...........','.....S.....','...........']},
+ {id:42,nome:'Hora marcada',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:235,par:45,tatus:[1],
+  dica:'Tatu fora da toca é tatu com pressa. Abrace no caminho.',
+  mapa:['...........','..c.....c..','...........','.....1.....','...........','...........','...........','.....1.....','...........','.....S.....','...........']},
+ {id:43,nome:'De tocaia',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:15,tatus:[1,2],
+  dica:'Às vezes basta fechar a porta.',
+  mapa:['...........','..#.....#..','.#1.....1#.','..#.....#..','...........','.....S.....','...........','..#.....#..','.#2.....2#.','..#.....#..','...........']},
+ {id:44,nome:'Colheita',dir:'R',len:4,frutas:2,meta:{tipo:'frutas',n:10},periodo:230,par:30,tatus:[1,2],
+  dica:'',
+  mapa:['...........','.....1.....','...........','...........','.2...#...2.','...........','...........','.....1.....','...........','.....S.....','...........']},
+ {id:45,nome:'Canteiros',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:60,tatus:[1,2],
+  dica:'',
+  mapa:['...........','..###.###..','...........','.1.......1.','...........','...........','...........','.2.......2.','...........','..###.###..','.....S.....']},
+ {id:46,nome:'Tatu e galinha',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:40,tatus:[1],
+  dica:'',
+  mapa:['...........','.g.......g.','...........','...........','..1.....1..','...........','...........','...........','...........','.....S.....','...........']},
+ {id:47,nome:'Tempero',dir:'R',len:5,frutas:2,pimentas:1,meta:{tipo:'abracos',n:3},periodo:230,par:45,tatus:[1,2],
+  dica:'',
+  mapa:['...........','...1.......','...........','.......2...','.....c.....','...........','...1.......','...........','.......2...','.....S.....','...........']},
+ {id:48,nome:'Vizinhos de toca',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:100,tatus:[1,2],
+  dica:'',
+  mapa:['...........','.....1.....','...........','...........','...#...#...','.2...s...2.','...#...#...','...........','...........','.....1.....','...........','.....S.....','...........']},
+ {id:49,nome:'Horta cheia',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:140,tatus:[1,2],
+  dica:'',
+  mapa:['...........','.1.......g.','...........','...##.##...','.1.......2.','.....s.....','...........','...##.##...','.c.......2.','...........','...........','.....S.....','...........']},
+ {id:50,nome:'O tatu-canastra',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:3},periodo:225,par:70,tatus:[1,2],
+  dica:'Ele é grande e tem hora para tudo.',
+  mapa:['...........','.1.......1.','...........','....TT.....','....TT.....','...........','...........','...........','.TT.....TT.','.TT.....TT.','...........','.2...S...2.','...........']},
+ {id:51,nome:'A porteira',dir:'R',len:4,frutas:2,meta:{tipo:'frutas',n:6},periodo:240,par:25,
+  dica:'A porteira abre e fecha sozinha. Ela balança antes de mudar.',
+  mapa:['...........','...........','...........','...........','...........','#####A#####','...........','...........','.....S.....','...........','...........']},
+ {id:52,nome:'Porteira e cerca',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:30,
+  dica:'Porteira fechada também é cerca.',
+  mapa:['...........','...........','.###A#F###.','....c.c....','...........','...........','.....S.....','...........','...........']},
+ {id:53,nome:'Duas porteiras',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:8},periodo:235,par:40,
+  dica:'',
+  mapa:['...........','...........','...........','##A########','...........','...........','...........','########F##','...........','.....S.....','...........']},
+ {id:54,nome:'Galinha no curral',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:15,
+  dica:'',
+  mapa:['...........','...........','..#######..','..#.....#..','..A.g.g.F..','..#.....#..','..#######..','...........','.....S.....','...........','...........']},
+ {id:55,nome:'Baias',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
+  dica:'Passe por cima da porteira aberta. Você vira a porta.',
+  mapa:['...........','.#####.....','.#...#.....','.A.c.F.....','.#...#.....','.#####.....','.....#####.','.....#...#.','.....F.g.A.','.....#...#.','.....#####.','...........','.....S.....']},
+ {id:56,nome:'Sapo não pula porteira',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:35,
+  dica:'',
+  mapa:['...........','..s.....s..','...........','...........','###A###F###','...........','...........','...........','.....S.....','...........']},
+ {id:57,nome:'Quatro currais',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:10},periodo:230,par:35,
+  dica:'',
+  mapa:['.....#.....','.....#.....','.....A.....','.....#.....','.....#.....','##F#####F##','.....#.....','.....#.....','...S.A.....','.....#.....','.....#.....']},
+ {id:58,nome:'Pata na porteira',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:225,par:45,
+  dica:'',
+  mapa:['...........','.....v.....','...........','#####A#####','...........','..g........','...........','...........','...........','#####F#####','...........','.....S.....','...........']},
+ {id:59,nome:'Curral cheio',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:80,
+  dica:'',
+  mapa:['...........','..#######..','..A.c.c.F..','..#######..','...........','...#####...','...A.g.F...','...#####...','...........','.s.......s.','...........','.....S.....','...........']},
+ {id:60,nome:'O boi',dir:'R',len:4,frutas:3,meta:{tipo:'abracos',n:3},periodo:225,par:80,
+  dica:'Com as duas porteiras fechadas ele não sai.',
+  mapa:['...........','...........','...........','...........','...#####...','...A.B.F...','...A...F...','...#####...','...........','.s.......s.','...........','.....S.....','...........']},
+ {id:61,nome:'O ouriço',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:20,
+  dica:'O ouriço quer abraço e vem pedir. Não dê: espeta.',
+  mapa:['...........','..c.....c..','...........','...........','.....u.....','...........','...........','.....S.....','...........']},
+ {id:62,nome:'Vem atrás',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:40,
+  dica:'Ele só vem quando você chega perto. Leve para passear e volte.',
+  mapa:['...........','...........','..cu...uc..','...........','...........','...........','...........','...........','.....S.....','...........','...........']},
+ {id:63,nome:'Colheita com espinho',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:8},periodo:230,par:25,
+  dica:'',
+  mapa:['...........','..u.....u..','...........','...........','...........','.....u.....','...........','...........','.....S.....','...........','...........']},
+ {id:64,nome:'Atrás da pedra',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
+  dica:'Ouriço não sabe dar a volta.',
+  mapa:['...........','...........','.c.#...#.c.','...#.u.#...','...#...#...','...#...#...','...........','...........','.....S.....','...........','...........']},
+ {id:65,nome:'Galinha e ouriço',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
+  dica:'',
+  mapa:['...........','..g.....g..','...........','...u...u...','...........','...........','...........','...........','.....S.....','...........','...........']},
+ {id:66,nome:'Sapo e ouriço',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:55,
+  dica:'',
+  mapa:['...........','.s.......s.','...........','.....u.....','...........','..u.....u..','...........','...........','.....S.....','...........','...........']},
+ {id:67,nome:'Sono pesado',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:90,faro:0,
+  dica:'Estes não acordam por nada. Espetam do mesmo jeito.',
+  mapa:['...........','..c.u.c.u..','...u.....c.','...........','...........','...........','...........','.....S.....','...........']},
+ {id:68,nome:'Mata fechada',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:85,
+  dica:'',
+  mapa:['...........','.c...u...g.','...........','..##...##..','...........','.u...s...u.','...........','..##...##..','...........','...........','...........','.....S.....','...........']},
+ {id:69,nome:'Ardida',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:225,par:15,pimentas:1,ardor:32,
+  dica:'Quem está ardendo não sente espinho.',
+  mapa:['...........','...........','..u.....u..','...........','...........','...........','...........','...........','...........','...........','...........','.....S.....','...........']},
+ {id:70,nome:'O porco-espinho',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:4},periodo:225,par:50,pimentas:1,ardor:26,
+  dica:'Ele também quer.',
+  mapa:['.u.......u.','...........','...........','...........','....U......','...........','...........','...........','...........','.....u.....','...........','.....S.....','...........']},
+ {id:71,nome:'Os pombinhos',dir:'R',len:7,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:15,
+  dica:'Casal só vale junto: os dois na mesma volta.',
+  mapa:['...........','...........','...........','....ww.....','...........','...........','...........','.......S...','...........']},
+ {id:72,nome:'Saudade',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:20,
+  dica:'Separados, eles se procuram.',
+  mapa:['...........','.w.......w.','...........','...........','...........','...........','...........','...........','.....S.....','...........','...........']},
+ {id:73,nome:'Cada um de um lado',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
+  dica:'Pombo abraçado sozinho voa para junto do par.',
+  mapa:['...........','.....w.....','...........','...........','.#########.','...........','...........','.....w.....','...........','.....S.....','...........']},
+ {id:74,nome:'Dois casais',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:230,par:50,
+  dica:'',
+  mapa:['...........','.w.......x.','...........','...........','...........','...........','...........','.x.......w.','...........','.....S.....','...........']},
+ {id:75,nome:'Namoro no portão',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:15,
+  dica:'Tem casal que namora no portão. O portão espera.',
+  mapa:['...........','...#####...','...#.w.#...','...#...#...','...##A##...','...........','...........','.....w.....','...........','.....S.....','...........']},
+ {id:76,nome:'Segurando vela',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
+  dica:'O ouriço também queria ir junto.',
+  mapa:['...........','.w.......w.','...........','.....u.....','...........','...........','...........','...........','.....S.....','...........','...........']},
+ {id:77,nome:'A ilha',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:75,
+  dica:'Pombo não nada.',
+  mapa:['...........','...........','...~~~.....','...~w~.....','...~~~.....','...........','...........','.......w...','...........','.....S.....','...........']},
+ {id:78,nome:'Três casais',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:6},periodo:225,par:105,
+  dica:'',
+  mapa:['...........','.w...x...y.','...........','...##.##...','...........','...........','.y...w...x.','...........','...##.##...','...........','...........','.....S.....','...........']},
+ {id:79,nome:'Baile',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:100,
+  dica:'',
+  mapa:['...........','.w...g...x.','...........','..##...##..','...........','.....u.....','...........','..##...##..','...........','.x.......w.','...........','.....S.....','...........']},
+ {id:80,nome:'O pavão',dir:'R',len:6,frutas:3,meta:{tipo:'abracos',n:4},periodo:225,par:70,
+  dica:'Ele não sai do lugar. Ela foge de você.',
+  mapa:['.......~~~.','.......~q~.','.......~~~.','...........','...........','....Q......','...........','...........','.w.......w.','...........','...........','.....S.....','...........']},
+ {id:81,nome:'O riacho',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:6},periodo:235,par:20,
+  dica:'Tronco é ponte. Com você em cima, ele espera.',
+  mapa:['...........','...........','...........','...........','>>==>>>>==>','...........','...........','...........','.....S.....','...........']},
+ {id:82,nome:'Do outro lado',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:20,
+  dica:'',
+  mapa:['...........','..c.....c..','...........','...........','>==>>>>>==>','...........','...........','...........','.....S.....','...........','...........']},
+ {id:83,nome:'Contramão',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:30,
+  dica:'Cada riacho corre para um lado.',
+  mapa:['...........','..c.....c..','...........','>>==>>>>==>','...........','.....c.....','...........','<==<<<<==<<','...........','.....S.....','...........']},
+ {id:84,nome:'Galinha na margem',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
+  dica:'',
+  mapa:['...........','..g.....g..','...........','...........','<<==<<<==<<','...........','...........','...........','.....S.....','...........','...........']},
+ {id:85,nome:'Correnteza',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,tronco:1,
+  dica:'Aqui a água tem pressa.',
+  mapa:['...........','..c.....c..','...........','...........','>>==>>>>==>','...........','...........','...........','.....S.....','...........','...........']},
+ {id:86,nome:'Rio largo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
+  dica:'Dois troncos lado a lado fazem uma ponte.',
+  mapa:['...........','..c.....c..','...........','>>==>>>==>>','<<==<<<==<<','...........','...........','...........','.....S.....','...........','...........']},
+ {id:87,nome:'Por baixo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:105,
+  dica:'Buraco de tatu passa por baixo do riacho.',
+  mapa:['...........','..c..1..s..','...........','...........','>>>==>>>>>>','...........','...........','.....1.....','...........','.....S.....','...........']},
+ {id:88,nome:'Cada um numa margem',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:145,
+  dica:'Pombo não nada. Mas voa.',
+  mapa:['...........','..w.....x..','...........','...........','>>==>>>>==>','...........','...........','...........','<==<<<<==<<','...........','..x.....w..','.....S.....','...........']},
+ {id:89,nome:'Enchente',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:100,
+  dica:'Três riachos. Sem pressa em cima do tronco.',
+  mapa:['...........','..c.....c..','>>==>>>>==>','...........','..s.....g..','...........','<==<<<<==<<','...........','...........','...........','>>>==>>>==>','.....S.....','...........']},
+ {id:90,nome:'A prima',dir:'R',len:6,frutas:3,meta:{tipo:'abracos',n:1},periodo:225,par:100,
+  dica:'A prima não sai da água. E não passa por baixo de você.',
+  mapa:['...........','...........','...........','...........','####.......','>ZZZZ>>==>>','...........','...........','...........','...........','...........','.....S.....','...........']},
+ {id:91,nome:'O terreiro',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:10},periodo:230,par:45,
+  dica:'O maior quintal de todos. Cabe tudo o que você já viu.',
+  mapa:['...........','...........','...........','####A######','...........','...........','...........','>>==>>>==>>','...........','...........','...........','...........','...........','.....S.....','...........']},
+ {id:92,nome:'Baias do outro lado',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:230,par:20,
+  dica:'',
+  mapa:['.#c#c#c#c#.','..A.F.A.F..','...........','...........','>>==>>>>==>','...........','...........','...........','...........','.....S.....','...........']},
+ {id:93,nome:'Tatu atravessa',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:30,tatus:[1,2],
+  dica:'',
+  mapa:['...........','..1.....2..','...........','.....c.....','...........','<<==<<<<==<','...........','...........','..2.....1..','...........','.....S.....','...........','...........']},
+ {id:94,nome:'Baia errada',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:230,par:55,faro:0,
+  dica:'Nem toda baia quer visita.',
+  mapa:['.#c#u#g#c#.','..A.F.A.F..','...........','...........','.....s.....','...........','...........','.....S.....','...........','...........']},
+ {id:95,nome:'Namoro escondido',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:25,
+  dica:'',
+  mapa:['...........','..w..#..g..','.....#.....','.....A.....','.....#.....','.....#..w..','.....#.....','.....F.....','.....#.....','...........','.....S.....','...........','...........']},
+ {id:96,nome:'Dia de banho',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:165,
+  dica:'',
+  mapa:['...........','...........','..~~~~~~~..','..~~H~~~~..','...........','.....s.....','...........','>>==>>>==>>','...........','.....c.....','...........','.....S.....','...........']},
+ {id:97,nome:'Tempero forte',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:6},periodo:225,par:45,pimentas:1,ardor:34,
+  dica:'',
+  mapa:['...........','..w..u..x..','...........','...........','..##...##..','.....u.....','...........','...........','..x.....w..','...........','.....S.....','...........','...........']},
+ {id:98,nome:'Quintal inteiro',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:70,tatus:[1],
+  dica:'',
+  mapa:['...........','..w.....g..','...........','>>==>>>>==>','...........','..1.....c..','...........','...........','..s.....1..','...........','<==<<<<==<<','...........','..w........','.....S.....','...........']},
+ {id:99,nome:'Véspera',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:55,
+  dica:'',
+  mapa:['...........','.w.......c.','...........','###A###F###','...........','..u.....s..','...........','>>==>>>==>>','...........','...........','..g.....w..','...........','...........','.....S.....','...........']},
+ {id:100,nome:'A festa',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:8},periodo:225,par:175,pimentas:1,ardor:34,
+  dica:'Veio todo mundo. Ninguém vai embora sem abraço.',
+  mapa:['>ZZZZ>==>>>','...........','...........','..K.....Q..','...........','.....q.....','~J~........','......U....','...........','..TT...TT..','..TT...TT..','...........','..B........','...........','.....S.....']}
 ];
 /* A ordem de jogar é a destas listas, não a dos números de identificação: as fases 25 em diante chegaram depois
    e foram encaixadas dentro dos lugares. O número que aparece na tela é a posição na ordem (num). Os números de
    identificação nunca mudam, porque é por eles que o jogo salvo guarda estrelas e tempos. */
 const LUGARES=[
- {id:'quintal',nome:'Quintal',fases:[1,2,3,4,5,6,27,26,25,28]},
- {id:'pomar',nome:'Pomar',fases:[7,8,9,10,11,12,29,30,32,31]},
+ {id:'quintal',nome:'Quintal',fases:[1,2,3,4,5,6,26,25,27,28]},
+ {id:'pomar',nome:'Pomar',fases:[7,8,9,10,11,12,30,31,32,29]},
  {id:'brejo',nome:'Brejo',fases:[13,14,15,16,17,33,34,35,36,18]},
- {id:'lagoa',nome:'Lagoa',fases:[19,20,21,22,23,37,38,39,40,24]}
+ {id:'lagoa',nome:'Lagoa',fases:[19,20,21,22,37,38,39,40,23,24]},
+ {id:'horta',nome:'Horta',fases:[41,42,43,44,45,46,47,48,49,50]},
+ {id:'curral',nome:'Curral',fases:[51,52,53,54,55,56,57,58,59,60]},
+ {id:'mata',nome:'Mata',fases:[61,64,63,65,62,66,67,68,69,70]},
+ {id:'jardim',nome:'Jardim',fases:[71,72,73,74,75,76,77,78,79,80]},
+ {id:'riacho',nome:'Riacho',fases:[81,82,83,84,85,86,87,88,89,90]},
+ {id:'terreiro',nome:'Terreiro',fases:[91,92,93,94,95,96,97,98,99,100]}
 ];
 const ORDEM=[];for(const l of LUGARES)for(const id of l.fases)ORDEM.push(id);
 function num(id){return ORDEM.indexOf(id)+1}
@@ -386,18 +589,44 @@ const SEMFIM={id:0,nome:'Sem fim',semfim:true,dir:'R',len:4,frutas:2,periodo:215
 /* Quintal do dia: um Sem fim com pedras sorteadas pela data (número AAAAMMDD), igual para todo mundo naquele dia.
    As pedras ficam espelhadas nos quatro cantos, longe da cerca, do meio e umas das outras: nunca fecham um beco.
    A data também é a semente da partida, então frutas e bichos chegam iguais para todos. */
+/* Regra do dia: cada data tem uma cara, para um dia não parecer o outro. Só usa o que o Sem fim já tinha (os três
+   bichos do começo, pimenta, laranja e pedra): nada dos lugares de adiante. Cada semana passa pelas sete, em ordem
+   sorteada, e a mesma regra nunca cai em dois dias seguidos. */
+const REGRAS=[
+ {id:'comum',nome:'Dia comum',desc:'De tudo um pouco.'},
+ {id:'galinha',nome:'Dia de galinha',desc:'Hoje só deu galinha.'},
+ {id:'sapo',nome:'Dia de sapo',desc:'Hoje só deu sapo.'},
+ {id:'caramujo',nome:'Dia de caramujo',desc:'Hoje o quintal encheu de caramujo.'},
+ {id:'pimenta',nome:'Dia de pimenta',desc:'Hoje tem pimenta de sobra.'},
+ {id:'fartura',nome:'Dia de fartura',desc:'Hoje tem laranja de sobra.'},
+ {id:'pedra',nome:'Dia de pedra',desc:'Hoje o quintal amanheceu apertado.'}
+];
+/* Quantos dias desde 1970 tem a data AAAAMMDD: para saber se dois dias são vizinhos. Conta de calendário, sem relógio. */
+function diaN(d){d=d|0;return Math.round(Date.UTC(Math.floor(d/10000),Math.floor(d/100)%100-1,d%100)/864e5)}
+function semana(w){
+  let r=Math.imul(w|0,0x85EBCA6B)|0;const a=REGRAS.map((x,i)=>i);
+  for(let i=a.length-1;i>0;i--){r=(r+0x6D2B79F5)|0;let t=Math.imul(r^(r>>>15),1|r);t=(t+Math.imul(t^(t>>>7),61|t))^t;const j=((t^(t>>>14))>>>0)%(i+1);const x=a[i];a[i]=a[j];a[j]=x}
+  return a;
+}
+function regraDoDia(d){
+  const n=diaN(d),w=Math.floor(n/7),k=((n%7)+7)%7;let a=semana(w);
+  /* se a semana começaria com a regra que fechou a anterior, as duas primeiras trocam de lugar (a última não muda) */
+  if(a[0]===semana(w-1)[6]){const x=a[0];a[0]=a[1];a[1]=x}
+  return REGRAS[a[k]];
+}
 function doDia(d){
   d=d|0;let r=Math.imul(d,0x9E3779B1)|0;
   const rd=()=>{r=(r+0x6D2B79F5)|0;let t=Math.imul(r^(r>>>15),1|r);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
   const W=11,H=13,g=[];for(let y=0;y<H;y++)g.push(new Array(W).fill('.'));
-  const n=2+Math.floor(rd()*3),ps=[];let guarda=0;
+  const regra=regraDoDia(d);
+  const n=regra.id==='pedra'?5:2+Math.floor(rd()*3),ps=[];let guarda=0;
   while(ps.length<n&&guarda++<200){
     const x=1+Math.floor(rd()*4),y=1+Math.floor(rd()*5);
     if(ps.every(q=>Math.max(Math.abs(q[0]-x),Math.abs(q[1]-y))>=2))ps.push([x,y]);
   }
   for(const q of ps){const x=q[0],y=q[1];g[y][x]=g[y][W-1-x]=g[H-1-y][x]=g[H-1-y][W-1-x]='#'}
   g[6][5]='S';
-  return{id:0,nome:'Quintal do dia',semfim:true,dia:d,dir:'R',len:4,frutas:2+(rd()<.35?1:0),periodo:215,graca:1,mapa:g.map(l=>l.join(''))};
+  return{id:0,nome:'Quintal do dia',semfim:true,dia:d,regra:regra.id,dir:'R',len:4,frutas:regra.id==='fartura'?4:2+(rd()<.35?1:0),periodo:215,graca:1,mapa:g.map(l=>l.join(''))};
 }
 
 /* Troféus. Os secretos não aparecem no álbum antes da hora; os com `depois` só mostram o nome quando a fase
@@ -409,11 +638,31 @@ const TROFEUS=[
  {id:'pomar',nome:'Rainha do pomar',desc:'Terminou todas as fases do Pomar.',depois:6},
  {id:'brejo',nome:'Abraçou a capivara',desc:'Ela não ligou. Mas deixou.',secreto:true},
  {id:'lagoa',nome:'Abraçou o jacaré',desc:'Ele estava sorrindo. Ou não.',secreto:true},
+ {id:'horta',nome:'Abraçou o tatu-canastra',desc:'Um abraço do tamanho da toca.',secreto:true},
+ {id:'tocaia',nome:'Tocaia',desc:'Abraçou um tatu na porta de casa.',secreto:true},
+ {id:'curral',nome:'Abraçou o boi',desc:'Coube. Por pouco.',secreto:true},
+ {id:'porteira',nome:'Bem fechada',desc:'Fechou um abraço com a ajuda da porteira.',secreto:true},
+ {id:'mata',nome:'Abraçou o porco-espinho',desc:'Ardeu mais a pimenta.',secreto:true},
+ {id:'ourico',nome:'O abraço que faltava',desc:'Abraçou um ouriço. Ele esperou a vida inteira.',secreto:true},
+ {id:'alfinete',nome:'Alfineteira',desc:'Levou três espetadas numa partida só.',secreto:true},
+ {id:'jardim',nome:'Abraçou o pavão',desc:'E a pavoa. Ele fez questão de plateia.',secreto:true},
+ {id:'vela',nome:'Segurou vela',desc:'Abraçou um só do casal. Ele foi procurar o outro.',secreto:true},
+ {id:'valsa',nome:'Valsa',desc:'Dois casais num abraço só.',secreto:true},
+ {id:'riacho',nome:'Abraçou a prima',desc:'Sucuri abraça de volta. Demorou para desfazer o nó.',secreto:true},
+ {id:'tronco',nome:'Equilibrista',desc:'Pisou em doze troncos numa partida só.',secreto:true},
+ {id:'terreiro',nome:'Abraçou todo mundo',desc:'Jiboia abraça. Agora o quintal inteiro sabe.',secreto:true},
+ {id:'coletivo',nome:'Abraço de gente grande',desc:'Dois bichões num abraço só.',secreto:true},
  {id:'comprida',nome:'Comprida',desc:'Chegou a 30 gomos de jiboia.'},
  {id:'semfim1',nome:'Sem fim, com começo',desc:'Fez 500 pontos no Sem fim.',depois:6},
  {id:'semfim2',nome:'Sem fim mesmo',desc:'Fez 2000 pontos no Sem fim.',depois:6},
  {id:'dia3',nome:'Freguesa',desc:'Jogou o Quintal do dia em três dias diferentes.',secreto:true},
- {id:'estrelas',nome:'Céu cheio',desc:'Pegou todas as estrelas de dia.'},
+ {id:'seq3',nome:'Três dias de quintal',desc:'Jogou o Quintal do dia três dias seguidos.',depois:6},
+ {id:'seq7',nome:'Semana inteira',desc:'Jogou o Quintal do dia sete dias seguidos.',depois:6},
+ {id:'ceu3',nome:'Céu do quintal',desc:'Pegou todas as estrelas de dia dos três primeiros lugares.',depois:6},
+ {id:'estrelas',nome:'Céu cheio',desc:'Pegou todas as estrelas de dia.',secreto:true},
+ {id:'noite1',nome:'Quintal no escuro',desc:'Terminou todas as fases do Quintal à noite.',secreto:true},
+ {id:'noite2',nome:'Pomar ao luar',desc:'Terminou todas as fases do Pomar à noite.',secreto:true},
+ {id:'noite3',nome:'Brejo de madrugada',desc:'Terminou todas as fases do Brejo à noite.',secreto:true},
  {id:'noite',nome:'Coruja',desc:'Terminou todas as fases à noite.',secreto:true},
  {id:'triplo',nome:'Abraço de urso',desc:'Três bichos num abraço só.',secreto:true},
  {id:'cesta',nome:'Salada de frutas',desc:'Abraçou três frutas de uma vez.',secreto:true},
@@ -448,18 +697,23 @@ function cria(cfg,seed,opc){
   opc=opc||{};
   const m=cfg.mapa,H=m.length,W=m[0].length;
   const s={v:VERSAO,W,H,cfg,noite:!!opc.noite,calma:!!opc.calma,pedra:new Uint8Array(W*H),agua:new Uint8Array(W*H),cobra:[],dir:cfg.dir||'R',ult:cfg.dir||'R',fila:[],cresce:0,rabo:null,moveu:false,
-    frutas:[],bichos:[],portais:[],tick:0,tempo:0,pts:0,comidas:0,abracos:0,sustos:0,medo:0,pimenta:0,jilos:0,molhou:0,
+    frutas:[],bichos:[],tocas:[],portais:[],gates:[],porteirada:0,espetadas:0,espinhos:0,velas:0,casais:0,valsa:0,pontes:0,coletivo:0,tick:0,tempo:0,pts:0,comidas:0,abracos:0,sustos:0,medo:0,pimenta:0,jilos:0,molhou:0,presa:0,
     status:'jogo',causa:'',rs:(seed|0)||7,nid:1,maiorAbraco:0,maiorCesta:0,maiorTam:0,prox:18,proxP:0,ev:[],
-    vagas:[],vaga:0,luz:0,proxV:8,graca:cfg.graca!=null?cfg.graca:2};
+    vagas:[],vaga:0,luz:0,proxV:8,tocaia:0,graca:cfg.graca!=null?cfg.graca:2};
   let hx=-1,hy=-1;const pares={};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const ch=m[y][x];
     if(ch==='#')s.pedra[y*W+x]=1;
-    else if(ch==='~'||ch==='H'||ch==='V'||ch==='J')s.agua[y*W+x]=1;
+    else if(ch==='T')s.pedra[y*W+x]=2;
+    else if(ch==='A'||ch==='F')s.gates.push({x,y,f:false,off:ch==='F'?(cfg.porteira||PORT)[0]:0});
+    else if(ch==='~'||ch==='H'||ch==='V'||ch==='J'||ch==='>'||ch==='<'||ch==='='||ch==='Z')s.agua[y*W+x]=1;
     if(ch==='S'){hx=x;hy=y}
     else if(FRUTAS[ch])s.frutas.push({x,y,t:FRUTAS[ch]});
     else if(TIPOS[ch]){
-      const b={id:s.nid++,t:TIPOS[ch],x,y,px:x,py:y,cd:0,mov:false,medo:false,olha:x<W/2?1:-1,w:ch==='K'?2:1};
+      const b={id:s.nid++,t:TIPOS[ch],x,y,px:x,py:y,cd:0,mov:false,medo:false,olha:x<W/2?1:-1,w:ch==='K'||ch==='B'||ch==='U'||ch==='Q'?2:1};
+      if(b.t==='pombo'){b.cor='wxyz'.indexOf(ch);b.cd=2}else if(b.t==='pavoa')b.cd=2;
+      if(b.t==='ourico'||b.t==='espinho')b.cd=3;
+      if(b.t==='boi'){b.dx=1;b.dy=0;b.olha=1;b.cd=2}
       if(b.t==='pato'){
         /* os filhotes começam em fila atrás da mãe; onde não cabe, ficam juntos e se desenrolam quando ela anda */
         const vert=ch==='v'||ch==='V';b.dx=vert?0:1;b.dy=vert?1:0;b.olha=1;b.fila=[];b.cd=1;
@@ -477,12 +731,65 @@ function cria(cfg,seed,opc){
       if(pares[ch]!=null){s.portais[i].par=pares[ch];s.portais[pares[ch]].par=i}else pares[ch]=i;
     }
   }
+  /* Riacho: fileiras de água que corre, com os troncos e a sucuri que estão nelas. O tronco é guardado pela
+     posição ao longo da correnteza (p, a casa de trás; M casas na volta toda, as últimas escondidas). */
+  s.troncos=[];s.ponte=new Uint8Array(W*H);s.corr=new Int8Array(W*H);s.M=W+(cfg.vao!=null?cfg.vao:VAO);
+  for(let y=0;y<H;y++){
+    const l=m[y];if(!/[<>=Z]/.test(l))continue;
+    const dir=l.indexOf('<')>=0?-1:1;
+    for(let x=0;x<W;x++)if('<>=Z'.indexOf(l[x])>=0)s.corr[y*W+x]=dir;
+    for(let x=0;x<W;x++){
+      const ch=l[x];if(ch!=='='&&ch!=='Z')continue;
+      let x1=x;while(x1+1<W&&l[x1+1]===ch)x1++;
+      if(ch==='=')s.troncos.push({y,dir,n:x1-x+1,p:dir>0?x:W-1-x1,mov:false});
+      else{
+        const cs=[];for(let i=x;i<=x1;i++)cs.push(i);if(dir>0)cs.reverse();
+        s.bichos.push({id:s.nid++,t:'sucuri',x:cs[0],y,px:cs[0],py:y,cd:2,mov:false,medo:false,olha:dir,w:1,dx:dir,dy:0,fila:cs.slice(1).map(i=>({x:i,y,px:i,py:y}))});
+      }
+      x=x1;
+    }
+  }
+  pontes(s);
+  /* Casais: os dois pombinhos da mesma letra; o pavão e a pavoa. par guarda o número do outro. */
+  {const junta=(a,b)=>{if(a&&b){a.par=b.id;b.par=a.id;b.ela=1}};
+   for(let k=0;k<4;k++){const ps=s.bichos.filter(b=>b.t==='pombo'&&b.cor===k);junta(ps[0],ps[1])}
+   junta(s.bichos.find(b=>b.t==='pavao'),s.bichos.find(b=>b.t==='pavoa'))}
+  /* Tatus: começam escondidos (s.tocas) e entram em s.bichos quando saem do buraco. casa: as tocas dele (canto de
+     cima à esquerda de cada uma); em: em qual está, ou de qual saiu; alvo: para qual vai. */
+  const tatu=(t,w,casa,dentro)=>s.tocas.push({id:s.nid++,t,x:casa[0].x,y:casa[0].y,px:casa[0].x,py:casa[0].y,cd:0,mov:false,medo:false,olha:casa[0].x<W/2?1:-1,w,casa,em:0,alvo:1,dentro,corre:false,fora:0});
+  const esp=cfg.espera!=null?cfg.espera:4;
+  if(cfg.tatus)cfg.tatus.forEach((cor,i)=>{
+    const a=s.portais.findIndex(p=>p.cor===cor);if(a<0||s.portais[a].par<0)return;
+    const b=s.portais[s.portais[a].par];
+    tatu('tatu',1,[{x:s.portais[a].x,y:s.portais[a].y},{x:b.x,y:b.y}],esp+i*5);
+  });
+  const tocoes=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(s.pedra[y*W+x]===2&&!(x>0&&s.pedra[y*W+x-1]===2)&&!(y>0&&s.pedra[(y-1)*W+x]===2))tocoes.push({x,y});
+  if(tocoes.length>1)tatu('canastra',2,tocoes,esp+4);
   s.cobra.push({x:hx,y:hy});
   if(cfg.corpo){let x=hx,y=hy;for(const d of cfg.corpo){x+=DIRS[d][0];y+=DIRS[d][1];s.cobra.push({x,y})}}
   else{const o=DIRS[OPP[s.dir]];for(let i=1;i<(cfg.len||3);i++)s.cobra.push({x:hx+o[0]*i,y:hy+o[1]*i})}
   s.maiorTam=s.cobra.length;
+  if(s.gates.length)porteiras(s,null);
   repoe(s,[]);
   return s;
+}
+
+/* Porteiras. Todas seguem o mesmo relógio: abertas por PORT[0] passos, fechadas por PORT[1], sem parar (as que
+   começam fechadas estão meio ciclo adiantadas). Fechada, a porteira é parede para a Jujuba e para os bichos e
+   serve de cerca no abraço (s.pedra vale 3). Não fecha em cima de ninguém: espera a casa ficar livre. */
+const PORT=[8,6];
+function querFechar(s,g,t){const p=s.cfg.porteira||PORT;return (t+g.off)%(p[0]+p[1])>=p[0]}
+/* Quantos passos faltam para a porteira mudar (a tela usa para avisar). */
+function porteira(s,g){const p=s.cfg.porteira||PORT,c=p[0]+p[1],r=(s.tick+g.off)%c;return{f:g.f,falta:r<p[0]?p[0]-r:c-r}}
+function porteiras(s,ev){
+  const W=s.W,t=ev?s.tick+1:0;
+  for(const g of s.gates){
+    const q=querFechar(s,g,t);
+    if(q===g.f)continue;
+    if(q){let oc=!!bichoEm(s,g.x,g.y);if(!oc)for(const c of s.cobra)if(c.x===g.x&&c.y===g.y){oc=true;break}if(oc)continue}
+    g.f=q;s.pedra[g.y*W+g.x]=q?3:0;if(ev)ev.push({t:'porteira',x:g.x,y:g.y,f:q});
+  }
 }
 
 /* Milissegundos entre dois passos. Assustada, a Jujuba não corre: a pimenta não encurta o tempo de reagir ao susto.
@@ -490,8 +797,13 @@ function cria(cfg,seed,opc){
 /* Passos de susto antes de bater. No Sem fim é um só, mas quem acabou de chegar (menos de 150 pontos) ganha dois. */
 const CALOURO=150;
 function graca(s){return s.cfg.semfim&&s.graca<2&&s.pts<CALOURO?2:s.graca}
-/* calma: a ajuda de quem perdeu três vezes seguidas na mesma fase. Tudo 30% mais devagar. */
+/* calma: a ajuda de quem perdeu três vezes seguidas na mesma fase. A Jujuba fica 30% mais devagar e os bichos, 50%
+   (ver moveBichos): senão a galinha escapava com a mesma facilidade.
+   SUSTO: nas fases o susto dura sempre o mesmo tempo, 600 ms nos dois passos, qualquer que seja o ritmo da fase, de dia
+   e de noite (com a calma, 30% a mais). No Sem fim e no Quintal do dia continua valendo o passo. */
+const SUSTO=600;
 function periodo(s){
+  if(s.medo>0&&!s.cfg.semfim)return SUSTO/2*(s.calma?1.3:1);
   let p=s.cfg.periodo||220;
   if(s.cfg.semfim)p=Math.max(125,p-1.2*s.comidas-3*s.abracos);
   if(s.noite)p*=.9;
@@ -503,16 +815,74 @@ function periodo(s){
 /* O que há na casa seguinte à cabeça, na direção d. */
 function adiante(s,d){
   const c=s.cobra,h=c[0],r={nx:h.x+DIRS[d][0],ny:h.y+DIRS[d][1],de:null,tipo:'livre',alvo:null};
-  if(dentro(s,r.nx,r.ny)){const pt=portalEm(s,r.nx,r.ny);if(pt&&pt.par>=0){r.de={x:r.nx,y:r.ny};const q=s.portais[pt.par];r.nx=q.x;r.ny=q.y}}
+  if(dentro(s,r.nx,r.ny)){const pt=portalEm(s,r.nx,r.ny);if(pt&&pt.par>=0&&!bichoEm(s,r.nx,r.ny)){r.de={x:r.nx,y:r.ny};const q=s.portais[pt.par];r.nx=q.x;r.ny=q.y}}
   if(!dentro(s,r.nx,r.ny))r.tipo='cerca';
-  else if(s.pedra[r.ny*s.W+r.nx])r.tipo='pedra';
-  else if(s.agua[r.ny*s.W+r.nx])r.tipo='agua';
+  else if(s.pedra[r.ny*s.W+r.nx]){const pd=s.pedra[r.ny*s.W+r.nx];r.tipo=pd===2?'toca':pd===3?'porteira':'pedra'}
+  else if(s.agua[r.ny*s.W+r.nx]&&!s.ponte[r.ny*s.W+r.nx]&&!chega(s,r.nx,r.ny))r.tipo='agua';
   else{
     const lim=c.length-(s.cresce>0?0:1);
     for(let i=0;i<lim;i++)if(c[i].x===r.nx&&c[i].y===r.ny){r.tipo='corpo';break}
-    if(r.tipo==='livre'){r.alvo=bichoEm(s,r.nx,r.ny);if(r.alvo)r.tipo='bicho'}
+    /* ouriço e porco-espinho espetam: bater neles é susto, como em pedra. Ardendo de pimenta, a Jujuba nem sente. */
+    if(r.tipo==='livre'){r.alvo=bichoEm(s,r.nx,r.ny);
+      /* a sucuri passa por baixo do tronco: não atrapalha quem anda por cima */
+      if(r.alvo&&r.alvo.t==='sucuri')r.alvo=null;
+      if(r.alvo)r.tipo=espeta(r.alvo)&&!(s.pimenta>0)?'espinho':'bicho'}
   }
   return r;
+}
+function espeta(b){return b.t==='ourico'||b.t==='espinho'}
+/* Os bichões: o do fim de cada lugar. */
+const GRANDES={capivara:1,jacare:1,canastra:1,boi:1,espinho:1,pavao:1,sucuri:1};
+/* ---------- Riacho ----------
+   A água corre e leva os troncos: uma casa a cada dois passos da cobra, todos para o lado da correnteza. Quem sai
+   por uma ponta volta pela outra, depois de umas casas escondido. Tronco é ponte: a Jujuba anda por cima dele.
+   Com ela em cima, o tronco espera (como a porteira, que não fecha em cima de ninguém), e os que vêm atrás fazem
+   fila. Bicho não sobe em tronco. */
+const VAO=3,TRONCO=2;
+function xTronco(s,l,v){return l.dir>0?v:s.W-1-v}
+function pontes(s){
+  s.ponte.fill(0);
+  for(const l of s.troncos)for(let i=0;i<l.n;i++){const v=(l.p+i)%s.M;if(v<s.W)s.ponte[l.y*s.W+xTronco(s,l,v)]=1}
+}
+/* Quais troncos andam neste passo, com a cobra nas casas dadas. */
+function correm(s,corpo){
+  const W=s.W,M=s.M,rios={},vai=[];
+  for(const l of s.troncos)(rios[l.y]=rios[l.y]||[]).push(l);
+  for(const y in rios){
+    const ls=rios[y],oc=new Uint8Array(M),foi=new Set();
+    for(const l of ls)for(let i=0;i<l.n;i++)oc[(l.p+i)%M]=1;
+    const preso=l=>{for(let i=0;i<l.n;i++){const v=(l.p+i)%M;if(v>=W)continue;const x=xTronco(s,l,v);for(const c of corpo)if(c.x===x&&c.y===l.y)return true}return false};
+    /* quem está na frente anda primeiro; quem vem atrás anda no mesmo passo se a casa ficou livre */
+    let mudou=true;
+    while(mudou){
+      mudou=false;
+      for(const l of ls){
+        if(foi.has(l))continue;
+        const f=(l.p+l.n)%M;if(oc[f]||preso(l))continue;
+        if(f<W){const b=bichoEm(s,xTronco(s,l,f),l.y);if(b&&b.t==='pato')continue}
+        oc[l.p]=0;oc[f]=1;foi.add(l);vai.push(l);mudou=true;
+      }
+    }
+  }
+  return vai;
+}
+function troncos(s,ev){
+  for(const l of s.troncos)l.mov=false;
+  if((s.tick+1)%(s.cfg.tronco||TRONCO))return;
+  const vai=correm(s,s.cobra);
+  for(const l of vai){l.p=(l.p+1)%s.M;l.mov=true}
+  if(vai.length){pontes(s);ev.push({t:'tronco'})}
+}
+/* Um tronco chega a esta casa no passo que vem? Então a Jujuba pode entrar: os dois chegam juntos. (O contrário
+   também favorece: quem pisa na casa de trás de um tronco que ia sair segura o tronco.) */
+function chega(s,x,y){
+  if(!s.troncos.length||(s.tick+1)%(s.cfg.tronco||TRONCO))return false;
+  const c=s.cobra;
+  for(const l of correm(s,s.cresce>0?c:c.slice(0,-1))){
+    if(l.y!==y)continue;
+    const f=(l.p+l.n)%s.M;if(f<s.W&&xTronco(s,l,f)===x)return true;
+  }
+  return false;
 }
 /* Para onde o próximo passo vai tentar ir: a primeira virada da fila que não seja voltar por cima do pescoço.
    O pescoço fica do lado contrário ao último passo de verdade (s.ult). Uma virada que deu em parede muda
@@ -520,7 +890,7 @@ function adiante(s,d){
 function rumo(s){for(const d of s.fila)if(d!==OPP[s.ult])return d;return s.dir}
 /* No próximo passo a Jujuba sai do lugar? A tela usa isto para só adiantar o passo de uma virada que resolve. */
 function sai(s){return s.status==='jogo'&&adiante(s,rumo(s)).tipo==='livre'}
-/* O próximo passo daria susto? Cerca, pedra, água ou o próprio corpo. Bicho só segura, não assusta. */
+/* O próximo passo daria susto? Cerca, pedra, toca grande, água ou o próprio corpo. Bicho só segura, não assusta. */
 function assusta(s){if(s.status!=='jogo')return false;const t=adiante(s,rumo(s)).tipo;return t!=='livre'&&t!=='bicho'}
 /* Folga da segunda virada. Quem vira para a fileira colada na parede tem um passo só para virar de novo, e o dedo
    leva mais que isso entre um deslize e outro (no vídeo do dono, a segunda virada chegava uns 60 ms depois do susto).
@@ -570,6 +940,7 @@ function sorteia(s,min){
   for(let i=0;i<occ.length;i++)occ[i]=s.pedra[i];
   for(const c of s.cobra)occ[c.y*W+c.x]=2;
   for(const p of s.portais)occ[p.y*W+p.x]=3;
+  for(const g of s.gates)occ[g.y*W+g.x]=3;
   for(const b of s.bichos)for(const k of casas(b))occ[k.y*W+k.x]=4;
   for(const f of s.frutas)occ[f.y*W+f.x]=5;
   for(let i=0;i<occ.length;i++)if(s.agua[i]&&!occ[i])occ[i]=6;
@@ -578,7 +949,7 @@ function sorteia(s,min){
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       if(occ[y*W+x])continue;
       if(Math.abs(x-h.x)+Math.abs(y-h.y)<d)continue;
-      let viz=0;for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];if(nx>=0&&ny>=0&&nx<W&&ny<H&&s.pedra[ny*W+nx]!==1&&!s.agua[ny*W+nx])viz++}
+      let viz=0;for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];if(nx>=0&&ny>=0&&nx<W&&ny<H&&!s.pedra[ny*W+nx]&&!s.agua[ny*W+nx])viz++}
       if(viz>=2)ops.push(y*W+x);
     }
     if(ops.length){const p=ops[Math.floor(rnd(s)*ops.length)];return{x:p%W,y:(p-p%W)/W}}
@@ -593,11 +964,12 @@ function repoe(s,ev){
   while(nl<(cfg.frutas||0)){if(!poe(s,'laranja',ev))break;nl++}
   if(cfg.pimentas&&np<cfg.pimentas&&s.tick>=s.proxP&&poe(s,'pimenta',ev))np++;
   if(cfg.semfim){
-    if(!np&&s.tick>40&&s.tick>=s.proxP&&rnd(s)<.012)poe(s,'pimenta',ev);
+    const R=cfg.regra;
+    if(!np&&s.tick>(R==='pimenta'?10:40)&&s.tick>=s.proxP&&rnd(s)<(R==='pimenta'?.06:.012))poe(s,'pimenta',ev);
     if(!nj&&s.cobra.length>=16&&rnd(s)<.03)poe(s,'jilo',ev);
-    const max=Math.min(4,1+Math.floor(s.abracos/3));
+    const max=R==='caramujo'?Math.min(6,2+Math.floor(s.abracos/2)):Math.min(4,1+Math.floor(s.abracos/3));
     if(s.bichos.length<max&&s.tick>=s.prox){
-      const r=rnd(s),a=s.abracos,t=a<2?'caramujo':a<6?(r<.5?'caramujo':'galinha'):(r<.3?'caramujo':r<.7?'galinha':'sapo');
+      const r=rnd(s),a=s.abracos,t=R==='galinha'||R==='sapo'||R==='caramujo'?R:a<2?'caramujo':a<6?(r<.5?'caramujo':'galinha'):(r<.3?'caramujo':r<.7?'galinha':'sapo');
       const p=sorteia(s,5);
       if(p){const b={id:s.nid++,t,x:p.x,y:p.y,px:p.x,py:p.y,cd:2,mov:false,medo:false,olha:p.x<s.W/2?1:-1,w:1};s.bichos.push(b);ev.push({t:'chega',id:b.id})}
       s.prox=s.tick+22;
@@ -610,10 +982,10 @@ function repoe(s,ev){
    quem está na água, só fechando a água inteira. */
 function abracos(s,ev){
   if(!s.bichos.length&&!s.frutas.length&&!s.vagas.length)return;
-  const W=s.W,H=s.H,N=W*H,g=new Int16Array(N),c=s.cobra;
+  const W=s.W,H=s.H,N=W*H,g=new Int16Array(N),gr=g,c=s.cobra;
   for(let i=0;i<N;i++)if(s.pedra[i])g[i]=-1;
   for(const k of c)g[k.y*W+k.x]=-2;
-  const comps=[],pilha=[];let maior=-1;
+  const comps=[],pilha=[],voam=[];let maior=-1;
   for(let i=0;i<N;i++){
     if(g[i]!==0)continue;
     const id=comps.length+1,cel=[];let toca=false;g[i]=id;pilha.push(i);
@@ -629,6 +1001,10 @@ function abracos(s,ev){
     if(maior<0||cel.length>comps[maior].cel.length)maior=comps.length-1;
   }
   if(comps.length<2)return;
+  /* Casal: os dois contam como juntos quando estão em voltas que fecharam neste passo, mesmo que uma pedra as separe. */
+  const fech=new Uint8Array(comps.length+2);
+  for(let ci=0;ci<comps.length;ci++)if(ci!==maior&&comps[ci].toca&&comps[ci].cel.length<=c.length)fech[ci+1]=1;
+  const dentro=b=>{for(const k of casas(b)){const v=g[k.y*W+k.x];if(v<=0||!fech[v])return false}return true};
   for(let ci=0;ci<comps.length;ci++){
     if(ci===maior)continue;
     const cp=comps[ci];if(!cp.toca||cp.cel.length>c.length)continue;
@@ -638,6 +1014,22 @@ function abracos(s,ev){
       for(const k of casas(b))if(g[k.y*W+k.x]!==id){ok=false;break}
       if(ok)bs.push(b);
     }
+    /* Volta fechada com ouriço ou porco-espinho dentro: espeta. O abraço não vale para ninguém e conta um susto
+       (um por fechada, não um por passo: preso guarda até que passo ele esteve cercado). Com pimenta, vale. */
+    const esp=bs.filter(espeta);
+    if(esp.length&&!(s.pimenta>0)){
+      const novo=esp.some(b=>b.preso!==s.tick);
+      for(const b of esp)b.preso=s.tick+1;
+      if(novo){s.sustos++;s.espetadas++;ev.push({t:'espeta',cel:cp.cel,bichos:esp.map(b=>({id:b.id,x:b.x,y:b.y,w:b.w}))})}
+      continue;
+    }
+    s.espinhos+=esp.length;
+    /* Casal só vale junto: quem ficou na volta sem o par não é abraçado, e voa para perto dele (o pavão, não:
+       fica onde está). Os outros bichos da volta são abraçados normalmente. */
+    {const sos=bs.filter(b=>{if(!b.par)return false;const p=s.bichos.find(o=>o.id===b.par);return !!p&&!dentro(p)});
+     for(const b of sos){bs.splice(bs.indexOf(b),1);voam.push({b,id})}
+     const nc=bs.filter(b=>b.par&&b.ela).length;s.casais+=nc;if(nc>=2)s.valsa=1;
+     if(bs.filter(b=>GRANDES[b.t]).length>=2)s.coletivo=1}
     for(const f of s.frutas)if(g[f.y*W+f.x]===id)fs.push(f);
     const vs=s.vagas.filter(v=>g[v.y*W+v.x]===id);
     if(!bs.length&&!fs.length&&!vs.length)continue;
@@ -646,21 +1038,41 @@ function abracos(s,ev){
       s.bichos=s.bichos.filter(b=>bs.indexOf(b)<0);
       s.abracos+=bs.length;s.pts+=100*bs.length*bs.length*dobro;
       if(bs.length>s.maiorAbraco)s.maiorAbraco=bs.length;
+      for(const b of bs)if(b.t==='tatu'&&b.fora<=1)s.tocaia++;
+      if(s.gates.length){let p=false;for(const g of s.gates)if(g.f)for(let k=0;k<4&&!p;k++){const x=g.x+DX[k],y=g.y+DY[k];if(x>=0&&y>=0&&x<W&&y<H&&gr[y*W+x]===id)p=true}if(p)s.porteirada++}
     }
     if(fs.length>s.maiorCesta)s.maiorCesta=fs.length;
-    ev.push({t:'abraco',bichos:bs.map(b=>({id:b.id,t:b.t,x:b.x,y:b.y,w:b.w,olha:b.olha,dx:b.dx,dy:b.dy,fila:b.fila?b.fila.map(f=>({x:f.x,y:f.y})):null})),frutas:fs.length,cel:cp.cel});
+    ev.push({t:'abraco',bichos:bs.map(b=>({id:b.id,t:b.t,x:b.x,y:b.y,w:b.w,olha:b.olha,dx:b.dx,dy:b.dy,cor:b.cor,ela:b.ela,par:b.par,fila:b.fila?b.fila.map(f=>({x:f.x,y:f.y})):null})),frutas:fs.length,cel:cp.cel});
     for(const f of fs)come(s,s.frutas.indexOf(f),ev,true);
     if(vs.length){
       s.vagas=s.vagas.filter(v=>vs.indexOf(v)<0);s.vaga+=vs.length;s.luz=LUZ;s.proxV=s.tick+LUZ+12;
       ev.push({t:'luz',vagas:vs.map(v=>({x:v.x,y:v.y}))});
     }
   }
+  for(const v of voam){
+    const b=v.b,p=s.bichos.find(o=>o.id===b.par);
+    /* o pavão não voa: fica, e reclama uma vez por volta fechada */
+    if(!p||b.t==='pavao'){if(b.preso!==s.tick){s.velas++;ev.push({t:'vela',id:b.id})}b.preso=s.tick+1;continue}
+    s.velas++;
+    /* a casa livre mais perto do par, fora da volta que fechou */
+    let bx=-1,by=-1,bd=1e9;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const q=y*W+x;if(g[q]<=0||g[q]===v.id||s.agua[q]||portalEm(s,x,y)||bichoEm(s,x,y)||frutaEm(s,x,y)>=0)continue;
+      const px=Math.max(p.x,Math.min(x,p.x+p.w-1)),py=Math.max(p.y,Math.min(y,p.y+p.w-1)),d=Math.abs(x-px)+Math.abs(y-py);
+      if(d<bd){bd=d;bx=x;by=y}
+    }
+    if(bx<0){if(b.preso!==s.tick)ev.push({t:'vela',id:b.id});b.preso=s.tick+1;continue}
+    ev.push({t:'voa',id:b.id,de:{x:b.x,y:b.y},x:bx,y:by});
+    b.px=b.x;b.py=b.y;b.x=bx;b.y=by;b.cd=2;b.medo=false;if(bx!==b.px)b.olha=bx>b.px?1:-1;
+  }
 }
 
 function moveBichos(s,ev){
   if(!s.bichos.length)return;
+  /* Mais devagar: em 2 de cada 15 passos os bichos não se mexem. Com a Jujuba 30% mais lenta, eles ficam 50%. */
+  if(s.calma&&(s.tick%15===6||s.tick%15===13)){for(const b of s.bichos){b.mov=false;b.px=b.x;b.py=b.y;if(b.fila)for(const f of b.fila){f.px=f.x;f.py=f.y}}return}
   const W=s.W,H=s.H,occ=new Uint8Array(W*H),h=s.cobra[0];
-  for(let i=0;i<occ.length;i++)occ[i]=s.pedra[i];
+  for(let i=0;i<occ.length;i++)occ[i]=s.pedra[i]===3?1:s.pedra[i];
   for(const c of s.cobra)occ[c.y*W+c.x]=2;
   for(const p of s.portais)occ[p.y*W+p.x]=3;
   for(let i=0;i<occ.length;i++)if(s.agua[i]&&!occ[i])occ[i]=6;
@@ -668,9 +1080,89 @@ function moveBichos(s,ev){
   const livre=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!occ[y*W+x];
   const dist=(x,y)=>Math.abs(x-h.x)+Math.abs(y-h.y);
   const anda=(b,x,y,t)=>{occ[b.y*W+b.x]=0;occ[y*W+x]=4;if(x!==b.x)b.olha=x>b.x?1:-1;b.x=x;b.y=y;b.mov=true;ev.push({t,id:b.id})};
+  const naCobra=(x,y)=>{for(const c of s.cobra)if(c.x===x&&c.y===y)return true;return false};
+  let entram=null;
   for(const b of s.bichos){
     b.mov=false;b.px=b.x;b.py=b.y;
     if(b.fila)for(const f of b.fila){f.px=f.x;f.py=f.y}
+    if(b.t==='pombo'||b.t==='pavoa'){
+      /* Casal: anda para junto do par (um passo a cada três da cobra), pelo lado que encurta a distância, sem saber
+         dar a volta em nada, e fica ao lado dele. O pombo só tem olhos para a pomba: não liga para a Jujuba, a não
+         ser esbarrado. A pavoa é tímida: com a cabeça a duas casas, foge, de preferência para o lado do pavão. */
+      if(b.cd>0&&!b.medo){b.cd--;continue}
+      const d0=dist(b.x,b.y),perto=b.medo||(b.t==='pavoa'&&d0<=2);b.medo=false;
+      const p=s.bichos.find(o=>o.id===b.par);
+      const dp=(x,y)=>{if(!p)return 0;const px=Math.max(p.x,Math.min(x,p.x+p.w-1)),py=Math.max(p.y,Math.min(y,p.y+p.w-1));return Math.abs(x-px)+Math.abs(y-py)};
+      let e=null;
+      if(perto){
+        let mx=d0;
+        for(let k=0;k<4;k++){const x=b.x+DX[k],y=b.y+DY[k];if(!livre(x,y))continue;const d=dist(x,y);if(d>mx||(e&&d===mx&&dp(x,y)<dp(e[0],e[1]))){mx=d;e=[x,y]}}
+      }else if(p&&dp(b.x,b.y)>1){
+        let mn=dp(b.x,b.y);
+        for(let k=0;k<4;k++){const x=b.x+DX[k],y=b.y+DY[k];if(!livre(x,y))continue;const d=dp(x,y);if(d<mn){mn=d;e=[x,y]}}
+      }
+      if(e)anda(b,e[0],e[1],'anda');
+      b.cd=perto?1:2;
+      continue;
+    }
+    if(b.t==='ourico'||b.t==='espinho'){
+      /* Quer abraço: quando a cabeça chega a faro casas, vem atrás dela, devagar (o ouriço, um passo a cada três
+         da cobra; o porco-espinho, a cada quatro), sempre pelo lado mais reto. Não sabe dar a volta em nada: pedra,
+         água, buraco ou o corpo da Jujuba no caminho, e ele fica onde está. Longe, cochila. */
+      b.medo=false;
+      if(b.cd>0){b.cd--;continue}
+      const w=b.w,m=(w-1)/2,cx=h.x-(b.x+m),cy=h.y-(b.y+m);
+      if(Math.abs(cx)+Math.abs(cy)-2*m>(s.cfg.faro!=null?s.cfg.faro:5))continue;
+      const cabe=(x,y)=>{for(let j=0;j<w;j++)for(let i=0;i<w;i++){const qx=x+i,qy=y+j;if(qx<0||qy<0||qx>=W||qy>=H)return false;const o=occ[qy*W+qx];if(o&&!(o===4&&qx>=b.x&&qx<b.x+w&&qy>=b.y&&qy<b.y+w))return false}return true};
+      const sx=Math.abs(cx)>m?Math.sign(cx):0,sy=Math.abs(cy)>m?Math.sign(cy):0,ops=[];
+      if(Math.abs(cx)>=Math.abs(cy)){if(sx)ops.push([sx,0]);if(sy)ops.push([0,sy])}else{if(sy)ops.push([0,sy]);if(sx)ops.push([sx,0])}
+      /* nunca dá o passo que o deixaria na casa logo à frente da cabeça: susto por espinho, só se a Jujuba for até ele */
+      const fx=h.x+DIRS[s.dir][0],fy=h.y+DIRS[s.dir][1];
+      for(const o of ops){
+        const x=b.x+o[0],y=b.y+o[1];if(!cabe(x,y)||(fx>=x&&fx<x+w&&fy>=y&&fy<y+w))continue;
+        for(let j=0;j<w;j++)for(let i=0;i<w;i++)occ[(b.y+j)*W+b.x+i]=0;
+        for(let j=0;j<w;j++)for(let i=0;i<w;i++)occ[(y+j)*W+x+i]=4;
+        if(o[0])b.olha=o[0];b.x=x;b.y=y;b.mov=true;ev.push({t:'anda',id:b.id});break;
+      }
+      b.cd=w>1?3:2;
+      continue;
+    }
+    if(b.t==='sucuri'){
+      /* Mora no riacho: nada ao longo dele, um passo a cada três da cobra, e dá meia-volta na cerca, na margem e
+         onde a Jujuba está em cima de um tronco (o tronco afunda um pouco com o peso). Por baixo de tronco vazio
+         ela passa. Na meia-volta a ponta do rabo vira cabeça. */
+      b.medo=false;
+      if(b.cd>0){b.cd--;continue}
+      const pode=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&s.corr[y*W+x]!==0&&occ[y*W+x]===6;
+      let x=b.x+b.dx,virou=false;
+      if(!pode(x,b.y)){
+        const cs=[{x:b.x,y:b.y}].concat(b.fila.map(f=>({x:f.x,y:f.y}))).reverse();
+        b.x=cs[0].x;b.y=cs[0].y;for(let i=0;i<b.fila.length;i++){b.fila[i].x=cs[i+1].x;b.fila[i].y=cs[i+1].y}
+        b.px=b.x;b.py=b.y;for(const f of b.fila){f.px=f.x;f.py=f.y}
+        b.dx=-b.dx;b.olha=b.dx;virou=true;x=b.x+b.dx;
+      }
+      if(!pode(x,b.y)){b.cd=1;continue}
+      let ax=b.x,ay=b.y;
+      for(const f of b.fila){const ox=f.x,oy=f.y;f.x=ax;f.y=ay;ax=ox;ay=oy}
+      occ[ay*W+ax]=naCobra(ax,ay)?2:6;
+      b.x=x;b.mov=true;b.cd=2;occ[b.y*W+x]=4;ev.push({t:'nada',id:b.id});
+      continue;
+    }
+    if(b.t==='boi'){
+      /* Vai e vem em linha reta, um passo a cada três da cobra. Barrado (cerca, pedra, porteira fechada, cobra,
+         buraco, água, outro bicho), dá meia-volta. Esbarrão não muda nada: boi não tem pressa. */
+      b.medo=false;
+      if(b.cd>0){b.cd--;continue}
+      const cabe=(x,y)=>{for(let j=0;j<2;j++)for(let i=0;i<2;i++){const qx=x+i,qy=y+j;if(qx<0||qy<0||qx>=W||qy>=H)return false;const o=occ[qy*W+qx];if(o&&!(o===4&&qx>=b.x&&qx<b.x+2&&qy>=b.y&&qy<b.y+2))return false}return true};
+      let x=b.x+b.dx,y=b.y+b.dy,virou=false;
+      if(!cabe(x,y)){b.dx=-b.dx;b.dy=-b.dy;virou=true;x=b.x+b.dx;y=b.y+b.dy}
+      if(cabe(x,y)){
+        for(let j=0;j<2;j++)for(let i=0;i<2;i++)occ[(b.y+j)*W+b.x+i]=0;
+        for(let j=0;j<2;j++)for(let i=0;i<2;i++)occ[(y+j)*W+x+i]=4;
+        if(b.dx)b.olha=b.dx;b.x=x;b.y=y;b.mov=true;b.cd=2;ev.push({t:'boi',id:b.id});
+      }else{if(virou){b.dx=-b.dx;b.dy=-b.dy}b.cd=1}
+      continue;
+    }
     if(b.t==='pato'){
       /* Anda em linha reta, um passo a cada dois da cobra, e nada na água. Os filhotes vão atrás, cada um pisando
          onde o da frente pisou. Barrada (cerca, pedra, cobra, buraco, outro bicho), dá meia-volta. Esbarrada, só
@@ -721,7 +1213,72 @@ function moveBichos(s,ev){
         if(d>d0&&(!best||d>best[2]||(d===best[2]&&rnd(s)<.5)))best=[x,y,d];
       }
       if(best){anda(b,best[0],best[1],'pulo');b.cd=3}
+    }else if(b.casa){
+      /* Tatu e tatu-canastra: passeiam de uma toca à outra (o tatu, um passo a cada dois da cobra; o canastra, a
+         cada três), entram e somem por um tempo. Com o caminho fechado, voltam para a toca de onde vieram. Esbarrados,
+         correm para a toca mais perto. Não têm medo da cabeça: têm hora. */
+      b.fora++;
+      if(b.medo){b.medo=false;b.corre=true}
+      if(b.cd>0&&!b.corre){b.cd--;continue}
+      const w=b.w;
+      const dele=(x,y)=>{for(const k of b.casa)if(x>=k.x&&x<k.x+w&&y>=k.y&&y<k.y+w)return true;return false};
+      const cabe=(x,y)=>{
+        for(let j=0;j<w;j++)for(let i=0;i<w;i++){
+          const qx=x+i,qy=y+j;if(qx<0||qy<0||qx>=W||qy>=H)return false;
+          const o=occ[qy*W+qx];if(!o)continue;
+          if(o===4){if(qx>=b.x&&qx<b.x+w&&qy>=b.y&&qy<b.y+w)continue;return false}
+          if(dele(qx,qy)&&!naCobra(qx,qy))continue;
+          return false;
+        }
+        return true;
+      };
+      const larga=()=>{for(let j=0;j<w;j++)for(let i=0;i<w;i++){const q=(b.y+j)*W+b.x+i;occ[q]=portalEm(s,b.x+i,b.y+j)?3:s.pedra[q]}};
+      const aqui=b.casa.findIndex(k=>k.x===b.x&&k.y===b.y);
+      if(aqui>=0&&(aqui===b.alvo||b.corre)){
+        larga();b.em=aqui;b.dentro=(s.cfg.toca!=null?s.cfg.toca:6)+(b.corre?4:0);
+        (entram=entram||[]).push(b);ev.push({t:'entra',id:b.id,b:{id:b.id,t:b.t,x:b.x,y:b.y,w:b.w,olha:b.olha}});
+        continue;
+      }
+      /* distância de cada casa até a toca k, andando só por onde o tatu cabe (-1: não chega) */
+      const rota=k=>{
+        const d=new Int16Array(W*H).fill(-1),t=b.casa[k];if(!cabe(t.x,t.y))return d;
+        const q=[t.y*W+t.x];d[q[0]]=0;
+        for(let qi=0;qi<q.length;qi++){
+          const p=q[qi],x=p%W,y=(p-x)/W;
+          for(let n=0;n<4;n++){const nx=x+DX[n],ny=y+DY[n];if(nx<0||ny<0||nx>=W||ny>=H)continue;const v=ny*W+nx;if(d[v]<0&&cabe(nx,ny)){d[v]=d[p]+1;q.push(v)}}
+        }
+        return d;
+      };
+      const eu=b.y*W+b.x;let d=null;
+      if(b.corre){let m=-1;for(let k=0;k<b.casa.length;k++){const r=rota(k);if(r[eu]>=0&&(m<0||r[eu]<m)){m=r[eu];d=r;b.alvo=k}}}
+      else{
+        d=rota(b.alvo);
+        if(d[eu]<0){d=null;for(let n=0;n<b.casa.length&&!d;n++){const k=(b.em+b.casa.length-n)%b.casa.length;if(k===b.alvo)continue;const r=rota(k);if(r[eu]>=0){d=r;b.alvo=k}}}
+      }
+      let m=null;
+      if(d)for(let n=0;n<4;n++){const x=b.x+DX[n],y=b.y+DY[n];if(x<0||y<0||x>=W||y>=H)continue;const v=d[y*W+x];if(v>=0&&v<d[eu]&&(!m||v<m[2]))m=[x,y,v]}
+      if(!m){b.cd=1;continue}
+      larga();if(m[0]!==b.x)b.olha=m[0]>b.x?1:-1;b.x=m[0];b.y=m[1];b.mov=true;
+      for(let j=0;j<w;j++)for(let i=0;i<w;i++)occ[(b.y+j)*W+b.x+i]=4;
+      ev.push({t:'tatu',id:b.id});
+      b.cd=b.corre?0:w>1?2:1;
     }else b.medo=false;
+  }
+  if(entram){s.bichos=s.bichos.filter(b=>entram.indexOf(b)<0);for(const b of entram)s.tocas.push(b)}
+}
+/* Tatu escondido: conta o tempo na toca e sai quando a boca dela está livre (sem cobra e sem outro bicho em cima). */
+function saiTatus(s,ev){
+  for(let n=0;n<s.tocas.length;n++){
+    const b=s.tocas[n];
+    if(b.dentro>0){b.dentro--;continue}
+    const p=b.casa[b.em];let livre=true;
+    for(let j=0;j<b.w&&livre;j++)for(let i=0;i<b.w&&livre;i++){
+      const x=p.x+i,y=p.y+j;if(bichoEm(s,x,y))livre=false;
+      for(const c of s.cobra)if(c.x===x&&c.y===y)livre=false;
+    }
+    if(!livre)continue;
+    b.x=b.px=p.x;b.y=b.py=p.y;b.alvo=(b.em+1)%b.casa.length;b.cd=1;b.corre=false;b.medo=false;b.mov=false;b.fora=0;
+    s.tocas.splice(n--,1);s.bichos.push(b);ev.push({t:'sai',id:b.id});
   }
 }
 
@@ -745,6 +1302,28 @@ function moveVagas(s,ev){
 }
 
 /* Um passo do jogo. Devolve a lista de acontecimentos, para a tela animar e tocar som. */
+/* Presa atrás de um bicho: esbarrão não é susto, a Jujuba espera. Mas se ela esperou três passos e não tem para onde
+   virar (cerca, pedra ou o próprio corpo dos dois lados), o bicho que não saiu sozinho vai para a casa livre mais
+   perto dele. Sem isso dava para ficar travada num canto atrás de um caramujo, sem saída e sem culpa de quem joga.
+   Só bicho pequeno e solto; se ela pode virar, nada acontece (bicho não se tira do lugar no empurrão). */
+const PRESA=3,SOLTA={caramujo:1,galinha:1,sapo:1,pombo:1,pavoa:1};
+function solta(s,ev){
+  const a=adiante(s,s.dir);if(a.tipo!=='bicho')return;
+  const b=a.alvo;if(!SOLTA[b.t]||b.w!==1||b.fila)return;
+  for(const d of ORD)if(d!==s.dir&&adiante(s,d).tipo==='livre')return;
+  const W=s.W,H=s.H,occ=new Uint8Array(W*H);
+  for(let i=0;i<occ.length;i++)occ[i]=s.pedra[i]||s.agua[i];
+  for(const c of s.cobra)occ[c.y*W+c.x]=2;
+  for(const p of s.portais)occ[p.y*W+p.x]=3;
+  for(const g of s.gates)occ[g.y*W+g.x]=3;
+  for(const o of s.bichos)for(const k of casas(o))occ[k.y*W+k.x]=4;
+  for(const f of s.frutas)occ[f.y*W+f.x]=5;
+  let m=null,md=1e9;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(occ[y*W+x])continue;const d=Math.abs(x-b.x)+Math.abs(y-b.y);if(d<md){md=d;m={x,y}}}
+  if(!m)return;
+  b.px=b.x;b.py=b.y;if(m.x!==b.x)b.olha=m.x>b.x?1:-1;b.x=m.x;b.y=m.y;b.mov=true;b.cd=2;b.medo=false;s.presa=0;
+  ev.push({t:'solta',id:b.id});
+}
 function passo(s){
   const ev=s.ev=[];
   if(s.status!=='jogo')return ev;
@@ -753,21 +1332,29 @@ function passo(s){
   const a=adiante(s,s.dir),nx=a.nx,ny=a.ny,de=a.de,tipo=a.tipo,alvo=a.alvo;
   s.moveu=false;s.rabo=null;
   const per=periodo(s);
-  if(tipo==='bicho'){alvo.medo=true;ev.push({t:'esbarra',id:alvo.id})}
-  else if(tipo!=='livre'){
+  if(tipo==='bicho'){alvo.medo=true;s.presa++;ev.push({t:'esbarra',id:alvo.id})}
+  else if(tipo!=='livre'){s.presa=0;
     /* O susto: antes de bater, a Jujuba freia. Dá tempo de virar. */
     if(s.medo<graca(s)){if(!s.medo){s.sustos++;if(tipo==='agua')s.molhou++}s.medo++;ev.push({t:'susto',n:s.medo,causa:tipo})}
     else{s.status='morreu';s.causa=tipo;ev.push({t:'morre',causa:tipo});return ev}
   }else{
-    s.medo=0;
+    s.medo=0;s.presa=0;
     const nh={x:nx,y:ny};if(de){nh.de=de;ev.push({t:'portal',x:de.x,y:de.y,x2:nx,y2:ny})}
     c.unshift(nh);
     if(s.cresce>0)s.cresce--;else s.rabo=c.pop();
     s.moveu=true;s.ult=s.dir;
     const fi=frutaEm(s,nx,ny);if(fi>=0)come(s,fi,ev,false);
   }
+  if(s.gates.length)porteiras(s,ev);
+  if(s.troncos.length){
+    const naAgua=s.moveu&&s.agua[c[0].y*s.W+c[0].x],vinha=s.moveu&&s.ponte[h.y*s.W+h.x];
+    troncos(s,ev);
+    if(naAgua){if(!vinha)s.pontes++;ev.push({t:'ponte'})}
+  }
   abracos(s,ev);
   moveBichos(s,ev);
+  if(s.presa>=PRESA)solta(s,ev);
+  if(s.tocas.length)saiTatus(s,ev);
   if(s.noite)moveVagas(s,ev);
   s.tick++;s.tempo+=per;
   if(s.pimenta>0)s.pimenta--;
@@ -783,7 +1370,9 @@ function clona(s){
   const n=Object.assign({},s);
   n.cobra=s.cobra.map(k=>k.de?{x:k.x,y:k.y,de:k.de}:{x:k.x,y:k.y});
   n.fila=s.fila.slice();n.frutas=s.frutas.map(f=>({x:f.x,y:f.y,t:f.t}));
-  n.bichos=s.bichos.map(b=>{const c=Object.assign({},b);if(b.fila)c.fila=b.fila.map(f=>Object.assign({},f));return c});n.vagas=s.vagas.map(v=>Object.assign({},v));n.ev=[];n.rabo=null;
+  n.bichos=s.bichos.map(b=>{const c=Object.assign({},b);if(b.fila)c.fila=b.fila.map(f=>Object.assign({},f));return c});n.tocas=s.tocas.map(b=>Object.assign({},b));n.vagas=s.vagas.map(v=>Object.assign({},v));n.ev=[];n.rabo=null;
+  if(s.gates.length){n.pedra=s.pedra.slice();n.gates=s.gates.map(g=>({x:g.x,y:g.y,f:g.f,off:g.off}))}
+  if(s.troncos.length){n.troncos=s.troncos.map(l=>Object.assign({},l));n.ponte=s.ponte.slice()}
   return n;
 }
 
@@ -816,9 +1405,12 @@ function duvida(antes,s){
 /* fases e noite, por fase: e estrelas (bits), t melhor tempo (ms), n partidas terminadas, g vitórias, m soma dos
    tempos das vitórias (ms). n, g e m existem para calibrar a estrela de rapidez com tempos de gente.
    Como o "Mais devagar" não conta em g, fase concluída com g zerado é fase vencida só devagar (ver devagar()).
+   Desde o formato 6, estatísticas, só no aparelho: por fase, s soma dos sustos, c partidas no "Mais devagar" e
+   k derrotas por causa ({cerca:2,agua:1}); em est, t tempo total de jogo (ms) e p partidas, em todos os modos.
+   Nada disso sai do aparelho sozinho: só pelo botão "Enviar estatísticas" dos Ajustes (ver estat()).
    dia: o Quintal do dia. d é a data do último dia jogado, rec e jogos valem só para esse dia; dias conta em
    quantos dias diferentes a pessoa jogou e melhor é o maior resultado de todos os dias. */
-function novoSave(){return{v:VERSAO,fases:{},noite:{},livre:{},livreN:{},semfim:{rec:0,jogos:0},dia:{d:0,rec:0,jogos:0,dias:0,melhor:0},trofeus:{},visto:{},som:2,vib:1}}
+function novoSave(){return{v:VERSAO,fases:{},noite:{},livre:{},livreN:{},semfim:{rec:0,jogos:0},dia:{d:0,rec:0,jogos:0,dias:0,melhor:0,seq:0},trofeus:{},visto:{},som:2,vib:1,est:{t:0,p:0}}}
 /* Aceita qualquer jogo salvo antigo e devolve um no formato atual. Versões novas acrescentam passos aqui. */
 function migra(o){
   const s=novoSave();
@@ -827,7 +1419,8 @@ function migra(o){
   const num=v=>Math.max(0,Math.floor(+v||0));
   const tab=(de,para)=>{if(de&&typeof de==='object')for(const k in de){const a=de[k],id=+k;if(a&&fase(id)){
     const e=(a.e|0)&7,t=Math.max(0,+a.t||0),g=a.g!=null?num(a.g):e&1,n=Math.max(g,a.n!=null?num(a.n):g),m=a.m!=null?num(a.m):g?Math.round(t):0;
-    para[id]={e,t,n,g,m}}}};
+    const k={};if(a.k&&typeof a.k==='object')for(const c in a.k)if(/^[a-z]{1,12}$/.test(c)&&num(a.k[c]))k[c]=num(a.k[c]);
+    para[id]={e,t,n,g,m,s:num(a.s),c:num(a.c),k}}}};
   tab(o.fases,s.fases);tab(o.noite,s.noite);
   if(o.semfim){s.semfim.rec=Math.max(0,+o.semfim.rec||0);s.semfim.jogos=Math.max(0,+o.semfim.jogos||0)}
   /* versão 1 não tinha o Quintal do dia */
@@ -837,6 +1430,8 @@ function migra(o){
   if(o.som===0||o.som===1||o.som===2)s.som=o.som;
   /* até a versão 3 não havia como desligar a vibração: entra ligada */
   if(o.vib===0)s.vib=0;
+  /* até a versão 5 não havia estatísticas: começam do zero */
+  if(o.est&&typeof o.est==='object'){s.est.t=num(o.est.t);s.est.p=num(o.est.p)}
   /* até a versão 4 as fases iam de 1 a 24 em fila. Quem vem de lá guarda aberta a fase que já estava aberta
      (a seguinte à última vencida), mesmo que agora haja fases novas no caminho: nada do que estava aberto tranca. */
   if(o.v<5){
@@ -872,16 +1467,21 @@ function totalEstrelas(sv,noite){let n=0;const t=noite?sv.noite:sv.fases;for(con
 /* Anota no jogo salvo o fim de uma partida. */
 function registra(sv,s){
   const r={e:0,antes:0,rec:false,devagar:false,livrou:false};
+  if(!sv.est)sv.est={t:0,p:0};
+  sv.est.p++;sv.est.t+=Math.round(s.tempo);
   if(s.cfg.dia){
-    const D=sv.dia;if(D.d!==s.cfg.dia){D.d=s.cfg.dia;D.rec=0;D.jogos=0;D.dias++}
+    /* seq: dias seguidos. Jogo salvo de antes de existir a conta vem com zero, e quem jogou ontem começa do 2. */
+    const D=sv.dia;if(D.d!==s.cfg.dia){D.seq=D.d&&diaN(s.cfg.dia)-diaN(D.d)===1?Math.max(1,D.seq||0)+1:1;D.d=s.cfg.dia;D.rec=0;D.jogos=0;D.dias++}
     D.jogos++;if(s.pts>D.rec){D.rec=s.pts;r.rec=true}if(s.pts>D.melhor)D.melhor=s.pts;
   }else if(s.cfg.semfim){sv.semfim.jogos++;if(s.pts>sv.semfim.rec){sv.semfim.rec=s.pts;r.rec=true}}
   else{
-    const tab=s.noite?sv.noite:sv.fases,id=s.cfg.id,a=tab[id]||{e:0,t:0,n:0,g:0,m:0};
+    const tab=s.noite?sv.noite:sv.fases,id=s.cfg.id,a=tab[id]||{e:0,t:0,n:0,g:0,m:0,s:0,c:0,k:{}};
     /* Partida no "Mais devagar" vale estrela e abre a fase seguinte, mas não entra nos números da calibração
        (n, g, t, m): foi jogada em outro ritmo, e misturada com as outras entortaria os tempos dos testadores. */
     const conta=!s.calma;
-    if(conta)a.n++;
+    if(conta)a.n++;else a.c=(a.c||0)+1;
+    a.s=(a.s||0)+s.sustos;
+    if(s.status==='morreu'){if(!a.k)a.k={};const c=s.causa||'cerca';a.k[c]=(a.k[c]||0)+1}
     if(s.status==='venceu'){
       r.antes=a.e;r.e=estrelas(s);a.e|=r.e;
       const t=Math.round(s.tempo);
@@ -896,14 +1496,19 @@ function registra(sv,s){
 }
 /* Troféus que a partida (em andamento ou terminada) acabou de merecer. Marca no jogo salvo e devolve os novos. */
 function trofeus(sv,s){
+  /* O troféu do bichão sai com a fase dele vencida, mesmo que alguma fase do lugar tenha ficado para trás
+     (acontece com jogo salvo de versão antiga). Quintal e Pomar pedem o lugar inteiro, como o texto diz. */
+  const chefe=i=>{const f=LUGARES[i].fases;return feita(sv,f[f.length-1])};
   const tem={
     abraco1:s.abracos>=1,duplo:s.maiorAbraco>=2,triplo:s.maiorAbraco>=3,cesta:s.maiorCesta>=3,
     comprida:s.maiorTam>=30,jilo:s.jilos>=3,medrosa:s.status==='venceu'&&s.sustos>=5,vagalume:s.vaga>=1,
-    quintal:LUGARES[0].fases.every(i=>feita(sv,i)),pomar:LUGARES[1].fases.every(i=>feita(sv,i)),brejo:LUGARES[2].fases.every(i=>feita(sv,i)),
-    lagoa:LUGARES[3].fases.every(i=>feita(sv,i)),sucuri:s.molhou>=3,
+    quintal:LUGARES[0].fases.every(i=>feita(sv,i)),pomar:LUGARES[1].fases.every(i=>feita(sv,i)),brejo:chefe(2),
+    lagoa:chefe(3),horta:chefe(4),tocaia:s.tocaia>=1,curral:chefe(5),porteira:s.porteirada>=1,mata:chefe(6),ourico:s.espinhos>=1,alfinete:s.espetadas>=3,jardim:chefe(7),vela:s.velas>=1,valsa:s.valsa>=1,riacho:chefe(8),tronco:s.pontes>=12,terreiro:chefe(9),coletivo:s.coletivo>=1,sucuri:s.molhou>=3,
     estrelas:FASES.every(f=>sv.fases[f.id]&&sv.fases[f.id].e===7),
+    ceu3:[0,1,2].every(i=>LUGARES[i].fases.every(id=>sv.fases[id]&&sv.fases[id].e===7)),
     noite:FASES.every(f=>feita(sv,f.id,true)),
-    semfim1:!!s.cfg.semfim&&s.pts>=500,semfim2:!!s.cfg.semfim&&s.pts>=2000,dia3:sv.dia.dias>=3
+    noite1:LUGARES[0].fases.every(i=>feita(sv,i,true)),noite2:LUGARES[1].fases.every(i=>feita(sv,i,true)),noite3:LUGARES[2].fases.every(i=>feita(sv,i,true)),
+    semfim1:!!s.cfg.semfim&&s.pts>=500,semfim2:!!s.cfg.semfim&&s.pts>=2000,dia3:sv.dia.dias>=3,seq3:sv.dia.seq>=3,seq7:sv.dia.seq>=7
   };
   const novos=[];
   for(const t of TROFEUS)if(tem[t.id]&&!sv.trofeus[t.id]){sv.trofeus[t.id]=1;novos.push(t)}
@@ -916,12 +1521,22 @@ function tempos(sv){
   const lado=t=>FASES.map(f=>{const a=t[f.id];return a&&a.n?f.id+':'+a.n+'/'+a.g+'/'+(a.t/1000).toFixed(1)+'/'+(a.g?(a.m/a.g/1000).toFixed(1):'0'):''}).filter(Boolean).join(' ');
   return'ENROLADA-TEMPOS 1 D '+lado(sv.fases)+' N '+lado(sv.noite)+' SF '+sv.semfim.rec+'/'+sv.semfim.jogos+' QD '+sv.dia.melhor+'/'+sv.dia.dias;
 }
+/* Estatísticas para mandar a quem fez o jogo: a linha dos tempos e, embaixo, uma linha só de números com o tempo
+   total de jogo (T, em segundos), as partidas (P), a última fase vencida na ordem (ULT, pelo número de identificação)
+   e, por fase, sustos/partidas devagar/derrotas por causa. Sem nome e sem nada do aparelho. */
+function estat(sv){
+  const e=sv.est||{t:0,p:0};let ult=0;for(const id of ORDEM)if(feita(sv,id,false))ult=id;
+  const lado=t=>FASES.map(f=>{const a=t[f.id];if(!a||!(a.n||a.c))return'';const k=Object.keys(a.k||{}).sort().map(c=>c+'='+a.k[c]).join(',');return f.id+':'+(a.s||0)+'/'+(a.c||0)+'/'+(k||'-')}).filter(Boolean).join(' ');
+  return tempos(sv)+'\nENROLADA-ESTAT 1 T '+Math.round(e.t/1000)+' P '+e.p+' ULT '+ult+' D '+lado(sv.fases)+' N '+lado(sv.noite);
+}
 function leTempos(txt){
   const sai=[],re=/ENROLADA-TEMPOS\s+1\s+D\s([^N]*)N\s([^S]*)SF\s+(\d+)\/(\d+)\s+QD\s+(\d+)\/(\d+)/g;let m;
   const lado=t=>{const o={};for(const p of t.trim().split(/\s+/)){const q=/^(\d+):(\d+)\/(\d+)\/([\d.]+)\/([\d.]+)$/.exec(p);if(q&&fase(+q[1]))o[+q[1]]={n:+q[2],g:+q[3],t:+q[4],m:+q[5]}}return o};
   while((m=re.exec(String(txt))))sai.push({dia:lado(m[1]),noite:lado(m[2]),semfim:{rec:+m[3],jogos:+m[4]},qd:{melhor:+m[5],dias:+m[6]}});
   return sai;
 }
+/* Dias seguidos de Quintal do dia, vistos de hoje: vale se a última partida foi hoje ou ontem. */
+function sequencia(sv,hoje){const D=sv.dia,f=D.d?diaN(hoje)-diaN(D.d):9;return f===0||f===1?Math.max(1,D.seq||0):0}
 function ganha(sv,id){for(const t of TROFEUS)if(t.id===id&&!sv.trofeus[id]){sv.trofeus[id]=1;return t}return null}
 
 /* ---------- Gesto: o caminho do dedo vira pedidos de virada. Sem tela, para testar com traços simulados. ----------
@@ -950,8 +1565,8 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,devagar,
-  novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,leTempos,bichoEm,portalEm,casas,gesto};
+return{VERSAO,REGRAS,regraDoDia,sequencia,SUSTO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,devagar,
+  novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,estat,leTempos,bichoEm,portalEm,casas,porteira,PORT,espeta,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
 </script>
@@ -964,13 +1579,19 @@ const $=id=>document.getElementById(id);
 const CHAVE='jiboia-jogo';
 /* #passo: o jogo só anda quando chega um toque. Serve para conferir a tela com calma; não aparece em lugar nenhum. */
 const PASSO=location.hash==='#passo';
+/* Modo desenvolvedor: só para quem abre o jogo servido do próprio computador (localhost ou rede de casa) com #dev no
+   endereço. Tudo liberado, num jogo salvo de mentira que não é gravado, e a mesa de som nos Ajustes. No app e no site
+   dos testadores não existe: lá o endereço não é local. */
+const DEV=/(^|[#,])dev($|,)/.test(location.hash)&&!window.Capacitor&&/^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[^.]+\.local)$/.test(location.hostname);
 /* Dentro do app de loja (Capacitor) há uma ponte para o aparelho: vibração de verdade no iPhone e uma segunda cópia
    do jogo salvo, fora do navegador, que o sistema não limpa quando falta espaço. No navegador, nat() não faz nada. */
 const CAP=window.Capacitor,NATIVO=!!(CAP&&CAP.isNativePlatform&&CAP.nativePromise&&CAP.isNativePlatform());
 const nat=(plug,met,op)=>{try{return NATIVO?CAP.nativePromise(plug,met,op||{}).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 let SV,tinhaSalvo=false;try{const t=localStorage.getItem(CHAVE);tinhaSalvo=!!t;SV=Sim.migra(t?JSON.parse(t):null)}catch(e){SV=Sim.novoSave()}
+if(DEV){SV=Sim.novoSave();for(const f of Sim.FASES){SV.fases[f.id]={e:1,t:0,n:1,g:1,m:0};SV.noite[f.id]={e:1,t:0,n:1,g:1,m:0}}SV.semfim.jogos=1}
 let salvoOk=true,copiaPronta=!NATIVO;
 function salva(){
+  if(DEV)return;
   let t='';
   try{t=JSON.stringify(SV);localStorage.setItem(CHAVE,t);salvoOk=localStorage.getItem(CHAVE)===t}catch(e){salvoOk=false}
   /* A cópia nativa só é escrita depois de lida na abertura (lá embaixo), para um jogo novo não passar por cima dela. */
@@ -1080,13 +1701,22 @@ const Som=(()=>{
     morre:t=>{nota(440,t,.55,'triangle',.17,85);chiado(300,t,.25,.12,.7)},
     vence:t=>{[784,988,1175,1568].forEach((f,i)=>nota(f,t+i*.1,.3,'triangle',.14));nota(392,t+.4,.6,'triangle',.1);nota(494,t+.4,.6,'sine',.07);nota(587,t+.4,.6,'sine',.07)},
     pulo:t=>nota(280,t,.13,'sine',.12,720),
-    galinha:t=>{chiado(1700,t,.05,.1,6);chiado(2100,t+.09,.05,.08,6)},
+    galinha:t=>{chiado(1700,t,.05,.9,6);chiado(2100,t+.09,.05,.72,6)},
     portal:t=>nota(760,t,.2,'sine',.1,190),
     pimenta:t=>{chiado(4200,t,.3,.07,1);nota(500,t,.25,'sawtooth',.05,1300)},
     jilo:t=>nota(380,t,.26,'sawtooth',.06,170),
     esbarra:t=>nota(240,t,.07,'triangle',.08,200),
-    pato:t=>{nota(470,t,.07,'sawtooth',.035,360);nota(430,t+.11,.1,'sawtooth',.035,300)},
+    pato:t=>{nota(470,t,.07,'sawtooth',.14,360);nota(430,t+.11,.1,'sawtooth',.14,300)},
     agua:t=>{chiado(1100,t,.2,.11,.9);nota(320,t,.16,'sine',.09,140)},
+    sai:t=>{chiado(700,t,.07,.06,1.5);nota(210,t+.02,.13,'sine',.11,470)},
+    entra:t=>{nota(430,t,.14,'sine',.09,170);chiado(600,t+.08,.06,.04,1.5)},
+    toc:t=>{nota(210,t,.05,'triangle',.11,130);nota(140,t+.03,.07,'sine',.08,95)},
+    asas:t=>{for(let i=0;i<5;i++)chiado(1700+i*90,t+i*.05,.035,.45,1.2)},
+    arrulho:t=>{nota(430,t,.13,'sine',.05,380);nota(430,t+.17,.16,'sine',.05,360)},
+    espeta:t=>{nota(900,t,.05,'square',.05,1500);nota(320,t+.04,.13,'triangle',.09,170)},
+    abre:t=>{nota(310,t,.16,'sawtooth',.022,430);nota(620,t+.02,.1,'sine',.025,700)},
+    fecha:t=>{nota(170,t,.07,'square',.045,120);chiado(900,t,.05,.05,2)},
+    muu:t=>{nota(155,t,.55,'sawtooth',.04,118);nota(156,t,.55,'sine',.09,119);nota(232,t+.03,.4,'sine',.03,180)},
     trofeu:t=>{nota(880,t,.12,'triangle',.12);nota(1320,t+.1,.25,'triangle',.12)},
     cocegas:t=>{for(let i=0;i<6;i++)nota(i%2?900:1150,t+i*.07,.06,'triangle',.1)},
     /* Abertura do estúdio: passos, salto, espreguiçada e o acorde da logo (v é o volume do passo). */
@@ -1107,7 +1737,7 @@ const Som=(()=>{
     const a=performance.now();if(folga&&ult[n]&&a-ult[n]<folga)return;ult[n]=a;
     try{FX[n](ctx.currentTime+.005,v)}catch(e){}
   }
-  return{acorda,fx,cala(on){calada=!!on},estado:()=>(ctx?ctx.state:'sem')+' '+((navigator.audioSession&&navigator.audioSession.type)||'?'),noite(on){tom=on?-3:0;ritmo=on?1.12:1},
+  return{acorda,fx,nomes:()=>Object.keys(FX),cala(on){calada=!!on},estado:()=>(ctx?ctx.state:'sem')+' '+((navigator.audioSession&&navigator.audioSession.type)||'?'),noite(on){tom=on?-3:0;ritmo=on?1.12:1},
     troca(){SV.som=(SV.som+2)%3;if(SV.som)acorda();salva();return SV.som}};
 })();
 ['pointerdown','touchend','keydown'].forEach(n=>window.addEventListener(n,()=>Som.acorda(),{capture:true,passive:true}));
@@ -1119,7 +1749,13 @@ const TEMAS={
   quintal:{a:'#AEDC86',b:'#A2D479',cerca:'#9A6A3A',cerca2:'#7A4F26'},
   pomar:{a:'#CFE391',b:'#C3DA83',cerca:'#B0773A',cerca2:'#8A5A26'},
   brejo:{a:'#97D6BC',b:'#89CDB1',cerca:'#6F8F6A',cerca2:'#536F50'},
-  lagoa:{a:'#E6DCA8',b:'#DDD199',cerca:'#A9845A',cerca2:'#84633F'},
+  lagoa:{a:'#F5EEDB',b:'#EDE4CB',cerca:'#8FA86A',cerca2:'#6E8750'},
+  horta:{a:'#C9A074',b:'#C0966A',cerca:'#6F9A4C',cerca2:'#527A36'},
+  curral:{a:'#E9CB78',b:'#E1C16A',cerca:'#B5533C',cerca2:'#8C3B2A'},
+  mata:{a:'#86BE7C',b:'#7CB572',cerca:'#5E4A33',cerca2:'#3F301F'},
+  jardim:{a:'#DCCFEE',b:'#D3C5E8',cerca:'#6FA35A',cerca2:'#4F7F3F'},
+  riacho:{a:'#DDE0CE',b:'#D3D7C3',cerca:'#7B8FA3',cerca2:'#5C7085'},
+  terreiro:{a:'#EFCDB0',b:'#E8C2A2',cerca:'#F4EDE0',cerca2:'#CFC4B0',festa:1},
   semfim:{a:'#BCE09A',b:'#B0D88D',cerca:'#C98A3C',cerca2:'#9C6727'}
 };
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -1244,13 +1880,225 @@ function dJacare(c,x,y,u,t){
   c.fillStyle='rgba(124,203,230,.5)';c.beginPath();c.ellipse(-.1*u,.2*u,1.3*u,.085*u,0,0,6.2832);c.fill();
   c.restore();
 }
+/* Tatu, de lado: casco em cúpula com cintas, focinho comprido, orelhas em pé e rabo fino. O canastra é o mesmo
+   desenho, maior e mais escuro, com a beira do casco clara e unhas grandes na frente. */
+function dTatu(c,x,y,u,t,f,pulo,grande){
+  sombra(c,x,y+.3*u,.34*u,.07*u);
+  c.save();c.translate(x,y-pulo*.03*u);c.scale(f,1);c.lineWidth=lw(u)*(grande?.75:1);c.lineCap='round';c.lineJoin='round';
+  const casco=grande?'#8F8177':'#C4B5A6',cinta=grande?'#5E5148':'#8D7B6C',bd=grande?'#3F342C':'#5E4C40',pele=grande?'#C9B49E':'#E3D2BF';
+  const p1=pulo>0?Math.sin(t*14)*.035*u:0;
+  c.strokeStyle=bd;
+  /* rabo */
+  c.lineWidth=u*.07;c.beginPath();c.moveTo(-.28*u,.12*u);c.quadraticCurveTo(-.4*u,.16*u,-.46*u,.27*u);c.stroke();
+  c.strokeStyle=pele;c.lineWidth=u*.035;c.beginPath();c.moveTo(-.28*u,.12*u);c.quadraticCurveTo(-.4*u,.16*u,-.45*u,.26*u);c.stroke();
+  c.lineWidth=lw(u)*(grande?.75:1);c.strokeStyle=bd;
+  /* patas */
+  c.fillStyle=pele;
+  for(const[px,d]of[[-.2,p1],[-.08,-p1],[.08,p1],[.19,-p1]]){rr(c,(px-.045)*u+d,.17*u,.09*u,.14*u,.04*u);c.fill();c.stroke()}
+  if(grande){c.strokeStyle='#F2E8D8';c.lineWidth=u*.03;for(const k of[0,1,2]){c.beginPath();c.moveTo((.2+k*.03)*u-p1,.3*u);c.lineTo((.23+k*.035)*u-p1,.34*u);c.stroke()}c.strokeStyle=bd;c.lineWidth=lw(u)*.75}
+  /* cabeça: focinho que desce para a frente, orelhas em pé */
+  c.fillStyle=pele;
+  c.beginPath();c.ellipse(.2*u,-.1*u,.035*u,.085*u,-.25,0,6.2832);c.fill();c.stroke();
+  c.beginPath();c.ellipse(.27*u,-.09*u,.035*u,.085*u,.2,0,6.2832);c.fill();c.stroke();
+  c.beginPath();c.moveTo(.16*u,-.02*u);c.quadraticCurveTo(.34*u,-.06*u,.46*u,.14*u);c.quadraticCurveTo(.44*u,.2*u,.38*u,.19*u);c.quadraticCurveTo(.26*u,.2*u,.16*u,.17*u);c.closePath();c.fill();c.stroke();
+  c.fillStyle=bd;bola(c,.445*u,.155*u,.022*u);
+  if((t*.8)%3.4<.12){c.beginPath();c.moveTo(.27*u,.05*u);c.lineTo(.33*u,.05*u);c.stroke()}else{c.fillStyle='#231A14';bola(c,.3*u,.05*u,.026*u)}
+  /* casco */
+  c.fillStyle=casco;c.beginPath();c.moveTo(-.33*u,.2*u);c.bezierCurveTo(-.36*u,-.14*u,-.16*u,-.3*u,-.02*u,-.3*u);c.bezierCurveTo(.14*u,-.3*u,.27*u,-.14*u,.24*u,.2*u);c.quadraticCurveTo(-.04*u,.25*u,-.33*u,.2*u);c.closePath();c.fill();c.stroke();
+  c.save();c.clip();
+  if(grande){c.fillStyle='#D8C7B3';c.beginPath();c.ellipse(-.04*u,.25*u,.34*u,.085*u,0,0,6.2832);c.fill()}
+  c.strokeStyle=cinta;c.lineWidth=u*.03;
+  for(const k of[-.13,-.04,.05]){c.beginPath();c.moveTo(k*u-.03*u,-.34*u);c.quadraticCurveTo(k*u+.03*u,-.05*u,k*u-.03*u,.26*u);c.stroke()}
+  c.fillStyle='rgba(255,255,255,.3)';c.beginPath();c.ellipse(-.1*u,-.19*u,.13*u,.05*u,-.35,0,6.2832);c.fill();
+  c.restore();
+  c.restore();
+}
 function dBicho(c,b,x,y,u,t,pulo){
   if(b.t==='caramujo')dCaramujo(c,x,y+u*.04,u*1.2,t+b.id,b.olha);
   else if(b.t==='galinha')dGalinha(c,x,y+u*.03,u*1.15,t+b.id,b.olha,pulo);
   else if(b.t==='sapo')dSapo(c,x,y+u*.03,u*1.15,t+b.id,pulo);
   else if(b.t==='pato')dPato(c,x,y+u*.03,u*1.12,t+b.id,b.olha,{agua:!!(S&&S.agua[b.y*S.W+b.x]),anda:pulo>0});
   else if(b.t==='jacare')dJacare(c,x,y,u,t+b.id);
+  else if(b.t==='tatu')dTatu(c,x,y+u*.02,u*1.12,t+b.id,b.olha,pulo,false);
+  else if(b.t==='canastra')dTatu(c,x,y+u*.1,u*2.15,t+b.id,b.olha,pulo,true);
+  else if(b.t==='boi')dBoi(c,x,y+u*.02,u*1.15,t+b.id,b.olha,pulo);
+  else if(b.t==='sucuri'){const f=b.dx||1,n=b.fila?b.fila.length:2,pts=[{x,y}];for(let i=0;i<n;i++)pts.push(b.fila?{x:x+(b.fila[i].x-b.x)*u,y:y+(b.fila[i].y-b.y)*u}:{x:x-f*(i+1)*u*.8,y});if(!b.fila){for(const p of pts)p.x+=u*.8}dSucuri(c,pts,b.fila?u:u*.8,t,f)}
+  else if(b.t==='pombo')dPombo(c,x,y+u*.03,u*1.3,t+b.id,olhaPar(b),pulo,b.cor,!!b.ela);
+  else if(b.t==='pavoa')dPavoa(c,x,y+u*.03,u*1.3,t+b.id,olhaPar(b),pulo);
+  else if(b.t==='pavao')dPavao(c,x,y+u*.12,u*2.2,t+b.id,1,S&&b.x>=0&&b.px!=null?lequeK:1);
+  else if(b.t==='ourico')dOurico(c,x,y+u*.04,u*1.15,t+b.id,b.olha,pulo,fareja(b),false);
+  else if(b.t==='espinho')dOurico(c,x,y+u*.1,u*2.2,t+b.id,b.olha,pulo,fareja(b),true);
   else dCapivara(c,x,y+u*.02,u*1.15,t);
+}
+/* Tronco do riacho: n casas de comprido, visto de cima. frente: para que lado a água o leva. */
+function dTronco(c,x,y,w,u,frente,fundo){
+  const h=u*.62,r=h*.45,L=lw(u);
+  c.fillStyle='rgba(40,90,120,.22)';rr(c,x+u*.04,y-h/2+u*.09,w-u*.08,h,r);c.fill();
+  c.fillStyle=fundo?'#8F5F35':'#A9713F';c.strokeStyle='#6E4522';c.lineWidth=L;rr(c,x+u*.05,y-h/2,w-u*.1,h,r);c.fill();c.stroke();
+  c.strokeStyle='rgba(110,69,34,.55)';c.lineCap='round';
+  for(let i=0;i<Math.round(w/u*2);i++){const px=x+u*.28+i*u*.5+(i%2?u*.06:0);if(px>x+w-u*.3)break;c.beginPath();c.moveTo(px,y+(i%2?-.12:.1)*u);c.lineTo(px+u*.2,y+(i%2?-.12:.1)*u);c.stroke()}
+  const ex=frente>0?x+w-u*.2:x+u*.2;
+  c.fillStyle='#DDB07A';c.strokeStyle='#6E4522';c.beginPath();c.ellipse(ex,y,u*.1,h*.36,0,0,6.2832);c.fill();c.stroke();
+  c.strokeStyle='rgba(110,69,34,.6)';c.beginPath();c.ellipse(ex,y,u*.045,h*.17,0,0,6.2832);c.stroke();
+}
+/* Sucuri: nada no riacho, meio dentro d'água. pts são os centros das casas, da cabeça para o rabo. */
+function dSucuri(c,pts,u,t,frente){
+  const L=lw(u),ond=i=>Math.sin(t*2.2-i*1.1)*u*.05;
+  c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=L;
+  for(let i=0;i<pts.length;i++){c.beginPath();c.ellipse(pts[i].x,pts[i].y+u*.1,u*.46,u*.22,0,0,6.2832);c.stroke()}
+  const traco=(cor,larg)=>{c.strokeStyle=cor;c.lineWidth=larg;c.beginPath();for(let i=pts.length-1;i>=0;i--){const x=pts[i].x,y=pts[i].y+ond(i);if(i===pts.length-1)c.moveTo(x-frente*u*.28,y);c.lineTo(x,y)}c.stroke()};
+  traco('#3F5A2A',u*.46);traco('#7FA04C',u*.46-2*L);
+  c.fillStyle='#3F5A2A';
+  for(let i=pts.length-1;i>=1;i--)for(const o of[-.22,.2]){c.beginPath();c.ellipse(pts[i].x+o*u,pts[i].y+ond(i)-(o<0?.05:-.04)*u,u*.085,u*.06,0,0,6.2832);c.fill()}
+  const hx=pts[0].x+frente*u*.08,hy=pts[0].y+ond(0);
+  c.fillStyle='#7FA04C';c.strokeStyle='#3F5A2A';c.lineWidth=L;c.beginPath();c.ellipse(hx,hy,u*.3,u*.25,0,0,6.2832);c.fill();c.stroke();
+  for(const o of[-1,1]){c.fillStyle='#FFF6C2';bola(c,hx+frente*u*.06,hy+o*u*.12,u*.075);c.fillStyle='#1F2A1C';bola(c,hx+frente*u*.09,hy+o*u*.12,u*.036)}
+  c.fillStyle='#3F5A2A';bola(c,hx+frente*u*.24,hy-u*.04,u*.016);bola(c,hx+frente*u*.24,hy+u*.04,u*.016);
+  c.fillStyle='rgba(124,203,230,.38)';for(let i=1;i<pts.length;i++){c.beginPath();c.ellipse(pts[i].x,pts[i].y+ond(i)+u*.14,u*.5,u*.09,0,0,6.2832);c.fill()}
+}
+/* Pombinhos: ele cinza, ela branca com uma florzinha; a coleira (e a flor) têm a cor do casal. pulo>1 é voo. */
+const CASAL=['#EC6485','#3F9BD8','#F2A93B','#57B87A'];
+function dPombo(c,x,y,u,t,f,pulo,cor,ela){
+  const voa=pulo>1,bat=voa?Math.sin(t*36):0,K=CASAL[cor||0];
+  if(!voa)sombra(c,x,y+.3*u,.24*u,.06*u);
+  c.save();c.translate(x,y-(voa?0:pulo*.07*u));c.scale(f<0?-1:1,1);
+  const L=lw(u),corpo=ela?'#FBF7F0':'#A3B3C6',borda=ela?'#8E8577':'#55647A',asa=ela?'#E7DFD2':'#8194AB';
+  c.lineWidth=L;c.lineJoin='round';c.lineCap='round';
+  if(!voa){c.strokeStyle='#E2714F';c.beginPath();c.moveTo(-.06*u,.22*u);c.lineTo(-.06*u,.31*u);c.moveTo(.05*u,.22*u);c.lineTo(.05*u,.31*u);c.stroke()}
+  c.strokeStyle=borda;
+  c.fillStyle=asa;c.beginPath();c.moveTo(-.16*u,.05*u);c.lineTo(-.4*u,.13*u);c.lineTo(-.18*u,.2*u);c.closePath();c.fill();c.stroke();
+  c.fillStyle=corpo;c.beginPath();c.ellipse(-.02*u,.1*u,.23*u,.16*u,-.12,0,6.2832);c.fill();c.stroke();
+  const bob=!voa&&Math.sin(t*3.1)>.8?.02*u:0;
+  c.beginPath();c.arc(.17*u+bob,-.1*u,.105*u,0,6.2832);c.fill();c.stroke();
+  c.strokeStyle=K;c.lineWidth=L*2.6;c.beginPath();c.arc(.15*u+bob,-.1*u,.125*u,.9,2.5);c.stroke();
+  c.lineWidth=L;c.strokeStyle=borda;c.fillStyle=asa;
+  if(voa){c.beginPath();c.moveTo(-.17*u,.07*u);c.quadraticCurveTo(-.2*u,.07*u-.42*u*bat,.02*u,.07*u-.36*u*bat);c.lineTo(.1*u,.09*u);c.closePath();c.fill();c.stroke()}
+  else{c.beginPath();c.ellipse(-.07*u,.1*u,.14*u,.09*u,-.25,0,6.2832);c.fill();c.stroke()}
+  c.fillStyle='#F2A31B';c.beginPath();c.moveTo(.26*u+bob,-.12*u);c.lineTo(.35*u+bob,-.085*u);c.lineTo(.26*u+bob,-.05*u);c.closePath();c.fill();
+  c.fillStyle='#2B2118';bola(c,.2*u+bob,-.12*u,.025*u);
+  if(ela){c.fillStyle=K;for(let i=0;i<5;i++){const a=i*1.2566;bola(c,.12*u+bob+Math.cos(a)*.035*u,-.21*u+Math.sin(a)*.035*u,.026*u)}c.fillStyle='#FFE58A';bola(c,.12*u+bob,-.21*u,.02*u)}
+  c.restore();
+}
+/* Pavão: ocupa quatro casas. A cauda fica recolhida até ter para quem mostrar (leque de 0 a 1). */
+function dPavao(c,x,y,u,t,f,leque){
+  sombra(c,x,y+.36*u,.26*u,.06*u);
+  c.save();c.translate(x,y);c.scale(f<0?-1:1,1);
+  const L=lw(u),k=Math.max(0,Math.min(1,leque)),bx=-.03*u,by=.12*u;
+  c.lineCap='round';c.lineJoin='round';
+  if(k>.04){
+    const n=9;
+    for(let i=0;i<n;i++){
+      const a0=3.4-3.66*i/(n-1),a=1.5708+(a0-1.5708)*k,r=(.2+.24*k)*u*(i%2?1:.92)*(1+Math.sin(t*2+i)*.012),tx=bx+Math.cos(a)*r,ty=by-.06*u-Math.sin(a)*r;
+      c.strokeStyle='#2E8F63';c.lineWidth=L*4.2;c.beginPath();c.moveTo(bx,by-.04*u);c.lineTo(tx,ty);c.stroke();
+      c.strokeStyle='#47B37E';c.lineWidth=L*2.2;c.beginPath();c.moveTo(bx,by-.04*u);c.lineTo(tx,ty);c.stroke();
+    }
+    for(let i=0;i<n;i++){
+      const a0=3.4-3.66*i/(n-1),a=1.5708+(a0-1.5708)*k,r=(.2+.24*k)*u*(i%2?1:.92)*(1+Math.sin(t*2+i)*.012),tx=bx+Math.cos(a)*r,ty=by-.06*u-Math.sin(a)*r;
+      c.fillStyle='#1F6E4A';bola(c,tx,ty,.05*u*(.6+.4*k));c.fillStyle='#F2C230';bola(c,tx,ty,.036*u*(.6+.4*k));c.fillStyle='#2B4FA8';bola(c,tx,ty,.02*u*(.6+.4*k));
+    }
+  }else{
+    c.fillStyle='#47B37E';c.strokeStyle='#1F6E4A';c.lineWidth=L;c.beginPath();c.moveTo(-.12*u,.06*u);c.quadraticCurveTo(-.34*u,.08*u,-.46*u,.24*u);c.quadraticCurveTo(-.28*u,.24*u,-.1*u,.2*u);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#F2C230';bola(c,-.36*u,.19*u,.022*u);bola(c,-.27*u,.16*u,.022*u);
+  }
+  c.strokeStyle='#8A6C4C';c.lineWidth=L*1.3;c.beginPath();c.moveTo(-.06*u,.26*u);c.lineTo(-.06*u,.36*u);c.moveTo(.04*u,.26*u);c.lineTo(.04*u,.36*u);c.stroke();
+  c.lineWidth=L;c.strokeStyle='#1C447F';c.fillStyle='#2C74C9';
+  c.beginPath();c.ellipse(bx,by+.02*u,.17*u,.15*u,0,0,6.2832);c.fill();c.stroke();
+  c.strokeStyle='#1C447F';c.lineWidth=.1*u;c.beginPath();c.moveTo(.07*u,.03*u);c.quadraticCurveTo(.17*u,-.1*u,.12*u,-.23*u);c.stroke();
+  c.strokeStyle='#2C74C9';c.lineWidth=.1*u-2*L;c.beginPath();c.moveTo(.07*u,.03*u);c.quadraticCurveTo(.17*u,-.1*u,.12*u,-.23*u);c.stroke();
+  c.lineWidth=L;c.strokeStyle='#1C447F';
+  for(const d of[-.5,0,.5]){const ex=.12*u+d*.09*u,ey=-.39*u+Math.abs(d)*.03*u;c.beginPath();c.moveTo(.12*u,-.3*u);c.lineTo(ex,ey);c.stroke();c.fillStyle='#3F9BD8';bola(c,ex,ey,.018*u)}
+  c.fillStyle='#2C74C9';c.beginPath();c.arc(.125*u,-.26*u,.065*u,0,6.2832);c.fill();c.stroke();
+  c.fillStyle='#E8C24A';c.beginPath();c.moveTo(.18*u,-.28*u);c.lineTo(.26*u,-.25*u);c.lineTo(.18*u,-.22*u);c.closePath();c.fill();
+  c.fillStyle='#fff';bola(c,.14*u,-.27*u,.028*u);c.fillStyle='#14233F';bola(c,.147*u,-.27*u,.016*u);
+  c.restore();
+}
+function dPavoa(c,x,y,u,t,f,pulo){
+  sombra(c,x,y+.3*u,.24*u,.06*u);
+  c.save();c.translate(x,y-pulo*.07*u);c.scale(f<0?-1:1,1);
+  const L=lw(u);c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle='#8A6C4C';c.lineWidth=L;c.beginPath();c.moveTo(-.06*u,.22*u);c.lineTo(-.06*u,.31*u);c.moveTo(.05*u,.22*u);c.lineTo(.05*u,.31*u);c.stroke();
+  c.strokeStyle='#6B573F';c.fillStyle='#9A8166';c.beginPath();c.moveTo(-.16*u,.03*u);c.lineTo(-.42*u,.15*u);c.lineTo(-.16*u,.19*u);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#BBA385';c.beginPath();c.ellipse(-.03*u,.1*u,.21*u,.15*u,-.1,0,6.2832);c.fill();c.stroke();
+  c.strokeStyle='#6B573F';c.lineWidth=.09*u;c.beginPath();c.moveTo(.09*u,.03*u);c.lineTo(.15*u,-.15*u);c.stroke();
+  c.strokeStyle='#6FB392';c.lineWidth=.09*u-2*L;c.beginPath();c.moveTo(.09*u,.03*u);c.lineTo(.15*u,-.15*u);c.stroke();
+  c.lineWidth=L;c.strokeStyle='#6B573F';
+  for(const d of[-.5,0,.5]){const ex=.15*u+d*.07*u,ey=-.31*u+Math.abs(d)*.02*u;c.beginPath();c.moveTo(.15*u,-.24*u);c.lineTo(ex,ey);c.stroke();c.fillStyle='#9A8166';bola(c,ex,ey,.015*u)}
+  c.fillStyle='#BBA385';c.beginPath();c.arc(.155*u,-.19*u,.07*u,0,6.2832);c.fill();c.stroke();
+  c.fillStyle='#E8C24A';c.beginPath();c.moveTo(.21*u,-.21*u);c.lineTo(.29*u,-.18*u);c.lineTo(.21*u,-.15*u);c.closePath();c.fill();
+  c.fillStyle='#2B2118';bola(c,.175*u,-.2*u,.022*u);
+  c.restore();
+}
+/* o par de um bicho de casal, se ainda está no quintal */
+function parDe(b){return S&&b.par?S.bichos.find(o=>o.id===b.par):null}
+function olhaPar(b){const p=parDe(b);if(!p)return b.olha;const m=(p.w-1)/2;return p.x+m>b.x+.1?1:p.x+m<b.x-.1?-1:b.olha}
+/* quanto o pavão abre a cauda: tudo com a pavoa a até duas casas, ou logo depois de ser cercado sozinho */
+let lequeK=0,lequeAte=0;
+function lequeAlvo(b){if(!S||b.x<0)return 1;if(agora<lequeAte)return 1;const p=parDe(b);if(!p)return 1;const dx=Math.max(b.x-p.x,p.x-b.x-1,0),dy=Math.max(b.y-p.y,p.y-b.y-1,0);return dx+dy<=2?1:0}
+/* Ouriço, de lado: uma bola de espinhos com focinho. Dormindo, olho fechado; perto da Jujuba, acorda e sorri.
+   O porco-espinho é o mesmo desenho, maior, com espinho de duas cores. */
+function dOurico(c,x,y,u,t,f,pulo,acordado,grande){
+  sombra(c,x,y+.3*u,.32*u,.08*u);
+  c.save();c.translate(x,y-(pulo>0?Math.sin(pulo*3.1416)*.05*u:0));c.scale(f<0?-1:1,1);
+  const resp=1+Math.sin(t*(acordado?2.4:1.1))*.035,L=lw(u),n=grande?17:12;
+  c.lineCap='round';c.lineJoin='round';
+  for(let i=0;i<n;i++){
+    const a=3.5-3.3*i/(n-1),r1=.2*u,r2=(i%2?.4:.34)*u*resp,ca=Math.cos(a),sa=-Math.sin(a),cx=-.04*u,cy=.08*u;
+    c.strokeStyle=grande?'#3B3027':'#5B4632';c.lineWidth=L*2.3;c.beginPath();c.moveTo(cx+ca*r1,cy+sa*r1*.8);c.lineTo(cx+ca*r2,cy+sa*r2*.86);c.stroke();
+    if(grande){c.strokeStyle='#F1E6CC';c.lineWidth=L*1.5;c.beginPath();c.moveTo(cx+ca*r2*.8,cy+sa*r2*.8*.86);c.lineTo(cx+ca*r2,cy+sa*r2*.86);c.stroke()}
+  }
+  c.strokeStyle='#4A3826';c.lineWidth=L;
+  c.fillStyle='#5E4A36';for(const p of[-.14,.12]){c.beginPath();c.ellipse(p*u,.27*u,.07*u,.04*u,0,0,6.2832);c.fill()}
+  c.fillStyle=grande?'#6B5540':'#8A6C4C';c.beginPath();c.ellipse(-.04*u,.08*u,.27*u,.2*u*resp,0,0,6.2832);c.fill();c.stroke();
+  c.fillStyle='#E3C7A0';c.beginPath();c.ellipse(.17*u,.11*u,.17*u,.13*u,0,0,6.2832);c.fill();c.stroke();
+  c.fillStyle='#2A1C14';bola(c,.33*u,.1*u,.035*u);
+  c.fillStyle='rgba(236,120,130,.45)';bola(c,.16*u,.16*u,.04*u);
+  if(acordado){c.fillStyle='#fff';bola(c,.17*u,.05*u,.05*u);c.fillStyle='#2A1C14';bola(c,.185*u,.05*u,.026*u);c.strokeStyle='#4A3826';c.beginPath();c.arc(.26*u,.15*u,.045*u,.5,2.4);c.stroke()}
+  else{c.strokeStyle='#4A3826';c.beginPath();c.arc(.17*u,.04*u,.04*u,.3,2.84);c.stroke()}
+  c.restore();
+}
+/* O bicho percebe a cabeça da Jujuba? (o mesmo faro da simulação; desenho solto, fora do quintal, fica acordado) */
+function fareja(b){if(!S||b.x==null||b.px==null)return true;const h=S.cobra[0],m=(b.w-1)/2;return Math.abs(h.x-b.x-m)+Math.abs(h.y-b.y-m)-2*m<=(S.cfg.faro!=null?S.cfg.faro:5)}
+/* Boi, de lado: malhado, chifre curto, focinho rosa. Ocupa 2x2 como a capivara. */
+function dBoi(c,x,y,u,t,f,pulo){
+  sombra(c,x,y+.66*u,.82*u,.14*u);
+  c.save();c.translate(x,y);c.scale(f<0?-1:1,1);
+  const resp=1+Math.sin(t*1.2)*.012,L=Math.max(1.2,u*.045),and=pulo>0?Math.sin(pulo*3.1416)*.05*u:0;
+  c.lineWidth=L;c.strokeStyle='#5A3B25';c.lineCap='round';c.lineJoin='round';
+  c.beginPath();c.moveTo(-.74*u,-.05*u);c.quadraticCurveTo(-.93*u,.04*u,-.86*u+Math.sin(t*2.1)*.03*u,.34*u);c.stroke();c.fillStyle='#5A3B25';bola(c,-.86*u+Math.sin(t*2.1)*.03*u,.37*u,.045*u);
+  [[-.52,1],[-.3,-1],[.2,-1],[.42,1]].forEach(([p,sn])=>{c.fillStyle='#E9DFCB';rr(c,p*u-.07*u,.36*u+sn*and,.15*u,.27*u,.05*u);c.fill();c.stroke();c.fillStyle='#4A3222';rr(c,p*u-.07*u,.57*u+sn*and,.15*u,.07*u,.03*u);c.fill()});
+  const corpo=()=>{c.beginPath();c.ellipse(-.1*u,.12*u,.7*u,.42*u*resp,0,0,6.2832)};
+  c.fillStyle='#F4ECDC';corpo();c.fill();
+  c.save();corpo();c.clip();c.fillStyle='#8A5A38';
+  c.beginPath();c.ellipse(-.44*u,-.06*u,.25*u,.21*u,.3,0,6.2832);c.fill();c.beginPath();c.ellipse(0,.4*u,.21*u,.16*u,-.2,0,6.2832);c.fill();c.beginPath();c.ellipse(.16*u,-.2*u,.13*u,.11*u,0,0,6.2832);c.fill();
+  c.restore();corpo();c.stroke();
+  c.strokeStyle='#D8C7A0';c.lineWidth=L*2.4;c.beginPath();c.moveTo(.32*u,-.55*u);c.quadraticCurveTo(.2*u,-.68*u,.29*u,-.8*u);c.stroke();c.beginPath();c.moveTo(.72*u,-.55*u);c.quadraticCurveTo(.84*u,-.68*u,.75*u,-.8*u);c.stroke();
+  c.strokeStyle='#5A3B25';c.lineWidth=L;
+  c.fillStyle='#8A5A38';c.beginPath();c.ellipse(.2*u,-.44*u,.1*u,.055*u,-.5,0,6.2832);c.fill();c.stroke();c.beginPath();c.ellipse(.84*u,-.44*u,.1*u,.055*u,.5,0,6.2832);c.fill();c.stroke();
+  c.fillStyle='#F4ECDC';rr(c,.24*u,-.6*u,.56*u,.5*u,.18*u);c.fill();c.stroke();
+  c.fillStyle='#8A5A38';c.beginPath();c.ellipse(.64*u,-.5*u,.11*u,.09*u,0,0,6.2832);c.fill();
+  c.fillStyle='#F2B8B0';rr(c,.34*u,-.3*u,.36*u,.24*u,.1*u);c.fill();c.stroke();
+  c.fillStyle='#8C4B44';bola(c,.45*u,-.18*u,.028*u);bola(c,.59*u,-.18*u,.028*u);
+  c.fillStyle='#2A1C14';bola(c,.4*u,-.42*u,.038*u);bola(c,.63*u,-.42*u,.038*u);
+  c.restore();
+}
+/* Porteira de madeira entre dois mourões. v: 0 aberta (a folha encolhe para junto de um mourão), 1 fechada.
+   deitada: a passagem é na horizontal (a cerca corre de cima para baixo). treme: aviso de que vai mudar. */
+function dPorteira(c,x,y,u,v,deitada,treme){
+  c.save();c.translate(x,y);if(deitada)c.rotate(1.5708);
+  const L=Math.max(1,u*.04),e=.5*u,comp=(.55+.45*v)*(2*e-.2*u),x0=-e+.1*u; /* aberta, a folha gira para o lado, escancarada, em vez de encolher: de relance não se confunde com a fechada */
+  if(v>.05){c.fillStyle='rgba(20,50,30,'+(.16*v).toFixed(3)+')';c.beginPath();c.ellipse(0,.3*u,e*.95*v,.09*u,0,0,6.2832);c.fill()}
+  c.lineCap='round';c.lineJoin='round';
+  c.save();c.translate(x0,0);c.rotate(treme-(1-v)*1.2);
+  c.strokeStyle='#7A5230';c.lineWidth=L*3.4;
+  for(const yy of[-.2,.12]){c.beginPath();c.moveTo(0,yy*u);c.lineTo(comp,yy*u);c.stroke()}
+  c.strokeStyle='#C89A5E';c.lineWidth=L*2;
+  for(const yy of[-.2,.12]){c.beginPath();c.moveTo(0,yy*u);c.lineTo(comp,yy*u);c.stroke()}
+  c.strokeStyle='#7A5230';c.lineWidth=L*1.6;c.beginPath();c.moveTo(.04*u,.12*u);c.lineTo(comp-.02*u,-.2*u);c.stroke();
+  c.lineWidth=L*2.6;c.beginPath();c.moveTo(comp,-.28*u);c.lineTo(comp,.2*u);c.stroke();
+  c.restore();
+  for(const px of[-e+.08*u,e-.08*u]){c.fillStyle='#6B4425';rr(c,px-.075*u,-.4*u,.15*u,.7*u,.05*u);c.fill();c.fillStyle='#A9733F';rr(c,px-.055*u,-.38*u,.11*u,.62*u,.04*u);c.fill();c.fillStyle='rgba(255,255,255,.3)';rr(c,px-.04*u,-.36*u,.04*u,.3*u,.02*u);c.fill()}
+  c.restore();
 }
 /* Retângulo com cada canto arredondado ou não: r = [cima esquerda, cima direita, baixo direita, baixo esquerda]. */
 function rr4(c,x,y,w,h,r){
@@ -1286,11 +2134,14 @@ function amostra(pecas,ds){
   const am=[];let s=0;
   for(const d of pecas){
     if(d.length<2){am.push({x:d[0].x,y:d[0].y,s,nx:0,ny:0});continue}
-    let pos=0;
+    /* A distância de cada amostra é sempre um múltiplo exato de ds (k*ds), não uma soma que vai juntando erro de
+       conta a cada trecho. Com a soma, numa curva (tela inicial) a amostra da beirada de uma pinta entrava e saía
+       de um quadro para o outro, e a pinta piscava. */
+    const s0=s;let k=0,L=0;
     for(let i=0;i<d.length-1;i++){
       const a=d[i],b=d[i+1],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<1e-6)continue;
-      while(pos<len){const k=pos/len;am.push({x:a.x+dx*k,y:a.y+dy*k,s:s+pos,nx:-dy/len,ny:dx/len});pos+=ds}
-      pos-=len;s+=len;
+      while(k*ds<L+len){const f=Math.max(0,(k*ds-L)/len);am.push({x:a.x+dx*f,y:a.y+dy*f,s:s0+k*ds,nx:-dy/len,ny:dx/len});k++}
+      L+=len;s=s0+L;
     }
     const f=d[d.length-1];am.push({x:f.x,y:f.y,s,nx:0,ny:0});
   }
@@ -1350,9 +2201,11 @@ function pintaCabeca(c,x,y,ang,u,t,o){
 
 /* ---------- Estado da tela ---------- */
 let tela='t-inicio',S=null,noiteAgora=false,modoNoite=false,esperando=false,pausado=false,fim=null,acc=0;
+/* PARADO: "reduzir movimento" ligado no aparelho. A tela não treme (a abertura também respeita). */
+const PARADO=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
 let U=32,dpr=1,fundo=null,angCab=0,felizAte=0,treme=0,agora=0;
 const PAD=9;
-let parts=[],flashes=[],fantasmas=[],nasc={},filaAviso=[],avisoOn=false,breu=null,escuro=0,aguas=[];
+let gAnim=[],parts=[],flashes=[],voos=[],fantasmas=[],nasc={},filaAviso=[],avisoOn=false,breu=null,escuro=0,aguas=[];
 const cv=$('cv'),cx=cv.getContext('2d');
 
 function mostra(id){
@@ -1410,8 +2263,10 @@ function abreMapa(){
     }
     h+='</div></section>';
   }
+  /* enquanto houver caramujo no mapa, uma linha miúda diz o que ele é */
+  if(Sim.FASES.some(f=>Sim.devagar(SV,f.id,noite)))h+='<p class="legenda"><i class="dv">'+ICO.caramujo+'</i>Fase vencida só devagar. Vença no ritmo normal e ele sai.</p>';
   if(Sim.feita(SV,6))h+='<button class="linha" data-a="semfim"><div><b>Sem fim'+(SV.visto.semfim?'':'<span class="novo">novo</span>')+'</b><span>'+(SV.semfim.rec?'Recorde: '+SV.semfim.rec+' pontos':'Até onde a Jujuba aguenta?')+'</span></div><em>Jogar</em></button>';
-  if(SV.semfim.jogos>0||SV.dia.dias>0){const d=hoje(),r=SV.dia.d===d?SV.dia.rec:0;h+='<button class="linha" data-a="dia"><div><b>Quintal do dia'+(SV.visto.dia?'':'<span class="novo">novo</span>')+'</b><span>'+dataBr(d)+' · '+(r?'seu melhor: '+r+' pontos':'igual para todo mundo')+'</span></div><em>Jogar</em></button>'}
+  if(SV.semfim.jogos>0||SV.dia.dias>0){const d=hoje(),r=SV.dia.d===d?SV.dia.rec:0;h+='<button class="linha" data-a="dia"><div><b>Quintal do dia'+(SV.visto.dia?'':'<span class="novo">novo</span>')+'</b><span>'+dataBr(d)+' · '+Sim.regraDoDia(d).nome+' · '+(r?'seu melhor: '+r+' pontos':Sim.sequencia(SV,d)>1?'':'igual para todo mundo')+(Sim.sequencia(SV,d)>1?(r?' · ':'')+Sim.sequencia(SV,d)+' dias seguidos':'')+'</span></div><em>Jogar</em></button>'}
   const nt=Object.keys(SV.trofeus).length;
   if(nt)h+='<button class="linha" data-a="album"><div><b>Álbum</b><span>'+nt+(nt===1?' troféu':' troféus')+'</span></div><em>Ver</em></button>';
   h+='<button class="linha" data-a="ajustes"><div><b>Ajustes</b><span>Som'+(TEMVIBRA?', vibração':'')+' e créditos</span></div><em>Abrir</em></button>';
@@ -1434,11 +2289,8 @@ function abreAlbum(){
     else if(t.secreto||(t.depois&&!Sim.feita(SV,t.depois)))h+='<div class="trofeu falta"><i>?</i><div><b>Troféu secreto</b><span>Surpresa.</span></div></div>';
     else h+='<div class="trofeu falta"><i>★</i><div><b>'+t.nome+'</b><span>'+t.desc+'</span></div></div>';
   }
-  /* Para quem está ajudando a testar: manda os tempos de cada fase, que servem para acertar a estrela de rapidez. */
-  if(Sim.feita(SV,6))h+='<button class="linha" data-a="tempos"><div><b>Ajudar a calibrar</b><span>Mande seus tempos para quem fez o jogo. A Jujuba agradece.</span></div><em>Copiar</em></button>';
   $('al-conta').textContent=n+' de '+Sim.TROFEUS.length+' troféus';$('al-lista').innerHTML=h;
 }
-$('al-lista').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.a!=='tempos')return;Som.fx('clique');espalha(Sim.tempos(SV),b.querySelector('em'))});
 /* Entrega um texto ao aparelho: folha de compartilhar, se houver; senão copia. */
 function espalha(txt,onde){
   try{
@@ -1458,18 +2310,26 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOJOGO='25';
+const VERSAOJOGO='32';
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOJOGO;
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
+    /* Para quem quer ajudar: manda os tempos e as estatísticas guardadas no aparelho (só números). Nada sai sozinho. */
+    '<button class="linha" data-a="estat"><div><b>Enviar estatísticas</b><span>Seus tempos e tropeços, só em números, para quem fez o jogo. A Jujuba agradece.</span></div><em>Enviar</em></button>'+
     (TEMVIBRA?'<button class="linha" data-a="vib"><div><b>Vibração</b><span>'+(SV.vib===0?'Desligada':'Ligada')+'</span></div><em>'+(SV.vib===0?'Ligar':'Desligar')+'</em></button>':'')+
     '<div class="assina"><span>Um jogo da</span><svg viewBox="200.94 111 1098.13 278" role="img" aria-label="Tres Gatos Game Studio"><use href="#tg-gatos" transform="translate(454.94 261.5) scale(1.15)"/><use href="#tg-nome" transform="translate(448 -594.95) scale(1.75)"/><use href="#tg-estudio" transform="translate(389.62 -519.39) scale(1.6)"/></svg></div>'+
     '<div class="creditos"><b>Créditos</b><p>Enrolada é um jogo original, feito no Brasil. A Jujuba agradece a quem testou.</p>'+
     '<p>Letras: Baloo 2 (© 2019 The Baloo 2 Project Authors) e Nunito (© 2014 The Nunito Project Authors), usadas sob a SIL Open Font License 1.1.</p>'+
-    '<p>O jogo não coleta dados e funciona sem internet. O progresso fica só neste aparelho.</p></div>';
+    '<p>O jogo não coleta dados e funciona sem internet. O progresso fica só neste aparelho.</p></div>'+
+    (DEV?'<div class="creditos mesa"><b>Mesa de som (modo desenvolvedor)</b><p>Tudo liberado; nada do que acontecer aqui é gravado. Toque para ouvir cada efeito.</p>'+
+      Som.nomes().map(n=>'<button data-fx="'+n+'">'+n+'</button>').join('')+
+      (TEMVIBRA?'<p>Vibrações</p>'+Object.keys(TREME).map(n=>'<button data-tr="'+n+'">'+n+'</button>').join(''):'')+'</div>':'');
 }
 $('aj-lista').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.fx){Som.fx(b.dataset.fx);return}
+  if(b.dataset.tr){vibra(b.dataset.tr);return}
+  if(b.dataset.a==='estat'){Som.fx('clique');espalha(Sim.estat(SV),b.querySelector('em'));return}
   if(b.dataset.a==='som'){Som.troca();Som.fx('clique')}
   else if(b.dataset.a==='vib'){SV.vib=SV.vib===0?1:0;salva();Som.fx('clique');vibra('abraco')}
   abreAjustes();
@@ -1478,7 +2338,7 @@ $('b-volta2').onclick=()=>{Som.fx('clique');abreMapa()};
 function tema(){if(!S)return TEMAS.quintal;if(S.cfg.dia)return TEMAS[['quintal','pomar','brejo','semfim'][S.cfg.dia%4]];if(S.cfg.semfim)return TEMAS.semfim;return TEMAS[lugarDe(S.cfg.id).id]}
 /* A fase 6 não tem dica própria: em tela de toque, ensina a virar sem levantar o dedo. */
 const TOQUE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
-const dicaDe=cfg=>noiteAgora?(cfg.id===1?'Está escuro. A Jujuba só enxerga de pertinho.':''):cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
+const dicaDe=cfg=>noiteAgora?(cfg.id===1?'É o mesmo quintal, no escuro. Abrace um vaga-lume para acender a luz.':''):cfg.dica||(cfg.id===6&&TOQUE?'Dá para virar de novo sem tirar o dedo da tela.':'');
 /* ---------- Alvos no topo ----------
    Nas fases de abraçar, o topo mostra um bicho para cada abraço que falta, apagado até ser abraçado. Antes era um
    coração com "0/3", que se lia como vidas. As vagas começam com os bichos que a fase tem no início; se o abraçado
@@ -1502,7 +2362,7 @@ function pintaAlvo(a){
 function montaAlvos(n){
   const el=$('m-bichos');el.textContent='';alvos=[];if(!n)return;
   /* o tamanho sai do espaço que sobra ao lado do verbo: até 32 px, e nunca menos de 16 */
-  const tipos=S.bichos.map(b=>b.t),sobra=el.parentNode.clientWidth-$('m-verbo').offsetWidth-16,px=Math.max(16,Math.min(26,Math.floor(sobra/6)-3));
+  const todos=S.bichos.concat(S.tocas).map(b=>b.t),mansos=todos.filter(t=>t!=='ourico'&&t!=='espinho'),tipos=mansos.length>=n?mansos:mansos.concat(todos.filter(t=>t==='espinho'),todos.filter(t=>t==='ourico')),sobra=el.parentNode.clientWidth-$('m-verbo').offsetWidth-16,px=Math.max(16,Math.min(26,Math.floor(sobra/6)-3));
   for(let i=0;i<n;i++){const a={t:tipos.length?tipos[i%tipos.length]:'caramujo',on:false,px,largo:n<=3,el:document.createElement('canvas')};alvos.push(a);el.appendChild(a.el);pintaAlvo(a)}
   el.setAttribute('aria-label','Abrace '+n+(n===1?' bicho':' bichos'));
 }
@@ -1521,7 +2381,7 @@ function comeca(cfg,noite,devagar){
   if(cfg.dia)cfg=Sim.doDia(hoje()); /* "de novo" depois da meia-noite já é o quintal do dia seguinte */
   noiteAgora=!!noite;
   S=Sim.cria(cfg,cfg.dia||(PASSO?12345:(Math.random()*2147483647)|0),{noite:noiteAgora,calma});
-  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;duv=[];tarde=null;virou=false;segura=false;parts=[];flashes=[];fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
+  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;duv=[];tarde=null;virou=false;segura=false;parts=[];flashes=[];voos=[];lequeK=0;lequeAte=0;fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
   angCab=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
   falas=[];falaIni='';esbarraT=0;
   const ch=cfg.semfim?'semfim':noiteAgora?(cfg.id===1?'noite':''):CHEGADA[cfg.id]?cfg.id:'';
@@ -1530,7 +2390,7 @@ function comeca(cfg,noite,devagar){
   const m=Sim.meta(S);
   const ab=!cfg.semfim&&m.tipo==='abracos';
   $('m-verbo').textContent=cfg.semfim?'':ab?'Abrace':'Coma';$('m-ico').innerHTML=cfg.semfim||ab?'':ICO.laranja;montaAlvos(ab?m.n:0);
-  $('dica').innerHTML='<b>'+(cfg.dia?'Quintal do dia · '+dataBr(cfg.dia):cfg.semfim?'Sem fim':'Fase '+Sim.num(cfg.id)+' · '+cfg.nome+(calma?' · devagar':''))+'</b><span id="dica2">'+(cfg.dia?'O mesmo quintal para todo mundo, só hoje.':cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
+  $('dica').innerHTML='<b>'+(cfg.dia?'Quintal do dia · '+dataBr(cfg.dia):cfg.semfim?'Sem fim':'Fase '+Sim.num(cfg.id)+' · '+cfg.nome+(calma?' · devagar':''))+'</b><span id="dica2">'+(cfg.dia?Sim.regraDoDia(cfg.dia).desc+' Igual para todo mundo, só hoje.':cfg.semfim?'Abraço vale mais que laranja. Abraço coletivo vale muito mais.':(dicaDe(cfg)||'Deslize para começar.'))+'</span>';
   $('dedo').hidden=cfg.id!==1||Sim.feita(SV,1);
   hud();ajusta();
 }
@@ -1564,12 +2424,21 @@ function pintaFundo(cw,ch){
     if(!ag(x,y))continue;const X=PAD+x*U,Y=PAD+y*U,m=passe?0:Math.max(2,U*.09);
     c.fillStyle=passe?((x+y)%2?'#7CCBE6':'#74C5E2'):'#BFB27A';
     rr4(c,X-m-.3,Y-m-.3,U+2*m+.6,U+2*m+.6,cant(x,y,U*.4+m));c.fill();
-    if(passe)aguas.push({x:X,y:Y,h:(x*7+y*13)%10/10});
+    if(passe)aguas.push({x:X,y:Y,h:(x*7+y*13)%10/10,d:S.corr[y*S.W+x]});
   }
   if(noiteAgora){c.fillStyle='rgba(16,22,64,.5)';c.fillRect(PAD,PAD,S.W*U,S.H*U)}
   c.restore();
   for(const p of S.portais)dBuraco(c,PAD+(p.x+.5)*U,PAD+(p.y+.5)*U,U,p.cor);
-  for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++)if(S.pedra[y*S.W+x])dPedra(c,PAD+(x+.5)*U,PAD+(y+.5)*U,U);
+  for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++){
+    const p=S.pedra[y*S.W+x];
+    if(p===1)dPedra(c,PAD+(x+.5)*U,PAD+(y+.5)*U,U);
+    /* toca grande: uma boca só, do tamanho das quatro casas, com terra revirada em volta */
+    else if(p===2&&!(x>0&&S.pedra[y*S.W+x-1]===2)&&!(y>0&&S.pedra[(y-1)*S.W+x]===2)){
+      const X=PAD+(x+1)*U,Y=PAD+(y+1)*U;
+      c.fillStyle='#A8763F';for(const[a,b,r]of[[-.95,-.5,.16],[-.8,.6,.2],[.9,-.55,.18],[.98,.4,.15],[.1,-.86,.17],[-.2,.84,.16]])bola(c,X+a*U,Y+b*U,r*U);
+      dBuraco(c,X,Y,U*2.25,1);
+    }
+  }
 }
 const PX=k=>({x:PAD+(k.x+.5)*U,y:PAD+(k.y+.5)*U});
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
@@ -1600,23 +2469,25 @@ function solta(tipo,x,y,n,o){
 }
 function texto(x,y,txt,cor){parts.push({tipo:'txt',x,y,vx:0,vy:-34,v:0,vm:1,tam:U*.5,txt,cor:cor||'#fff'})}
 
-const FRASEBICHO={caramujo:['O caramujo levou um tempo para entender.','O caramujo achou rápido demais.'],galinha:['A galinha fingiu que não gostou.','A galinha vai contar para todo mundo.'],
-  sapo:['O sapo ficou sem pulo.','O sapo coaxou. Deve ser bom sinal.'],capivara:['A capivara não ligou. Mas deixou.'],
-  pato:['A pata contou os filhos. Estavam todos.','Os patinhos acharam que era brinquedo.'],jacare:['O jacaré não reagiu. Dizem que isso é bom sinal.']};
+const FRASEBICHO={caramujo:['O caramujo vai reagir. Dê a ele uns vinte minutos.','O caramujo tentou fugir. Ninguém percebeu.','O caramujo disse que estava com pressa. Mentira.','O caramujo gritou socorro. Chega semana que vem.','O caramujo já estava em casa. Sempre está.'],galinha:['A galinha vai abrir um B.O.','A galinha fingiu desmaio. Abriu um olho para conferir.','A galinha jura que deixou. Ninguém acredita.','A galinha botou um ovo de susto. Brinde.','A galinha já contou para o galinheiro. Aumentou um pouco.'],
+  sapo:['O sapo não virou príncipe. A Jujuba nem ligou.','O sapo esperava um beijo. Veio abraço mesmo.','O sapo engoliu em seco. E uma mosca.','O sapo coaxou fino.','O sapo pulou de alegria. Sem sair do lugar.'],capivara:['A capivara não ligou. Mas deixou.'],
+  pato:['A pata contou os filhos. Sobrou uma jiboia.','Os patinhos pediram de novo. De novo. De novo.','Um patinho perguntou se a Jujuba é tia.','A pata achou um absurdo. Os patinhos, o máximo.','A pata fez quá. Quer dizer: só mais um.'],jacare:['O jacaré não reagiu. Dizem que isso é bom sinal.'],
+  tatu:['O tatu virou bola. A Jujuba abraçou a bola.','O tatu perdeu a hora. Vai culpar a jiboia.','O tatu disse que tinha compromisso. Era um buraco.','O tatu cavou um buraco de vergonha. Já tinha um.','O tatu estava só de passagem. Agora está de abraço.'],canastra:['O tatu-canastra voltou para a toca. Devagar, para ninguém achar que gostou.'],boi:['O boi voltou a pastar como se nada fosse. Mas abanou o rabo.'],ourico:['Primeiro abraço do ouriço. Ele vai emoldurar.','O ouriço abraçou de volta. Doeu.','O ouriço perguntou se pode todo dia.','O ouriço chorou de alegria. Espetou do mesmo jeito.','O ouriço avisou a família. Estão vindo todos.'],espinho:['O porco-espinho ficou sem palavras. E sem espetar ninguém.'],pombo:['Era para ser a dois. Foi a três.','Os pombinhos nem viram. Estavam se olhando.','Casal abraçado. A Jujuba de penetra.','Os pombinhos acharam que era lua de mel.','O pombo jura que foi ideia dele.'],pavao:['O pavão achou que o abraço era para ele. Era para os dois.'],pavoa:['A pavoa gostou. O pavão vai dizer que foi ideia dele.'],sucuri:['A sucuri abraçou de volta. Ficou um nó.']};
 const FRASEFRUTA=['De barriga cheia.','Jiboia vegetariana. Ninguém perguntou.','A Jujuba dormiu enrolada. De novo.'];
 const FRASEFIM={cerca:['A cerca venceu. Por enquanto.','Cerca: 1. Jujuba: 0.'],pedra:['Pedra não abraça de volta.','A pedra nem se mexeu.'],corpo:['A Jujuba se abraçou. Não era a ideia.','Mordeu o próprio rabo. Não recomenda.'],
-  agua:['Jiboia não é sucuri.','A água estava ótima. A Jujuba, não.']};
+  agua:['Jiboia não é sucuri.','A água estava ótima. A Jujuba, não.'],toca:['Aquela toca já tem dono.','Buraco grande, dono grande.'],porteira:['A porteira fechou. Ela avisou.','Porteira: 1. Jujuba: 0.'],espinho:['O ouriço pediu desculpa. Ele só queria um abraço.','Espinho: 1. Jujuba: 0.']};
 let ultimoBicho='';
 
 /* ---------- Falas: balões curtos, em doses pequenas ----------
    A Jujuba fala uma vez ao chegar em certos pontos do caminho (CHEGADA; fica anotado em SV.visto). Os bichos
    respondem ao abraço: sempre na primeira vez de cada espécie, de vez em quando depois. E reclamam do esbarrão. */
-const CHEGADA={1:'Jiboia abraça. O quintal ainda não sabe disso.',3:'Olha, um caramujo! Vem cá.',7:'Que cheiro de laranja!',13:'Brejo. Meu pé ia afundar, se eu tivesse pé.',18:'Oi! Posso?',19:'Patinhos! Eu quero todos.',20:'Água. Eu não nado. Mas olho.',24:'Ele está sorrindo? Acho que está sorrindo.',32:'Dia de feira. Cabe todo mundo?',38:'Uma ponte! Passa uma de cada vez. No caso, eu.',noite:'Quem apagou a luz?',semfim:'Hoje eu abraço até cansar.'};
+const CHEGADA={1:'Jiboia abraça. O quintal ainda não sabe disso.',3:'Olha, um caramujo! Vem cá.',7:'Que cheiro de laranja!',13:'Brejo. Meu pé ia afundar, se eu tivesse pé.',18:'Oi! Posso?',19:'Patinhos! Eu quero todos.',20:'Água. Eu não nado. Mas olho.',24:'Ele está sorrindo? Acho que está sorrindo.',32:'Dia de feira. Cabe todo mundo?',38:'Uma ponte! Passa uma de cada vez. No caso, eu.',41:'Então o buraco tinha dono.',50:'Esse buraco é maior que os outros. Bem maior.',51:'Uma porteira! Abre e fecha sem ninguém mexer.',60:'Nossa. Esse vai precisar do curral inteiro.',61:'Que fofo! Vem cá… ai.',70:'Esse é grande. E também quer.',71:'Ai, que amor. Vou abraçar os dois.',80:'Ele sabe que é bonito. Dá para ver daqui.',81:'Água que anda. Eu não ando na água.',90:'Prima! É você?',91:'Quanto espaço! Dá para abraçar muita gente.',100:'Veio todo mundo! Até a prima.',noite:'Quem apagou a luz?',semfim:'Hoje eu abraço até cansar.'};
 const FALA={caramujo:['Hã? Aconteceu alguma coisa?','…','Já acabou?','Eu estava de saída. Desde ontem.'],
   galinha:['Có! Eu nem te conheço!','Vou contar pra todo mundo.','Có-como assim?','Minhas penas!'],
   sapo:['Croac. Tá, só hoje.','Eu ia pular. Juro.','Croac.'],capivara:['Tanto faz.','Hm.'],
-  pato:['Quá! Em fila, crianças.','Um, dois… cadê o três? Ah, tá aqui.','Quá?'],jacare:['…','Hm. Morno.']};
-const ESBARRA={caramujo:['Com licença.','Sem pressa.'],galinha:['Ei!','Olha a fila!'],sapo:['Olha por onde rasteja.'],capivara:['…'],pato:['Quá! Olha os meninos!','Com licença, tem criança.']};
+  pato:['Quá! Em fila, crianças.','Um, dois… cadê o três? Ah, tá aqui.','Quá?'],jacare:['…','Hm. Morno.'],
+  tatu:['Eu só ia ali no outro buraco.','Tô atrasado!','Opa. Fui visto.','Era rapidinho, juro.'],canastra:['Hm. Coube.','…Tá.'],boi:['Muuuito apertado.','Mu.'],ourico:['Finalmente!','Eu sabia que um dia…','Não espetou? Não espetou!'],espinho:['…Obrigado.','Ninguém nunca.'],pombo:['Nós dois!','Junto é melhor.','Rrru.'],pavao:['Naturalmente.','Do meu lado bom, por favor.'],pavoa:['Ele vai se achar.'],sucuri:['Prima!','Vem para a água!','Há quanto tempo.']};
+const ESBARRA={caramujo:['Com licença.','Sem pressa.'],galinha:['Ei!','Olha a fila!'],sapo:['Olha por onde rasteja.'],capivara:['…'],pato:['Quá! Olha os meninos!','Com licença, tem criança.'],tatu:['Ui!','Tô indo, tô indo.'],canastra:['Hm?'],boi:['Muu.','Tô passando.'],ourico:['Abraço?','Oi! Oi!'],espinho:['Abraço?'],pombo:['Rrru!','Estamos namorando.'],pavao:['Cuidado com as penas.'],pavoa:['Ai!']},SOZINHO=['Cadê meu par?','Só junto.','Rrru? Rrru!','Sozinho não tem graça.'],DESCULPA=['Desculpa!','Foi sem querer.','Eu só queria um abraço.','Ai. Quer dizer: ai para você.'];
 let falas=[],falaIni='',esbarraT=0;
 function fala(txt,x,y,o){o=o||{};falas=falas.filter(f=>!!f.cab!==!!o.cab);falas.push({txt,x,y,cab:!!o.cab,v:-(o.espera||0),vm:o.vm||1.9})}
 /* evita: ponto que o balão não deve cobrir (a cabeça da Jujuba, quando quem fala é um bicho). */
@@ -1647,10 +2518,10 @@ function evento(e){
     flashes.push({cel:e.cel,v:0,vm:.8});
     if(e.bichos.length){
       Som.fx('abraco');felizAte=agora+1300;vibra('abraco');
-      for(const b of e.bichos){acendeAlvo(b.t);const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fantasmas.push({b,v:0,vm:.9});solta('cor',p.x,p.y,7*b.w,{v:55,sobe:50,vm:1,tam:.16});ultimoBicho=b.t;
+      for(const b of e.bichos){acendeAlvo(b.t);if(b.t==='boi')Som.fx('muu');if(b.t==='pombo')Som.fx('arrulho',300);const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fantasmas.push({b,v:0,vm:.9});solta('cor',p.x,p.y,7*b.w,{v:55,sobe:50,vm:1,tam:.16});ultimoBicho=b.t;
         if(b.fila)for(const f of b.fila){const q=PX(f);solta('cor',q.x,q.y,4,{v:45,sobe:50,vm:1,tam:.13})}}
       const p=PX({x:e.bichos[0].x,y:e.bichos[0].y});
-      texto(p.x,p.y-U*.7,S.cfg.semfim?'+'+100*e.bichos.length*e.bichos.length*(S.pimenta>0?2:1):e.bichos.length>2?'abraço de urso!':e.bichos.length>1?'abraço coletivo!':e.bichos[0].t==='pato'?'abraço em família!':'abraço!','#FFE1EA');
+      texto(p.x,p.y-U*.7,S.cfg.semfim?'+'+100*e.bichos.length*e.bichos.length*(S.pimenta>0?2:1):e.bichos.length>2?'abraço de urso!':e.bichos.length>1?(e.bichos[0].par&&e.bichos[0].par===e.bichos[1].id?'abraço a dois!':'abraço coletivo!'):e.bichos[0].t==='pato'?'abraço em família!':e.bichos[0].t==='canastra'||e.bichos[0].t==='boi'||e.bichos[0].t==='espinho'||e.bichos[0].t==='sucuri'?'abração!':e.bichos[0].t==='ourico'?'finalmente!':'abraço!','#FFE1EA');
       const b0=e.bichos[0],pool=FALA[b0.t],nova=!SV.visto['fala-'+b0.t];
       if(pool&&(nova||Math.random()<(S.cfg.semfim?.15:.3))){SV.visto['fala-'+b0.t]=1;const q=PX({x:b0.x+(b0.w-1)/2,y:b0.y+(b0.w-1)/2});fala(nova?pool[0]:sorte(pool),q.x,q.y,{espera:.55})}
     }else if(e.frutas){felizAte=agora+600;for(const i of e.cel){const x=i%S.W,y=(i-x)/S.W,p=PX({x,y});solta('cor',p.x,p.y,1,{v:20,sobe:40,vm:.7,tam:.11})}}
@@ -1660,11 +2531,30 @@ function evento(e){
   }}
   else if(e.t==='morre'){Som.fx('morre');treme=1;vibra('morre');solta('estrela',h.x,h.y,6,{v:70,vm:.9,tam:.15,cor:'#FFE58A'})}
   else if(e.t==='vence'){Som.fx('vence');felizAte=agora+1e9;for(let i=0;i<16;i++)solta('cor',PAD+Math.random()*S.W*U,PAD+Math.random()*S.H*U,1,{v:30,sobe:60,vm:1.3,tam:.2})}
-  else if(e.t==='pulo')Som.fx('pulo',120);
+  else if(e.t==='pulo'||e.t==='solta')Som.fx('pulo',120);
   else if(e.t==='anda')Som.fx('galinha',1800);
   else if(e.t==='volta')Som.fx('pato',1500);
   else if(e.t==='portal')Som.fx('portal');
-  else if(e.t==='esbarra'){Som.fx('esbarra',500);if(agora-esbarraT>6000&&Math.random()<.5){const b=S.bichos.find(x=>x.id===e.id);if(b&&ESBARRA[b.t]){esbarraT=agora;const q=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fala(sorte(ESBARRA[b.t]),q.x,q.y)}}}
+  else if(e.t==='sai'){const b=S.bichos.find(x=>x.id===e.id);if(b){const o=(b.w-1)/2,p=PX({x:b.x+o,y:b.y+o});nasc['b'+b.id]=agora;Som.fx('sai',120);solta('po',p.x,p.y,6*b.w,{cor:'#7A4E26',v:55*b.w,sobe:30,vm:.5,tam:.09})}}
+  else if(e.t==='entra'){fantasmas.push({b:e.b,v:0,vm:.3,some:true});Som.fx('entra',120)}
+  else if(e.t==='porteira')Som.fx(e.f?'fecha':'abre',90);
+  else if(e.t==='ponte')Som.fx('toc',70);
+  else if(e.t==='voa'){
+    const a=PX(e.de),z=PX({x:e.x,y:e.y});voos.push({id:e.id,de:e.de,v:0,vm:.55});
+    Som.fx('asas');texto(a.x,a.y-U*.7,'sozinho, não!','#fff');solta('po',a.x,a.y,8,{cor:'#fff',v:70,vm:.5,tam:.07});
+    {const bv=S.bichos.find(x=>x.id===e.id),nova=!SV.visto['fala-voa'];if(nova||Math.random()<.3){SV.visto['fala-voa']=1;fala(nova?(bv&&bv.ela?'Sem ele, não.':'Sem ela, não.'):sorte(SOZINHO),z.x,z.y,{espera:.6})}}
+  }
+  else if(e.t==='vela'){
+    const b=S.bichos.find(x=>x.id===e.id);
+    if(b){const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});Som.fx('esbarra',300);texto(p.x,p.y-U*.9,b.t==='pavao'?'e ela?':'sozinho, não!','#fff');
+      if(b.t==='pavao'){lequeAte=agora+1600;fala(sorte(['Sem ela eu não vou.','E a plateia?']),p.x,p.y-U*.5,{espera:.3})}}
+  }
+  else if(e.t==='espeta'){
+    Som.fx('espeta');vibra('susto');treme=Math.max(treme,.4);texto(h.x,h.y-U*.7,'ai!','#FFD9C9');
+    for(const b of e.bichos){const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});solta('po',p.x,p.y,7*b.w,{cor:'#F1E3C2',v:80,vm:.45,tam:.07})}
+    if(agora-esbarraT>5000){esbarraT=agora;const b=e.bichos[0],q=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fala(sorte(DESCULPA),q.x,q.y)}
+  }
+  else if(e.t==='esbarra'){Som.fx('esbarra',500);{const bb=S.bichos.find(x=>x.id===e.id);if(bb&&bb.t==='boi')Som.fx('muu',2500)}if(agora-esbarraT>6000&&Math.random()<.5){const b=S.bichos.find(x=>x.id===e.id);if(b&&ESBARRA[b.t]){esbarraT=agora;const q=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fala(sorte(ESBARRA[b.t]),q.x,q.y)}}}
   else if(e.t==='luz'){Som.fx('luz');felizAte=agora+1300;vibra('luz');texto(h.x,h.y-U*.7,'acendeu!','#F4FFC2');for(const v of e.vagas){const p=PX(v);solta('po',p.x,p.y,14,{cor:'#ECFFA0',v:90,vm:.9,tam:.09})}}
   else if(e.t==='nasce')nasc[e.x+','+e.y]=agora;
   else if(e.t==='chega'){for(const b of S.bichos)if(b.id===e.id){const p=PX(b);nasc['b'+b.id]=agora;solta('po',p.x,p.y,8,{cor:'#fff',v:50,vm:.5})}}
@@ -1683,7 +2573,7 @@ function depoisDoPasso(ev){
    Refeito, o passo pode mudar o que um bicho fez: o sapo pula com a cabeça a duas casas, e com a virada ela pode nem
    chegar lá. Por isso os bichos em dúvida (Sim.duvida) esperam a janela fechar para se mexer e fazer barulho: duv
    guarda os números deles e tarde, os acontecimentos que ficaram para depois. */
-const JANELA=.45;
+const JANELA=.45,MEXE={anda:1,pulo:1,tatu:1,sai:1,entra:1,porteira:1,boi:1,tronco:1,ponte:1,nada:1,pata:1,volta:1};
 let antesPasso=null,desvio=null,duv=[],tarde=null,virou=false,segura=false;
 const perAgora=()=>Sim.periodo(S)*(desvio?desvio.estica:1);
 function tique(){
@@ -1691,7 +2581,7 @@ function tique(){
   desvio=null;
   const ev=Sim.passo(S);
   virou=S.moveu&&S.ult!==ultA;
-  antesPasso=guarda&&reto&&S.moveu&&S.status==='jogo'&&S.dir===dirA&&!S.cobra[0].de&&ev.every(e=>e.t==='anda'||e.t==='pulo')?guarda:null;
+  antesPasso=guarda&&reto&&S.moveu&&S.status==='jogo'&&S.dir===dirA&&!S.cobra[0].de&&ev.every(e=>MEXE[e.t])?guarda:null;
   if(tarde)for(const e of tarde)evento(e);
   duv=antesPasso?Sim.duvida(antesPasso,S):[];
   tarde=duv.length?ev.filter(e=>duv.indexOf(e.id)>=0):null;
@@ -1707,7 +2597,7 @@ function viraNaCasa(d){
   S=T;antesPasso=null;acc=0;virou=true;duv=[];tarde=null;
   /* novos: os bichos em dúvida ainda não tinham se mexido na tela; no passo refeito começam do zero */
   desvio={cab,k0,novos,estica:Math.max(1,Math.hypot(alvo.x-cab.x,alvo.y-cab.y)/U)};
-  depoisDoPasso(ev.filter(e=>(e.t!=='anda'&&e.t!=='pulo')||novos.indexOf(e.id)>=0)); /* os outros já fizeram barulho neste passo */
+  depoisDoPasso(ev.filter(e=>!MEXE[e.t]||novos.indexOf(e.id)>=0)); /* os outros já fizeram barulho neste passo */
   return true;
 }
 function acaba(){
@@ -1727,6 +2617,12 @@ function acaba(){
     if(pl&&!tinhaLugar&&Sim.liberada(SV,pl.fases[0],false))avisa('Novo lugar: '+pl.nome);
     if(!tinhaNoite&&Sim.noiteAberta(SV))final='noite';
     else if(id===24)final='tudo';
+    else if(id===50)final='horta';
+    else if(id===60)final='curral';
+    else if(id===70)final='mata';
+    else if(id===80)final='jardim';
+    else if(id===90)final='riacho';
+    else if(id===100)final='terreiro';
   }
   setTimeout(()=>cartaoFim(r,final),PASSO?50:(fim==='venceu'?1200:950));
 }
@@ -1736,12 +2632,12 @@ function cartaoFim(r,final){
   const cfg=S.cfg;let h='';
   if(cfg.semfim){
     const d=cfg.dia;
-    h='<h3>'+(r.rec?(d?'Melhor de hoje!':'Recorde novo!'):'Fim do passeio')+'</h3><p class="pontos">'+S.pts+'</p><p class="sub">'+(d?'Quintal do dia · '+dataBr(d)+'<br>':'')+S.abracos+(S.abracos===1?' abraço':' abraços')+' · '+S.comidas+(S.comidas===1?' laranja':' laranjas')+(r.rec||!(d?SV.dia.rec:SV.semfim.rec)?'':' · '+(d?'melhor de hoje '+SV.dia.rec:'recorde '+SV.semfim.rec))+'</p>'+
+    h='<h3>'+(r.rec?(d?'Melhor de hoje!':'Recorde novo!'):'Fim do passeio')+'</h3><p class="pontos">'+S.pts+'</p><p class="sub">'+(d?'Quintal do dia · '+dataBr(d)+' · '+Sim.regraDoDia(d).nome+'<br>':'')+S.abracos+(S.abracos===1?' abraço':' abraços')+' · '+S.comidas+(S.comidas===1?' laranja':' laranjas')+(r.rec||!(d?SV.dia.rec:SV.semfim.rec)?'':' · '+(d?'melhor de hoje '+SV.dia.rec:'recorde '+SV.semfim.rec))+(d&&Sim.sequencia(SV,d)>1?'<br>'+Sim.sequencia(SV,d)+' dias seguidos':'')+'</p>'+
       '<p class="graca">'+sorte(FRASEFIM[S.causa]||FRASEFIM.cerca)+'</p><div class="acoes"><button class="bt" data-a="denovo">De novo</button>'+(d?'<div class="duas"><button class="bt leve" data-a="conta">Compartilhar</button><button class="bt leve" data-a="mapa">Mapa</button></div>':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div>';
   }else if(fim==='venceu'){
     const e=r.e,seg=Math.round(S.tempo/100)/10,p=Sim.par(cfg,noiteAgora),pf=Sim.seguinte(cfg.id),prox=pf&&Sim.liberada(SV,pf.id,noiteAgora)?pf:null;
-    const frase=final==='noite'?'O brejo inteiro foi abraçado. De dia. E de noite, quem abraça?':final==='tudo'?'A lagoa inteira coube num abraço. O jacaré não reagiu. Dizem que isso é bom sinal.':r.devagar?'Foi no passo do caramujo, mas foi. Ele fica no mapa até você vencer esta fase no ritmo normal.':r.livrou?'Agora foi no ritmo normal. O caramujo saiu do mapa. Devagar, mas saiu.':cfg.meta.tipo==='abracos'?sorte(FRASEBICHO[ultimoBicho]||FRASEFRUTA):sorte(FRASEFRUTA);
-    h='<h3>'+(final==='noite'?'Abraçou todo mundo!':final==='tudo'?'Abraçou a lagoa!':cfg.meta.tipo==='abracos'?'Abraçado!':'Que fome!')+'</h3><p class="sub">Fase '+Sim.num(cfg.id)+' · '+cfg.nome+'</p><div class="estrelas">'+
+    const frase=final==='noite'?'O brejo inteiro foi abraçado. De noite tem mais. E lá adiante também.':final==='tudo'?'A lagoa inteira coube num abraço. O jacaré não reagiu. Dizem que isso é bom sinal.':final==='horta'?'O tatu-canastra voltou para a toca. Devagar, para ninguém achar que gostou.':final==='curral'?'O boi voltou a pastar como se nada fosse. Mas abanou o rabo.':final==='mata'?'Ninguém nunca tinha abraçado o porco-espinho. Ele achou ótimo. A Jujuba achou ardido.':final==='jardim'?'O pavão abriu o leque. A pavoa fingiu que não viu. Abraço a dois é assim.':final==='riacho'?'A sucuri abraçou de volta. Levou um tempo para desfazer o nó.':final==='terreiro'?'Jiboia abraça. Agora o quintal inteiro sabe.':r.devagar?'Foi no passo do caramujo, mas foi. Ele fica no mapa até você vencer esta fase no ritmo normal.':r.livrou?'Agora foi no ritmo normal. O caramujo saiu do mapa. Devagar, mas saiu.':cfg.meta.tipo==='abracos'?sorte(FRASEBICHO[ultimoBicho]||FRASEFRUTA):sorte(FRASEFRUTA);
+    h='<h3>'+(final==='noite'?'Abraçou todo mundo!':final==='tudo'?'Abraçou a lagoa!':final==='horta'?'Abraçou o tatuzão!':final==='curral'?'Abraçou o boi!':final==='mata'?'Abraçou o porco-espinho!':final==='jardim'?'Abraçou o pavão!':final==='riacho'?'Abraçou a prima!':final==='terreiro'?'Abraçou o quintal inteiro!':cfg.meta.tipo==='abracos'?'Abraçado!':'Que fome!')+'</h3><p class="sub">Fase '+Sim.num(cfg.id)+' · '+cfg.nome+'</p><div class="estrelas">'+
       '<div class="s"><i>★</i>'+(r.devagar?'<span class="dv">'+ICO.caramujo+'</span>Devagar':'Concluiu')+'</div><div class="'+(e&2?'s':'')+'"><i>★</i>'+(e&2?'Rápida: '+String(seg).replace('.',',')+' s':'Em até '+p+' s')+'</div><div class="'+(e&4?'s':'')+'"><i>★</i>'+(e&4?'Sem susto':S.sustos+(S.sustos===1?' susto':' sustos'))+'</div></div>'+
       '<p class="graca">'+frase+'</p><div class="acoes">'+(final||!prox?'<button class="bt" data-a="mapa">Ver o mapa</button>':'<button class="bt" data-a="prox">Próxima fase</button>')+
       '<div class="duas">'+(calma?'<button class="bt leve" data-a="normal">Ritmo normal</button>':'<button class="bt leve" data-a="denovo">De novo</button>')+(final||!prox?'':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div></div>';
@@ -1770,7 +2666,7 @@ $('cartao').addEventListener('click',ev=>{
 });
 /* Resultado do Quintal do dia em uma linha, para mandar a quem também joga. Sem link e sem nome de ninguém. */
 function conta(b){
-  const txt='Enrolada · Quintal do dia '+dataBr(S.cfg.dia)+' · '+S.pts+' pontos, '+S.abracos+(S.abracos===1?' abraço':' abraços')+'. E você?';
+  const sq=Sim.sequencia(SV,S.cfg.dia),txt='Enrolada · Quintal do dia '+dataBr(S.cfg.dia)+' ('+Sim.regraDoDia(S.cfg.dia).nome.toLowerCase()+') · '+S.pts+' pontos, '+S.abracos+(S.abracos===1?' abraço':' abraços')+'.'+(sq>1?' '+sq+' dias seguidos.':'')+' E você?';
   espalha(txt,b);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tela==='t-jogo'&&!esperando&&!fim)pausa();if(!document.hidden&&NATIVO)Som.acorda()});
@@ -1833,16 +2729,61 @@ function kBicho(b,k){
   const x=desvio?(desvio.novos.indexOf(b.id)>=0?k:desvio.k0+(1-desvio.k0)*k):duv.indexOf(b.id)>=0?Math.max(0,(k-JANELA)/(1-JANELA)):k;
   return x*x*(3-2*x);
 }
+/* Terreiro em festa: um varal de bandeirinhas no alto. Só enfeite: fica por cima do chão e da água e por baixo
+   de tudo o que se mexe; balança um pouco. */
+const BANDEIRAS=['#F26A4B','#F7C948','#4FB6E8','#7BC96F','#E86FA8'];
+function varal(c,t){
+  const n=S.W*2,L=S.W*U,yy=i=>PAD+U*.05+Math.sin(i/n*Math.PI)*U*.1;
+  c.strokeStyle='rgba(120,90,60,.55)';c.lineWidth=Math.max(1,U*.03);c.beginPath();
+  for(let i=0;i<=n;i++){const x=PAD+L*i/n;i?c.lineTo(x,yy(i)):c.moveTo(x,yy(i))}c.stroke();
+  c.globalAlpha=.92;
+  for(let i=0;i<n;i++){const x=PAD+L*(i+.5)/n,y=yy(i+.5),w=U*.17,b=Math.sin(t*1.8+i*.9)*U*.035;
+    c.fillStyle=BANDEIRAS[i%BANDEIRAS.length];c.beginPath();c.moveTo(x-w,y);c.lineTo(x+w,y);c.lineTo(x+b,y+U*.3);c.closePath();c.fill()}
+  c.globalAlpha=1;
+}
+const brilhos=[],tvis=[];
 function desenhaJogo(dt){
   const c=cx,t=agora/1000;
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cv.width,cv.height);
-  if(treme>0){c.translate((Math.random()-.5)*treme*7,(Math.random()-.5)*treme*7);treme=Math.max(0,treme-dt*2.6)}
+  if(treme>0){if(!PARADO)c.translate((Math.random()-.5)*treme*7,(Math.random()-.5)*treme*7);treme=Math.max(0,treme-dt*2.6)}
   c.drawImage(fundo,0,0,cv.width/dpr,cv.height/dpr);
   if(aguas.length){
     /* reflexos que vão e vêm */
     c.strokeStyle='#fff';c.lineWidth=Math.max(1,U*.05);c.lineCap='round';
-    for(const a of aguas){const f=t*.7+a.h*6.2832,dx=Math.sin(f)*U*.1,y=a.y+U*(.3+.42*a.h);c.globalAlpha=.22+.2*Math.sin(f*1.6);c.beginPath();c.moveTo(a.x+U*.24+dx,y);c.lineTo(a.x+U*.58+dx,y);c.stroke()}
+    for(const a of aguas){
+      if(a.d){
+        /* riacho: dois riscos por casa, escorrendo para o lado da correnteza */
+        for(let j=0;j<2;j++){const fr=(t*.55+a.h+j*.5)%1,px=a.x+(a.d>0?fr:1-fr)*U,y=a.y+U*(j?.7:.28)+U*.08*(a.h-.5);c.globalAlpha=.42*Math.sin(fr*3.1416);c.beginPath();c.moveTo(px-U*.14,y);c.lineTo(px+U*.14,y);c.stroke()}
+        continue;
+      }
+      const f=t*.7+a.h*6.2832,dx=Math.sin(f)*U*.1,y=a.y+U*(.3+.42*a.h);c.globalAlpha=.22+.2*Math.sin(f*1.6);c.beginPath();c.moveTo(a.x+U*.24+dx,y);c.lineTo(a.x+U*.58+dx,y);c.stroke()}
     c.globalAlpha=1;
+  }
+  if(tema().festa)varal(c,t);
+  const kq=PASSO||esperando?1:Math.min(1,acc/perAgora()),kl=kq*kq*(3-2*kq);
+  /* a sucuri vem antes dos troncos, que passam por cima dela */
+  for(const b of S.bichos)if(b.t==='sucuri'){
+    const kk=b.mov&&kq<1?kBicho(b,kq):1,pts=[mix(PX({x:b.px,y:b.py}),PX(b),kk)];
+    for(const f of b.fila)pts.push(mix(PX({x:f.px,y:f.py}),PX(f),kk));
+    dSucuri(c,pts,U,t+b.id,b.dx);
+  }
+  brilhos.length=0;
+  if(S.troncos.length){
+    c.save();rr(c,PAD,PAD,S.W*U,S.H*U,8);c.clip();
+    if(tvis.cfg!==S.cfg||tvis.length!==S.troncos.length||!S.tick){tvis.length=0;tvis.cfg=S.cfg}
+    for(let li=0;li<S.troncos.length;li++){
+      const l=S.troncos[li],alvo=l.p-(l.mov&&kq<1?1-kl:0),tv=tvis[li]||(tvis[li]={d:alvo,off:0});
+      /* passo refeito pela virada na casa pode mudar o que o tronco faz (andar ou esperar): em vez de pular
+         para o lugar novo, ele desliza até lá num instante */
+      let salto=tv.d-(alvo+tv.off);if(salto>S.M/2)salto-=S.M;else if(salto<-S.M/2)salto+=S.M;
+      if(Math.abs(salto)>.25&&Math.abs(salto)<1.5)tv.off+=salto;
+      if(tv.off){tv.off*=Math.max(0,1-dt*12);if(Math.abs(tv.off)<.01)tv.off=0}
+      const vf=tv.d=alvo+tv.off,seg=S.cobra.some(q=>q.y===l.y&&S.ponte[q.y*S.W+q.x]&&(()=>{for(let i=0;i<l.n;i++){const v=(l.p+i)%S.M;if(v<S.W&&(l.dir>0?v:S.W-1-v)===q.x)return true}return false})());
+      const y=PAD+(l.y+.5)*U+(seg?U*.03:Math.sin(t*1.7+l.y+l.n)*U*.02);
+      for(const v0 of[vf,vf-S.M]){if(v0>=S.W||v0+l.n<=0)continue;const x0=PAD+(l.dir>0?v0:S.W-v0-l.n)*U;dTronco(c,x0,y,l.n*U,U,l.dir,seg);
+        if(S.noite)for(let i=0;i<l.n;i++){const bx=x0+(i+.5)*U;if(bx>PAD+U*.2&&bx<PAD+S.W*U-U*.2)brilhos.push({x:bx,y})}}
+    }
+    c.restore();
   }
   const per=perAgora(),k=PASSO||esperando?1:Math.min(1,acc/per),kr=desvio?desvio.k0+(1-desvio.k0)*k:k,kb=kr*kr*(3-2*kr);
   /* espaço abraçado: pisca em rosa */
@@ -1856,6 +2797,7 @@ function desenhaJogo(dt){
     c.save();c.translate(p.x,p.y+bob);c.scale(e,e);FRUTA[f.t](c,0,0,U);c.restore();
   }
   for(const b of S.bichos){
+    if(b.t==='sucuri')continue;
     const kb=kBicho(b,k);
     const o=(b.w-1)/2,a=PX({x:b.px+o,y:b.py+o}),z=PX({x:b.x+o,y:b.y+o}),p=b.mov&&k<1?mix(a,z,kb):z,pulo=b.mov&&k<1?Math.sin(kb*Math.PI):0;
     const n=nasc['b'+b.id],e=n?Math.min(1,(agora-n)/260):1;
@@ -1864,15 +2806,33 @@ function desenhaJogo(dt){
       const f=b.fila[i],q=b.mov&&k<1?mix(PX({x:f.px,y:f.py}),PX(f),kb):PX(f),lado=f.x!==f.px?(f.x>f.px?1:-1):b.olha;
       dPato(c,q.x+(i%2?1:-1)*U*.07,q.y+U*.1,U*.68,t+b.id+i*1.7,lado,{filhote:true,agua:!!S.agua[f.y*S.W+f.x],anda:b.mov&&k<1});
     }
+    if(b.t==='pavao')lequeK+=(lequeAlvo(b)-lequeK)*Math.min(1,dt*5);
+    /* casal junto: um coraçãozinho sobe entre os dois, de vez em quando */
+    if(b.par&&b.ela){const o2=parDe(b);if(o2&&!voos.length){const qx=Math.max(o2.x,Math.min(b.x,o2.x+o2.w-1)),qy=Math.max(o2.y,Math.min(b.y,o2.y+o2.w-1));
+      if(Math.abs(b.x-qx)+Math.abs(b.y-qy)===1){const f=(t*.45+b.id*.37)%1,m=PX({x:(b.x+qx)/2,y:(b.y+qy)/2});if(f<.6){c.globalAlpha=Math.sin(f/.6*Math.PI)*.9;c.fillStyle='#EC6485';coracao(c,m.x,m.y-U*(.45+.5*f),U*.11);c.globalAlpha=1}}}}
+    const vo=voos.find(v=>v.id===b.id);
+    if(vo){const kk=Math.min(1,vo.v/vo.vm),ke=kk*kk*(3-2*kk),q=mix(PX(vo.de),z,ke);dBicho(c,Object.assign({},b,{olha:z.x>=PX(vo.de).x?1:-1,par:0}),q.x,q.y-Math.sin(kk*Math.PI)*U*1.1,U,t,2);continue}
     if(e<1){c.save();c.translate(p.x,p.y);c.scale(e,e);dBicho(c,b,0,0,U,t,pulo);c.restore()}else dBicho(c,b,p.x,p.y,U,t,pulo);
   }
   /* bicho abraçado: cresce um pouco e some */
   for(const g of fantasmas){
     const b=g.b,o=(b.w-1)/2,p=PX({x:b.x+o,y:b.y+o}),q=g.v/g.vm,e=1+.3*Math.sin(Math.min(1,q*2)*Math.PI/2);
+    /* tatu entrando na toca: encolhe para dentro do buraco, sem subir */
+    if(g.some){const m=1-q*q;c.save();c.translate(p.x,p.y+q*U*.12*b.w);c.scale(m,m);dBicho(c,b,0,0,U,t,0);c.restore();continue}
     if(b.t==='pato'&&b.fila)for(let i=0;i<b.fila.length;i++){const f=PX(b.fila[i]);c.save();c.globalAlpha=Math.max(0,1-q*q);c.translate(f.x,f.y+U*.1-q*U*.3);c.scale(e,e);dPato(c,0,0,U*.68,t+i,b.olha,{filhote:true});c.restore()}
     c.save();c.globalAlpha=Math.max(0,1-q*q);c.translate(p.x,p.y-q*U*.3);c.scale(e,e);dBicho(c,b,0,0,U,t,0);c.restore();
   }
   /* a Jujuba */
+  if(S.gates.length){
+    /* porteiras: a folha acompanha o estado; nos dois últimos passos antes de mudar, balança */
+    if(gAnim.length!==S.gates.length||S.tick===0)gAnim=S.gates.map(g=>g.f?1:0);
+    const pd=(x,y)=>x<0||y<0||x>=S.W||y>=S.H||S.pedra[y*S.W+x]===1;
+    S.gates.forEach((g,i)=>{
+      gAnim[i]+=((g.f?1:0)-gAnim[i])*Math.min(1,dt*13);
+      const p=PX(g),fl=Sim.porteira(S,g).falta,av=S.status==='jogo'&&!esperando&&fl<=2?Math.sin(t*34)*.07*(fl<=1?1.5:1):0;
+      dPorteira(c,p.x,p.y,U,gAnim[i],!(pd(g.x-1,g.y)||pd(g.x+1,g.y))&&(pd(g.x,g.y-1)||pd(g.x,g.y+1)),av);
+    });
+  }
   const quente=S.pimenta>0,cor=quente?QUENTE:COBRA,morta=S.status==='morreu';
   const pecas=pecasCobra(k,kr).map(suaviza),A=amostra(pecas,U*.07);
   pintaCorpo(c,A,U,t,cor,morta?0:esperando?.5:1);
@@ -1923,12 +2883,16 @@ function pintaNoite(c,dt,hp,t,k,kb){
     c.drawImage(breu,0,0);
     /* quanto de escuro há num ponto: 0 dentro de alguma luz, 1 longe de todas */
     const longe=(x,y)=>{let m=Math.hypot(x-hp.x,y-hp.y)/(U*RLUZ);for(const v of pv)m=Math.min(m,Math.hypot(x-v.x,y-v.y)/(U*RVAGA));return Math.max(0,Math.min(1,(m-.62)*3.5))*escuro};
+    /* porteira fechada, no escuro: o brilho de um lampião no mourão */
+    /* tronco no escuro: um brilho verde pequeno em cada casa dele, para dar para acertar a hora */
+    for(const p of brilhos){const a=longe(p.x,p.y)*(.5+.12*Math.sin(t*2.6+p.y));if(a>.02){c.fillStyle='rgba(190,255,160,'+a.toFixed(2)+')';bola(c,p.x,p.y,U*.055)}}
+    for(const g of S.gates)if(g.f){const p=PX(g),a=longe(p.x,p.y)*(.55+.1*Math.sin(t*3+g.x));if(a>.02){c.fillStyle='rgba(255,176,84,'+a.toFixed(2)+')';bola(c,p.x,p.y-U*.18,U*.065)}}
     for(const f of S.frutas){const p=PX(f),a=longe(p.x,p.y)*(.4+.3*Math.sin(t*2.4+f.x*2+f.y));if(a>.02){c.fillStyle='rgba(255,236,190,'+a.toFixed(2)+')';bola(c,p.x,p.y,U*.045)}}
     for(const bi of S.bichos){
       const o=(bi.w-1)/2,z=PX({x:bi.x+o,y:bi.y+o}),p=bi.mov&&k<1?mix(PX({x:bi.px+o,y:bi.py+o}),z,kBicho(bi,k)):z;
       if((t*.7+bi.id*1.3)%3.1<.13)continue; /* pisca */
       const a=longe(p.x,p.y)*.85;if(a<.02)continue;
-      c.fillStyle='rgba(255,246,170,'+a.toFixed(2)+')';const d=U*.09*bi.w,ox=bi.t==='jacare'?U*.7:0;
+      c.fillStyle='rgba('+(Sim.espeta(bi)?'255,140,120':'255,246,170')+','+a.toFixed(2)+')'; /* olho de quem espeta brilha vermelho */const d=U*.09*bi.w,ox=bi.t==='jacare'?U*.7:0;
       bola(c,p.x+ox-d,p.y-U*.08,U*.04*Math.sqrt(bi.w));bola(c,p.x+ox+d,p.y-U*.08,U*.04*Math.sqrt(bi.w));
     }
   }
@@ -1942,6 +2906,7 @@ function anda(dt){
   for(const p of parts){p.v+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.tipo!=='txt'){p.vx*=1-dt*2;p.vy*=1-dt*1.2}}
   parts=parts.filter(p=>p.v<p.vm);
   for(const f of flashes)f.v+=dt;flashes=flashes.filter(f=>f.v<f.vm);
+  for(const f of voos)f.v+=dt;voos=voos.filter(f=>f.v<f.vm);
   for(const g of fantasmas)g.v+=dt;fantasmas=fantasmas.filter(g=>g.v<g.vm);
   for(const f of falas)f.v+=dt;falas=falas.filter(f=>f.v<f.vm);
 }
@@ -2239,7 +3204,7 @@ window.__voltar=()=>{
   if(tela==='t-album'||tela==='t-ajustes'){abreMapa();return true}
   return false;
 };
-window.__jiboia={som:()=>Som.estado(),estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa,abertura:t=>window.__abre&&window.__abre(t)};
+window.__jiboia={som:()=>Som.estado(),sons:()=>Som.nomes(),toca:n=>{Som.acorda();Som.fx(n)},estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa,abertura:t=>window.__abre&&window.__abre(t)};
 })();
 </script>
 </body>

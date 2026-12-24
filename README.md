@@ -1,8 +1,22 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v2.5**.
+Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **v3.2**.
 
-Novidades da v2.5: nada muda no jogo para quem joga por este site ou pelo iPhone. Esta versão prepara o app para Android: lá, o botão de voltar do aparelho pausa a partida e, das outras telas, volta para o mapa.
+Novidades da v3.2: uma arrumação geral, depois de muita gente jogar. O susto agora dura sempre o mesmo tempo, em qualquer fase: mais comprido nas fases rápidas, quase igual nas primeiras. No "Mais devagar" os bichos também desaceleram, e mais do que a Jujuba. Bicho pequeno que deixa a Jujuba sem saída nenhuma dá licença depois de um instante. A estrela de rapidez foi refeita em todas as fases e agora pede pressa de verdade; as estrelas que você já tem continuam suas. Algumas fases trocaram de lugar dentro do mapa e outras foram redesenhadas. Os bichos ganharam frases novas. No mapa, uma linha explica o caramujo das fases vencidas devagar. E "Ajudar a calibrar" saiu do álbum e virou "Enviar estatísticas", nos Ajustes: o jogo guarda no aparelho seus tempos e tropeços, só em números, e nada sai dele se você não apertar o botão. As pintas da Jujuba não piscam mais na tela inicial. O álbum ganhou troféus novos. Alguns sons que quase não se ouviam ficaram mais altos. O Quintal do dia agora tem uma regra diferente a cada dia e conta os dias seguidos. Fase vencida continua vencida; quem parou numa fase que mudou de lugar encontra aberta a que ficou na vez dela.
+
+Da v3.1: o último lugar do mapa, com as dez fases que faltavam. São cem fases agora, de dia e de noite. Lá o quintal é o maior de todos e junta tudo o que você aprendeu pelo caminho. Nada do que já estava aberto fecha.
+
+Da v3.0: mais um lugar novo, com outras dez fases. Lá tem caminho que não fica parado: é preciso esperar a hora de passar. Nada do que já estava aberto fecha.
+
+Da v2.9: mais um lugar novo, com mais dez fases. Lá tem bicho que só aceita abraço acompanhado. Nada do que já estava aberto fecha.
+
+Da v2.8: outro lugar novo, com mais dez fases e um vizinho que só quer carinho. Cuidado com ele. Nada do que já estava aberto fecha.
+
+Da v2.7: mais um lugar novo, depois do da versão passada, com outras dez fases. Desta vez o quintal não fica parado: tem coisa nele que muda de tempos em tempos, e quem aprende o ritmo abraça mais fácil. Nada do que já estava aberto fecha.
+
+Da v2.6: o jogo cresceu de novo. Quem já foi até o fim encontra um lugar novo no mapa, com dez fases e um jeito diferente de abraçar. Quem ainda está no caminho continua de onde parou, com as estrelas que tinha; nada do que já estava aberto fecha. O total de estrelas do mapa aumentou junto.
+
+Da v2.5: nada muda no jogo para quem joga por este site ou pelo iPhone. Esta versão prepara o app para Android: lá, o botão de voltar do aparelho pausa a partida e, das outras telas, volta para o mapa.
 
 Da v2.4: quem vence uma fase no "Mais devagar" agora vê um caramujo nela, no mapa. A fase continua valendo, com estrela e tudo, e o caramujo vai embora quando ela é vencida no ritmo normal. Depois de uma vitória devagar, o cartão já oferece o botão "Ritmo normal" para tentar na hora. Quem já tinha vencido fases devagar encontra os caramujos no mapa ao abrir esta versão.
 
