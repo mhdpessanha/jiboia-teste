@@ -65,12 +65,45 @@ h1,h2,h3,p{margin:0}
 .ib:active{transform:translateY(2px);box-shadow:none}
 
 /* Início */
-#t-inicio{align-items:center;justify-content:center;cursor:pointer}
+#t-inicio{align-items:stretch;justify-content:flex-start}
 #cv-ini{position:absolute;inset:0;width:100%;height:100%}
-.ini-meio{position:relative;text-align:center;pointer-events:none;margin-top:-12%}
+.ini-topo{position:relative;flex:1;min-height:0;display:grid;place-items:center;pointer-events:none}
+.ini-meio{position:relative;text-align:center;pointer-events:none}
+.ini-baixo{position:relative;width:100%;max-width:440px;margin:0 auto;padding:0 16px 18px}
 .logo{font-family:var(--titulo);font-weight:800;line-height:.86;font-size:clamp(46px,15vw,72px);color:var(--tinta);letter-spacing:-.01em;text-shadow:0 3px 0 rgba(255,255,255,.7)}
-#toque{position:absolute;left:0;right:0;bottom:14%;text-align:center;font-family:var(--titulo);font-weight:700;font-size:19px;color:var(--mata);pointer-events:none;animation:pisca 1.5s ease-in-out infinite}
+#toque{position:absolute;left:0;right:0;top:50%;transform:translateY(-80%);text-align:center;font-family:var(--titulo);font-weight:700;font-size:19px;color:var(--mata);pointer-events:none;animation:pisca 1.5s ease-in-out infinite}
 @keyframes pisca{50%{opacity:.35}}
+/* Tela de modos: os três jeitos de jogar e, embaixo, os botões miúdos. Modo ainda fechado aparece apagado, com cadeado.
+   Na soneca os botões somem e fica só o "toque para acordar", no lugar deles. */
+.modos{display:flex;flex-direction:column;gap:12px;transition:opacity .7s ease}
+#t-inicio.dorme .modos{opacity:0;pointer-events:none}
+.modo{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;text-align:left;background:var(--papel);border-radius:20px;padding:10px 14px;box-shadow:0 0 0 2px var(--linha),0 3px 0 var(--linha)}
+.modo:active{transform:translateY(2px)}
+.modo>i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--folha)}
+.modo>i svg{width:26px;height:26px}
+.modo>div{flex:1;min-width:0}
+.modo b{display:block;font-family:var(--titulo);font-weight:800;font-size:22px;line-height:1.1;white-space:nowrap}
+.modo .sub{display:block;color:var(--tinta2);font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.modo>svg{flex:none;width:22px;height:22px;stroke:var(--tinta2);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.modo.principal{background:var(--mata);box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.modo.principal b{color:#fff}
+.modo.principal .sub{color:rgba(255,255,255,.86)}
+.modo.principal>i{background:rgba(255,255,255,.16)}
+.modo.principal>svg{stroke:#fff}
+.modo.fechado{background:rgba(255,253,243,.5);box-shadow:inset 0 0 0 2px var(--linha)}
+.modo.fechado b{color:var(--tinta2)}
+.modo.fechado>i{filter:grayscale(1);opacity:.6}
+.modo.fechado .sub,.modo.fechado>svg{color:#7d9685;stroke:#7d9685}
+.modo.nao{animation:nao .32s ease}
+@keyframes nao{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}85%{transform:translateX(-2px)}}
+.miudos{display:flex;justify-content:center;gap:22px;margin-top:6px}
+.miudo{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:12px;color:var(--tinta2)}
+.miudo .ib{pointer-events:none}
+.miudo:active .ib{transform:translateY(2px);box-shadow:none}
+#b-inicio{position:relative;flex:none}
+#b-inicio .ponto{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--abraco);box-shadow:0 0 0 2px var(--folha)}
+@media (max-height:640px){.modos{gap:8px}.modo{min-height:56px;padding:6px 12px;border-radius:18px}.modo b{font-size:20px}.modo>i{width:40px;height:40px}.miudos{margin-top:2px}.ini-baixo{padding-bottom:12px}}
+@media (max-width:350px){.ini-baixo{padding-left:12px;padding-right:12px}.modo{gap:10px}.modo .sub{font-size:13px}.miudos{gap:16px}}
 
 /* Cartões */
 .cartao{background:var(--papel);border-radius:22px;padding:20px 18px 18px;box-shadow:0 8px 0 rgba(0,0,0,.12),0 0 0 2px var(--linha)}
@@ -173,11 +206,21 @@ body.noite .estrelas div.s i{color:#B8C7FF}
 .trofeu.falta{opacity:.55}
 .trofeu.falta i{background:var(--linha)}
 
+/* Jogo completo */
+.compra{text-align:center;padding:22px 18px 20px}
+.compra .bicho{display:block;width:150px;height:150px;margin:0 auto 6px}
+.compra ul{list-style:none;margin:14px 0 0;padding:0;text-align:left;display:grid;gap:8px;font-weight:700;font-size:16px}
+.compra li{display:flex;gap:9px}
+.compra li::before{content:'★';color:var(--jurema);flex:none}
+.compra .recado{margin-top:14px;font-weight:700;font-size:15px;color:var(--tinta);text-wrap:balance}
+.compra .miudo{margin-top:14px;font-size:13.5px;font-weight:700;color:var(--tinta2);text-wrap:balance}
+.bt[disabled]{opacity:.55;cursor:default}
+
 /* Aviso (um por vez) */
 #aviso{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--tinta);color:var(--folha);border-radius:14px;padding:9px 16px;font-weight:800;font-size:15px;text-align:center;
   box-shadow:0 4px 0 rgba(0,0,0,.2);z-index:9;animation:aviso 2.6s both;pointer-events:none}
 @keyframes aviso{0%{transform:translate(-50%,-70px)}10%,88%{transform:translate(-50%,0)}100%{transform:translate(-50%,-70px)}}
-@media (prefers-reduced-motion:reduce){#m-bichos canvas.on{animation:none}.fase.vez,#toque,#dedo{animation:none}#abre{transition:none}}
+@media (prefers-reduced-motion:reduce){#m-bichos canvas.on{animation:none}.fase.vez,#toque,#dedo,.modo.nao{animation:none}.modos{transition:none}#abre{transition:none}}
 </style>
 </head>
 <body>
@@ -186,17 +229,17 @@ body.noite .estrelas div.s i{color:#B8C7FF}
 <div id="app">
   <section id="t-inicio" class="tela on">
     <canvas id="cv-ini"></canvas>
-    <div class="ini-meio">
+    <div class="ini-topo"><div class="ini-meio">
       <h1 class="logo">Enrolada</h1>
-    </div>
-    <p id="toque">toque para começar</p>
+    </div></div>
+    <div class="ini-baixo"><div id="modos" class="modos"></div><p id="toque" hidden>toque para acordar</p></div>
   </section>
 
   <section id="t-mapa" class="tela">
     <header class="topo">
+      <button id="b-inicio" class="ib" aria-label="Tela inicial"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><i class="ponto" hidden></i></button>
       <button id="b-jurema" class="rosto" aria-label="Jujuba"><canvas id="cv-rosto" width="132" height="132"></canvas></button>
       <div><h2>Enrolada</h2><p id="mp-estrelas"></p></div>
-      <button id="b-som" class="ib" aria-label="Som"></button>
     </header>
     <div id="mp-lista" class="rolagem"></div>
     <footer class="rodape"><span id="salvo">Jogo salvo neste aparelho</span></footer>
@@ -225,6 +268,14 @@ body.noite .estrelas div.s i{color:#B8C7FF}
       <div><h2>Ajustes</h2><p>Enrolada · versão <span id="aj-versao"></span></p></div>
     </header>
     <div id="aj-lista" class="rolagem"></div>
+  </section>
+
+  <section id="t-compra" class="tela">
+    <header class="topo">
+      <button id="b-volta3" class="ib" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h2>Jogo completo</h2></div>
+    </header>
+    <div id="cp-lista" class="rolagem"></div>
   </section>
 
   <div id="aviso" hidden></div>
@@ -528,9 +579,9 @@ const FASES=[
  {id:88,nome:'Cada um numa margem',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:145,
   dica:'Pombo não nada. Mas voa.',
   mapa:['...........','..w.....x..','...........','...........','>>==>>>>==>','...........','...........','...........','<==<<<<==<<','...........','..x.....w..','.....S.....','...........']},
- {id:89,nome:'Enchente',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:100,
+ {id:89,nome:'Enchente',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:45,
   dica:'Três riachos. Sem pressa em cima do tronco.',
-  mapa:['...........','..c.....c..','>>==>>>>==>','...........','..s.....g..','...........','<==<<<<==<<','...........','...........','...........','>>>==>>>==>','.....S.....','...........']},
+  mapa:['...........','..c.....c..','...........','>>==>>>>==>','...........','..c.....g..','...........','<==<<<<==<<','...........','...........','>>>==>>>==>','.....S.....','...........']},
  {id:90,nome:'A prima',dir:'R',len:6,frutas:3,meta:{tipo:'abracos',n:1},periodo:225,par:100,
   dica:'A prima não sai da água. E não passa por baixo de você.',
   mapa:['...........','...........','...........','...........','####.......','>ZZZZ>>==>>','...........','...........','...........','...........','...........','.....S.....','...........']},
@@ -759,7 +810,7 @@ function cria(cfg,seed,opc){
    junta(s.bichos.find(b=>b.t==='pavao'),s.bichos.find(b=>b.t==='pavoa'))}
   /* Tatus: começam escondidos (s.tocas) e entram em s.bichos quando saem do buraco. casa: as tocas dele (canto de
      cima à esquerda de cada uma); em: em qual está, ou de qual saiu; alvo: para qual vai. */
-  const tatu=(t,w,casa,dentro)=>s.tocas.push({id:s.nid++,t,x:casa[0].x,y:casa[0].y,px:casa[0].x,py:casa[0].y,cd:0,mov:false,medo:false,olha:casa[0].x<W/2?1:-1,w,casa,em:0,alvo:1,dentro,corre:false,fora:0});
+  const tatu=(t,w,casa,dentro)=>s.tocas.push({id:s.nid++,t,x:casa[0].x,y:casa[0].y,px:casa[0].x,py:casa[0].y,cd:0,mov:false,medo:false,olha:casa[0].x<W/2?1:-1,w,casa,em:0,alvo:1,dentro,corre:false,fora:0,trava:0});
   const esp=cfg.espera!=null?cfg.espera:4;
   if(cfg.tatus)cfg.tatus.forEach((cor,i)=>{
     const a=s.portais.findIndex(p=>p.cor===cor);if(a<0||s.portais[a].par<0)return;
@@ -804,9 +855,11 @@ function graca(s){return s.cfg.semfim&&s.graca<2&&s.pts<CALOURO?2:s.graca}
    (ver moveBichos): senão a galinha escapava com a mesma facilidade.
    SUSTO: nas fases o susto dura sempre o mesmo tempo, 600 ms nos dois passos, qualquer que seja o ritmo da fase, de dia
    e de noite (com a calma, 30% a mais). No Sem fim e no Quintal do dia continua valendo o passo. */
-const SUSTO=600;
+/* SUSTO1: o primeiro susto de cada partida dura um pouco mais (750 ms). É o que pega a pessoa desprevenida; do
+   segundo em diante ela já sabe o que é e vale o tempo de sempre. */
+const SUSTO=600,SUSTO1=750;
 function periodo(s){
-  if(s.medo>0&&!s.cfg.semfim)return SUSTO/2*(s.calma?1.3:1);
+  if(s.medo>0&&!s.cfg.semfim)return (s.sustos<=1?SUSTO1:SUSTO)/2*(s.calma?1.3:1);
   let p=s.cfg.periodo||220;
   if(s.cfg.semfim)p=Math.max(125,p-1.2*s.comidas-3*s.abracos);
   if(s.noite)p*=.9;
@@ -1070,6 +1123,8 @@ function abracos(s,ev){
   }
 }
 
+/* Quantas vezes o tatu tenta passar com a Jujuba no caminho antes de desistir (uma tentativa a cada dois passos). */
+const PACIENCIA=3;
 function moveBichos(s,ev){
   if(!s.bichos.length)return;
   /* Mais devagar: em 2 de cada 15 passos os bichos não se mexem. Com a Jujuba 30% mais lenta, eles ficam 50%. */
@@ -1218,19 +1273,22 @@ function moveBichos(s,ev){
       if(best){anda(b,best[0],best[1],'pulo');b.cd=3}
     }else if(b.casa){
       /* Tatu e tatu-canastra: passeiam de uma toca à outra (o tatu, um passo a cada dois da cobra; o canastra, a
-         cada três), entram e somem por um tempo. Com o caminho fechado, voltam para a toca de onde vieram. Esbarrados,
-         correm para a toca mais perto. Não têm medo da cabeça: têm hora. */
+         cada três), entram e somem por um tempo. O caminho é sempre o mesmo, o mais curto, e não muda por causa da
+         Jujuba: com ela na frente, o tatu para e espera (trava conta as tentativas); na terceira, desiste e volta
+         para a toca de onde veio. Esbarrados, correm para a toca mais perto. Não têm medo da cabeça: têm hora. */
       b.fora++;
       if(b.medo){b.medo=false;b.corre=true}
       if(b.cd>0&&!b.corre){b.cd--;continue}
       const w=b.w;
       const dele=(x,y)=>{for(const k of b.casa)if(x>=k.x&&x<k.x+w&&y>=k.y&&y<k.y+w)return true;return false};
-      const cabe=(x,y)=>{
+      /* plano: a conta do caminho de sempre, que faz de conta que a Jujuba não está lá */
+      const cabe=(x,y,plano)=>{
         for(let j=0;j<w;j++)for(let i=0;i<w;i++){
           const qx=x+i,qy=y+j;if(qx<0||qy<0||qx>=W||qy>=H)return false;
           const o=occ[qy*W+qx];if(!o)continue;
           if(o===4){if(qx>=b.x&&qx<b.x+w&&qy>=b.y&&qy<b.y+w)continue;return false}
-          if(dele(qx,qy)&&!naCobra(qx,qy))continue;
+          if(o===2){if(plano)continue;return false}
+          if(dele(qx,qy)&&(plano||!naCobra(qx,qy)))continue;
           return false;
         }
         return true;
@@ -1243,24 +1301,31 @@ function moveBichos(s,ev){
         continue;
       }
       /* distância de cada casa até a toca k, andando só por onde o tatu cabe (-1: não chega) */
-      const rota=k=>{
-        const d=new Int16Array(W*H).fill(-1),t=b.casa[k];if(!cabe(t.x,t.y))return d;
+      const rota=(k,plano)=>{
+        const d=new Int16Array(W*H).fill(-1),t=b.casa[k];if(!cabe(t.x,t.y,plano))return d;
         const q=[t.y*W+t.x];d[q[0]]=0;
         for(let qi=0;qi<q.length;qi++){
           const p=q[qi],x=p%W,y=(p-x)/W;
-          for(let n=0;n<4;n++){const nx=x+DX[n],ny=y+DY[n];if(nx<0||ny<0||nx>=W||ny>=H)continue;const v=ny*W+nx;if(d[v]<0&&cabe(nx,ny)){d[v]=d[p]+1;q.push(v)}}
+          for(let n=0;n<4;n++){const nx=x+DX[n],ny=y+DY[n];if(nx<0||ny<0||nx>=W||ny>=H)continue;const v=ny*W+nx;if(d[v]<0&&cabe(nx,ny,plano)){d[v]=d[p]+1;q.push(v)}}
         }
         return d;
       };
       const eu=b.y*W+b.x;let d=null;
       if(b.corre){let m=-1;for(let k=0;k<b.casa.length;k++){const r=rota(k);if(r[eu]>=0&&(m<0||r[eu]<m)){m=r[eu];d=r;b.alvo=k}}}
-      else{
-        d=rota(b.alvo);
-        if(d[eu]<0){d=null;for(let n=0;n<b.casa.length&&!d;n++){const k=(b.em+b.casa.length-n)%b.casa.length;if(k===b.alvo)continue;const r=rota(k);if(r[eu]>=0){d=r;b.alvo=k}}}
-      }
+      else d=rota(b.alvo,true);
       let m=null;
-      if(d)for(let n=0;n<4;n++){const x=b.x+DX[n],y=b.y+DY[n];if(x<0||y<0||x>=W||y>=H)continue;const v=d[y*W+x];if(v>=0&&v<d[eu]&&(!m||v<m[2]))m=[x,y,v]}
-      if(!m){b.cd=1;continue}
+      if(d&&d[eu]>=0)for(let n=0;n<4;n++){const x=b.x+DX[n],y=b.y+DY[n];if(x<0||y<0||x>=W||y>=H)continue;const v=d[y*W+x];if(v>=0&&v<d[eu]&&(!m||v<m[2])&&(b.corre||cabe(x,y,false)))m=[x,y,v]}
+      if(!m){
+        b.cd=1;
+        if(!b.corre&&++b.trava>=PACIENCIA){
+          /* desiste: meia-volta para a toca de onde veio (ou, se já estava voltando, tenta a ida de novo) */
+          b.trava=0;b.alvo=b.alvo!==b.em?b.em:(b.em+1)%b.casa.length;
+          const t=b.casa[b.alvo];if(t.x!==b.x)b.olha=t.x>b.x?1:-1;
+          ev.push({t:'desiste',id:b.id});
+        }
+        continue;
+      }
+      b.trava=0;
       larga();if(m[0]!==b.x)b.olha=m[0]>b.x?1:-1;b.x=m[0];b.y=m[1];b.mov=true;
       for(let j=0;j<w;j++)for(let i=0;i<w;i++)occ[(b.y+j)*W+b.x+i]=4;
       ev.push({t:'tatu',id:b.id});
@@ -1280,7 +1345,7 @@ function saiTatus(s,ev){
       for(const c of s.cobra)if(c.x===x&&c.y===y)livre=false;
     }
     if(!livre)continue;
-    b.x=b.px=p.x;b.y=b.py=p.y;b.alvo=(b.em+1)%b.casa.length;b.cd=1;b.corre=false;b.medo=false;b.mov=false;b.fora=0;
+    b.x=b.px=p.x;b.y=b.py=p.y;b.alvo=(b.em+1)%b.casa.length;b.cd=1;b.corre=false;b.medo=false;b.mov=false;b.fora=0;b.trava=0;
     s.tocas.splice(n--,1);s.bichos.push(b);ev.push({t:'sai',id:b.id});
   }
 }
@@ -1428,7 +1493,7 @@ function duvida(antes,s){
    Nada disso sai do aparelho sozinho: só pelo botão "Enviar estatísticas" dos Ajustes (ver estat()).
    dia: o Quintal do dia. d é a data do último dia jogado, rec e jogos valem só para esse dia; dias conta em
    quantos dias diferentes a pessoa jogou e melhor é o maior resultado de todos os dias. */
-function novoSave(){return{v:VERSAO,fases:{},noite:{},livre:{},livreN:{},semfim:{rec:0,jogos:0},dia:{d:0,rec:0,jogos:0,dias:0,melhor:0,seq:0},trofeus:{},visto:{},som:2,vib:1,est:{t:0,p:0}}}
+function novoSave(){return{v:VERSAO,fases:{},noite:{},livre:{},livreN:{},semfim:{rec:0,jogos:0},dia:{d:0,rec:0,jogos:0,dias:0,melhor:0,seq:0},trofeus:{},visto:{},som:2,vib:1,compra:0,est:{t:0,p:0}}}
 /* Aceita qualquer jogo salvo antigo e devolve um no formato atual. Versões novas acrescentam passos aqui. */
 function migra(o){
   const s=novoSave();
@@ -1448,6 +1513,8 @@ function migra(o){
   if(o.som===0||o.som===1||o.som===2)s.som=o.som;
   /* até a versão 3 não havia como desligar a vibração: entra ligada */
   if(o.vib===0)s.vib=0;
+  /* jogo completo: 0 não comprado, 1 comprado, 2 comprado na loja de teste (TestFlight, APK). Até a compilação 35 não havia. */
+  if(o.compra===1||o.compra===2)s.compra=o.compra;
   /* até a versão 5 não havia estatísticas: começam do zero */
   if(o.est&&typeof o.est==='object'){s.est.t=num(o.est.t);s.est.p=num(o.est.p)}
   /* até a versão 4 as fases iam de 1 a 24 em fila. Quem vem de lá guarda aberta a fase que já estava aberta
@@ -1479,6 +1546,12 @@ function liberada(sv,id,noite){
   for(let k=i;k<ORDEM.length;k++)if(feita(sv,ORDEM[k],noite))return true;
   return false;
 }
+/* O que é grátis: os três primeiros lugares (30 fases, até a capivara), de dia e de noite, o Sem fim e o Quintal do
+   dia. Do quarto lugar em diante é o jogo completo, uma compra só. liberada() continua falando só do caminho; aberta()
+   junta as duas coisas, e quem diz se está pago é a tela (completo()). Estrelas e fases vencidas nunca se apagam. */
+const GRATIS=3;
+function paga(id){return LUGARES.findIndex(l=>l.fases.indexOf(id)>=0)>=GRATIS}
+function aberta(sv,id,noite,pago){return liberada(sv,id,noite)&&(!!pago||!paga(id))}
 function terminou(sv){return FASES.every(f=>feita(sv,f.id,false))}
 function totalEstrelas(sv,noite){let n=0;const t=noite?sv.noite:sv.fases;for(const k in t){const e=t[k].e;n+=(e&1)+((e>>1)&1)+((e>>2)&1)}return n}
 
@@ -1556,6 +1629,19 @@ function leTempos(txt){
 /* Dias seguidos de Quintal do dia, vistos de hoje: vale se a última partida foi hoje ou ontem. */
 function sequencia(sv,hoje){const D=sv.dia,f=D.d?diaN(hoje)-diaN(D.d):9;return f===0||f===1?Math.max(1,D.seq||0):0}
 function ganha(sv,id){for(const t of TROFEUS)if(t.id===id&&!sv.trofeus[id]){sv.trofeus[id]=1;return t}return null}
+/* ---------- Ranking (no app do iPhone, pelo Game Center). O que o jogo salvo tem para mandar agora: o recorde do Sem fim e
+   o melhor do Quintal do dia. O ranking do dia é um só para todo mundo e zera à meia-noite de Brasília (UTC-3, sem horário
+   de verão), então o melhor do dia só vai se o quintal jogado é o da data que está valendo lá; quem está em outro fuso e
+   joga o quintal de outra data fica fora nessa hora (seria outro mapa). `ate` é o instante em que esse ponto deixa de
+   valer. `agora` é Date.now(): a conta não olha o fuso do aparelho. */
+const FUSO=-3*3600e3;
+function diaBrasilia(agora){const t=new Date(agora+FUSO);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()}
+function placares(sv,agora){
+  const l=[],t=new Date(agora+FUSO);
+  if(sv.semfim.rec>0)l.push({placar:'semfim',pontos:sv.semfim.rec});
+  if(sv.dia.rec>0&&sv.dia.d===diaBrasilia(agora))l.push({placar:'dia',pontos:sv.dia.rec,ate:Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+1)-FUSO});
+  return l;
+}
 
 /* ---------- Gesto: o caminho do dedo vira pedidos de virada. Sem tela, para testar com traços simulados. ----------
    A conta parte de onde o dedo estava GT ms atrás (ou do começo do toque, ou da última virada): dedo devagar,
@@ -1583,8 +1669,8 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,REGRAS,regraDoDia,sequencia,SUSTO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,devagar,
-  novoSave,migra,feita,liberada,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,estat,leTempos,bichoEm,portalEm,casas,porteira,PORT,espeta,gesto};
+return{VERSAO,REGRAS,regraDoDia,sequencia,diaBrasilia,placares,SUSTO,SUSTO1,PACIENCIA,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,devagar,
+  novoSave,migra,feita,liberada,GRATIS,paga,aberta,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,estat,leTempos,bichoEm,portalEm,casas,porteira,PORT,espeta,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
 </script>
@@ -1607,6 +1693,8 @@ const CAP=window.Capacitor,NATIVO=!!(CAP&&CAP.isNativePlatform&&CAP.nativePromis
 const nat=(plug,met,op)=>{try{return NATIVO?CAP.nativePromise(plug,met,op||{}).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 let SV,tinhaSalvo=false;try{const t=localStorage.getItem(CHAVE);tinhaSalvo=!!t;SV=Sim.migra(t?JSON.parse(t):null)}catch(e){SV=Sim.novoSave()}
 if(DEV){SV=Sim.novoSave();for(const f of Sim.FASES){SV.fases[f.id]={e:1,t:0,n:1,g:1,m:0};SV.noite[f.id]={e:1,t:0,n:1,g:1,m:0}}SV.semfim.jogos=1}
+/* O jogo completo se compra na loja do aparelho (ver "Jogo completo", lá embaixo). Fora do app não há loja: tudo aberto. */
+const LOJA=NATIVO,completo=()=>!LOJA||!!SV.compra,NPAGAS=Sim.ORDEM.filter(Sim.paga).length,PRIMEIRAPAGA=Sim.LUGARES[Sim.GRATIS].fases[0];
 let salvoOk=true,copiaPronta=!NATIVO;
 function salva(){
   if(DEV)return;
@@ -1630,6 +1718,21 @@ const TREME={
 };
 /* Há vibração neste aparelho? No app, sempre; no navegador, só onde existe navigator.vibrate (o do iPhone não tem). */
 const TEMVIBRA=NATIVO||!!navigator.vibrate;
+/* Ranking do Sem fim e do Quintal do dia: só onde a casca do app traz o complemento Placar (hoje o iPhone, pelo Game Center).
+   No site e onde não há o complemento, nada aparece e nada é mandado. O jogo só liga o ranking quando já existe um modo
+   com ranking (nunca na abertura), manda o melhor de cada modo que o jogo salvo tem (Sim.placares) e não espera resposta:
+   sem conta ou sem internet, tudo segue igual. O pedido para entrar no Game Center só aparece em quem toca em "Ranking". */
+const TEMPLACAR=NATIVO&&Array.isArray(CAP.PluginHeaders)&&CAP.PluginHeaders.some(p=>p&&p.name==='Placar');
+let placarOn=false;
+function placar(){
+  if(!TEMPLACAR||!(Sim.feita(SV,6)||SV.semfim.jogos>0||SV.dia.dias>0))return;
+  if(!placarOn){placarOn=true;nat('Placar','liga')}
+  for(const p of Sim.placares(SV,Date.now()))nat('Placar','manda',p);
+}
+function ranking(qual){
+  placar();
+  nat('Placar','abre',qual?{placar:qual}:{}).then(r=>{if(!r||!r.aberto)avisa('Entre no Game Center para ver o ranking')});
+}
 const vibra=n=>{
   const v=TREME[n];if(!v||SV.vib===0)return;
   if(NATIVO){nat('Vibra','toca',{batidas:v.app});return}
@@ -1931,6 +2034,29 @@ function dTatu(c,x,y,u,t,f,pulo,grande){
   c.restore();
   c.restore();
 }
+/* Quem está dentro da toca. p: 0 lá no fundo (só os olhos no escuro) a 1 com a cabeça de fora, pronto para sair.
+   x,y é o meio da boca e u o tamanho dela (a toca grande é 2,25 casas). */
+function dEspia(c,x,y,u,t,p,grande){
+  const pele=grande?'#C9B49E':'#E3D2BF',bd=grande?'#3F342C':'#5E4C40',casco=grande?'#8F8177':'#C4B5A6',pisca=(t*.8)%3.4<.12;
+  if(p<.06){
+    if(pisca)return;
+    for(const k of[-1,1]){c.fillStyle='rgba(255,246,214,.9)';bola(c,x+k*.075*u,y+.05*u,.034*u);c.fillStyle='#231A14';bola(c,x+k*.075*u,y+.055*u,.017*u)}
+    return;
+  }
+  c.save();
+  /* só aparece o que está acima da beirada de baixo da boca */
+  c.beginPath();c.moveTo(x-.34*u,y+.02*u);c.lineTo(x-.34*u,y-u);c.lineTo(x+.34*u,y-u);c.lineTo(x+.34*u,y+.02*u);c.ellipse(x,y+.02*u,.34*u,.26*u,0,0,Math.PI);c.closePath();c.clip();
+  const hy=y+.3*u-p*.36*u,hx=x+(p>.6?Math.sin(t*26)*.012*u:0);
+  c.lineWidth=lw(u)*(grande?.5:1);c.strokeStyle=bd;c.lineJoin='round';
+  c.fillStyle=casco;c.beginPath();c.ellipse(hx,hy+.1*u,.25*u,.24*u,0,0,6.2832);c.fill();c.stroke();
+  c.fillStyle=pele;
+  for(const k of[-1,1]){c.beginPath();c.ellipse(hx+k*.12*u,hy-.1*u,.04*u,.07*u,k*.35,0,6.2832);c.fill();c.stroke()}
+  c.beginPath();c.ellipse(hx,hy+.07*u,.15*u,.14*u,0,0,6.2832);c.fill();c.stroke();
+  if(pisca){for(const k of[-1,1]){c.beginPath();c.moveTo(hx+k*.06*u-.025*u,hy+.02*u);c.lineTo(hx+k*.06*u+.025*u,hy+.02*u);c.stroke()}}
+  else for(const k of[-1,1]){c.fillStyle='#231A14';bola(c,hx+k*.06*u,hy+.02*u,.028*u);c.fillStyle='#fff';bola(c,hx+k*.06*u+.008*u,hy+.012*u,.01*u)}
+  c.fillStyle=bd;c.beginPath();c.ellipse(hx,hy+.13*u,.045*u,.032*u,0,0,6.2832);c.fill();
+  c.restore();
+}
 function dBicho(c,b,x,y,u,t,pulo){
   if(b.t==='caramujo')dCaramujo(c,x,y+u*.04,u*1.2,t+b.id,b.olha);
   else if(b.t==='galinha')dGalinha(c,x,y+u*.03,u*1.15,t+b.id,b.olha,pulo);
@@ -2104,18 +2230,24 @@ function dBoi(c,x,y,u,t,f,pulo){
    deitada: a passagem é na horizontal (a cerca corre de cima para baixo). treme: aviso de que vai mudar. */
 function dPorteira(c,x,y,u,v,deitada,treme){
   c.save();c.translate(x,y);if(deitada)c.rotate(1.5708);
-  const L=Math.max(1,u*.04),e=.5*u,comp=(.55+.45*v)*(2*e-.2*u),x0=-e+.1*u; /* aberta, a folha gira para o lado, escancarada, em vez de encolher: de relance não se confunde com a fechada */
-  if(v>.05){c.fillStyle='rgba(20,50,30,'+(.16*v).toFixed(3)+')';c.beginPath();c.ellipse(0,.3*u,e*.95*v,.09*u,0,0,6.2832);c.fill()}
+  /* Aberta, a folha gira na dobradiça e vem para a frente, como porta vista de cima e meio de lado: o lado solto
+     desce e encurta. ang: 0 fechada, perto de 1,2 aberta (a mola passa um pouco dos dois pontos). */
+  const L=Math.max(1,u*.04),e=.5*u,comp=2*e-.2*u,x0=-e+.1*u,ang=(1-v)*1.16+treme*1.6,cs=Math.cos(ang),sn=Math.sin(ang)*.5;
+  const P=(lx,ly)=>[x0+lx*cs,ly+lx*sn],risca=(a,b)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()};
   c.lineCap='round';c.lineJoin='round';
-  c.save();c.translate(x0,0);c.rotate(treme-(1-v)*1.2);
-  c.strokeStyle='#7A5230';c.lineWidth=L*3.4;
-  for(const yy of[-.2,.12]){c.beginPath();c.moveTo(0,yy*u);c.lineTo(comp,yy*u);c.stroke()}
-  c.strokeStyle='#C89A5E';c.lineWidth=L*2;
-  for(const yy of[-.2,.12]){c.beginPath();c.moveTo(0,yy*u);c.lineTo(comp,yy*u);c.stroke()}
-  c.strokeStyle='#7A5230';c.lineWidth=L*1.6;c.beginPath();c.moveTo(.04*u,.12*u);c.lineTo(comp-.02*u,-.2*u);c.stroke();
-  c.lineWidth=L*2.6;c.beginPath();c.moveTo(comp,-.28*u);c.lineTo(comp,.2*u);c.stroke();
-  c.restore();
-  for(const px of[-e+.08*u,e-.08*u]){c.fillStyle='#6B4425';rr(c,px-.075*u,-.4*u,.15*u,.7*u,.05*u);c.fill();c.fillStyle='#A9733F';rr(c,px-.055*u,-.38*u,.11*u,.62*u,.04*u);c.fill();c.fillStyle='rgba(255,255,255,.3)';rr(c,px-.04*u,-.36*u,.04*u,.3*u,.02*u);c.fill()}
+  const folha=()=>{
+    c.strokeStyle='rgba(20,50,30,.16)';c.lineWidth=.1*u;risca(P(.06*u,.3*u),P(comp,.3*u));
+    c.strokeStyle='#7A5230';c.lineWidth=L*3.4;
+    for(const yy of[-.2,.12])risca(P(0,yy*u),P(comp,yy*u));
+    c.strokeStyle='#C89A5E';c.lineWidth=L*2;
+    for(const yy of[-.2,.12])risca(P(0,yy*u),P(comp,yy*u));
+    c.strokeStyle='#7A5230';c.lineWidth=L*1.6;risca(P(.04*u,.12*u),P(comp-.02*u,-.2*u));
+    c.lineWidth=L*2.6;risca(P(comp,-.28*u),P(comp,.2*u));
+    c.strokeStyle='#C89A5E';c.lineWidth=L*1.2;risca(P(comp,-.25*u),P(comp,.17*u));
+  };
+  const mouroes=()=>{for(const px of[-e+.08*u,e-.08*u]){c.fillStyle='#6B4425';rr(c,px-.075*u,-.4*u,.15*u,.7*u,.05*u);c.fill();c.fillStyle='#A9733F';rr(c,px-.055*u,-.38*u,.11*u,.62*u,.04*u);c.fill();c.fillStyle='rgba(255,255,255,.3)';rr(c,px-.04*u,-.36*u,.04*u,.3*u,.02*u);c.fill()}};
+  /* fechada, a folha fica atrás dos mourões; aberta, vem para a frente do mourão da dobradiça */
+  if(ang>.35){mouroes();folha()}else{folha();mouroes()}
   c.restore();
 }
 /* Retângulo com cada canto arredondado ou não: r = [cima esquerda, cima direita, baixo direita, baixo esquerda]. */
@@ -2129,7 +2261,9 @@ function dPedra(c,x,y,u){
   c.beginPath();c.moveTo(x-.4*u,y+.22*u);c.quadraticCurveTo(x-.44*u,y-.2*u,x-.12*u,y-.34*u);c.quadraticCurveTo(x+.26*u,y-.42*u,x+.4*u,y-.04*u);c.quadraticCurveTo(x+.46*u,y+.3*u,x+.1*u,y+.32*u);c.quadraticCurveTo(x-.3*u,y+.36*u,x-.4*u,y+.22*u);c.fill();c.stroke();
   c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(x-.08*u,y-.14*u,.16*u,.08*u,-.4,0,6.2832);c.fill();
 }
-const CORBURACO=['#8A5A2B','#8A5A2B','#3F6FA8','#7B4FA0'];
+/* Cada par de buracos tem a sua cor. As quatro se separam também pelo claro e escuro (marrom, azul, amarelo, rosa):
+   não dependem de distinguir vermelho de verde. */
+const CORBURACO=['#8A5A2B','#8A5A2B','#3F6FA8','#F2C200','#E79AC3'];
 function dBuraco(c,x,y,u,cor){
   c.fillStyle=CORBURACO[cor]||CORBURACO[1];c.beginPath();c.ellipse(x,y,.42*u,.34*u,0,0,6.2832);c.fill();
   c.fillStyle='#2A1C14';c.beginPath();c.ellipse(x,y+.02*u,.34*u,.26*u,0,0,6.2832);c.fill();
@@ -2221,9 +2355,9 @@ function pintaCabeca(c,x,y,ang,u,t,o){
 let tela='t-inicio',S=null,noiteAgora=false,modoNoite=false,esperando=false,pausado=false,fim=null,acc=0;
 /* PARADO: "reduzir movimento" ligado no aparelho. A tela não treme (a abertura também respeita). */
 const PARADO=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
-let U=32,dpr=1,fundo=null,angCab=0,felizAte=0,treme=0,agora=0;
+let U=32,dpr=1,fundo=null,angCab=0,felizAte=0,treme=0,agora=0,sustoT=0;
 const PAD=9;
-let gAnim=[],parts=[],flashes=[],voos=[],fantasmas=[],nasc={},filaAviso=[],avisoOn=false,breu=null,escuro=0,aguas=[];
+let gAnim=[],gVel=[],espia={},pulinhos={},parts=[],flashes=[],voos=[],fantasmas=[],nasc={},filaAviso=[],avisoOn=false,breu=null,escuro=0,aguas=[];
 const cv=$('cv'),cx=cv.getContext('2d');
 
 function mostra(id){
@@ -2249,23 +2383,23 @@ const ICO={
   caramujo:'<svg viewBox="0 0 24 24" fill="none" stroke="#8C6B3F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.3" y="14.1" width="21.1" height="5.4" rx="2.7" fill="#F1DFAE"/><path d="M20 14.8l2-6.5M17.3 14.8l1-7.2"/><circle cx="22" cy="8.3" r="1.2" fill="#5B4526" stroke="none"/><circle cx="18.3" cy="7.6" r="1.2" fill="#5B4526" stroke="none"/><circle cx="9.8" cy="10" r="7.5" fill="#D98A3D"/><path d="M13.66 12.11A4.4 4.4 0 1111.86 6.11M11.06 11.77A1.7 1.7 0 1111.34 9.14" stroke="#9A5B22"/></svg>'
 };
 const NOMESOM=['Som desligado','Só efeitos','Música e efeitos'];
-function botaoSom(){$('b-som').innerHTML=ICO['som'+SV.som];$('b-som').setAttribute('aria-label',NOMESOM[SV.som])}
 
 /* ---------- Mapa e álbum ---------- */
 function estrelinhas(e){let h='';for(const b of[1,2,4])h+='<span class="'+(e&b?'s':'')+'">★</span>';return h}
 function lugarDe(id){for(const l of Sim.LUGARES)if(l.fases.indexOf(id)>=0)return l;return null}
+const temCaramujo=noite=>Sim.FASES.some(f=>Sim.devagar(SV,f.id,noite)&&(completo()||!Sim.paga(f.id)));
 function abreMapa(){
   const noite=modoNoite&&Sim.noiteAberta(SV);
-  mostra('t-mapa');botaoSom();
+  mostra('t-mapa');
   /* na primeira vez em que um caramujo aparece no mapa, um aviso diz o que ele é */
-  if(!SV.visto.caramujo&&Sim.FASES.some(f=>Sim.devagar(SV,f.id,noite))){SV.visto.caramujo=1;avisa('Caramujo: fase vencida só devagar');avisa('Vença no ritmo normal e ele sai')}
-  salva();
+  if(!SV.visto.caramujo&&temCaramujo(noite)){SV.visto.caramujo=1;avisa('Caramujo: fase vencida só devagar');avisa('Vença no ritmo normal e ele sai')}
+  salva();placar();
   const tot=Sim.totalEstrelas(SV,noite),max=Sim.FASES.length*3;
   $('mp-estrelas').textContent=(noite?'Noite · ':'')+tot+' de '+max+' estrelas';
   let h='';
   if(Sim.noiteAberta(SV))h+='<div class="seg"><button data-n="0" class="'+(noite?'':'on')+'">Dia</button><button data-n="1" class="'+(noite?'on':'')+'">Noite'+(SV.visto.noite?'':'<span class="novo">novo</span>')+'</button></div>';
   for(const l of Sim.LUGARES){
-    if(!Sim.liberada(SV,l.fases[0],noite))continue;
+    if(!Sim.aberta(SV,l.fases[0],noite,completo()))continue;
     /* lugar recém-aberto, em que ainda não se jogou nenhuma partida, ganha a etiqueta de novo */
     /* também ganha a etiqueta o lugar por onde a pessoa já passou e que recebeu fases depois: fase aberta, nunca
        jogada, com alguma já vencida mais adiante */
@@ -2281,23 +2415,23 @@ function abreMapa(){
     }
     h+='</div></section>';
   }
+  /* Chegou ao fim da parte grátis: um cartão só, no fim do caminho, sem contar o que vem depois. */
+  if(!completo()&&Sim.liberada(SV,PRIMEIRAPAGA,false)){
+    const ja=Sim.ORDEM.some(id=>Sim.paga(id)&&(SV.fases[id]||SV.noite[id]));
+    h+='<button class="linha" data-a="compra"><div><b>O quintal continua'+(SV.visto.compra?'':'<span class="novo">novo</span>')+'</b><span>'+(ja?'O que você já venceu está guardado.':'Mais '+NPAGAS+' fases esperam a Jujuba.')+'</span></div><em>Ver</em></button>';
+  }
   /* enquanto houver caramujo no mapa, uma linha miúda diz o que ele é */
-  if(Sim.FASES.some(f=>Sim.devagar(SV,f.id,noite)))h+='<p class="legenda"><i class="dv">'+ICO.caramujo+'</i>Fase vencida só devagar. Vença no ritmo normal e ele sai.</p>';
-  if(Sim.feita(SV,6))h+='<button class="linha" data-a="semfim"><div><b>Sem fim'+(SV.visto.semfim?'':'<span class="novo">novo</span>')+'</b><span>'+(SV.semfim.rec?'Recorde: '+SV.semfim.rec+' pontos':'Até onde a Jujuba aguenta?')+'</span></div><em>Jogar</em></button>';
-  if(SV.semfim.jogos>0||SV.dia.dias>0){const d=hoje(),r=SV.dia.d===d?SV.dia.rec:0;h+='<button class="linha" data-a="dia"><div><b>Quintal do dia'+(SV.visto.dia?'':'<span class="novo">novo</span>')+'</b><span>'+dataBr(d)+' · '+Sim.regraDoDia(d).nome+' · '+(r?'seu melhor: '+r+' pontos':Sim.sequencia(SV,d)>1?'':'igual para todo mundo')+(Sim.sequencia(SV,d)>1?(r?' · ':'')+Sim.sequencia(SV,d)+' dias seguidos':'')+'</span></div><em>Jogar</em></button>'}
-  const nt=Object.keys(SV.trofeus).length;
-  if(nt)h+='<button class="linha" data-a="album"><div><b>Álbum</b><span>'+nt+(nt===1?' troféu':' troféus')+'</span></div><em>Ver</em></button>';
-  h+='<button class="linha" data-a="ajustes"><div><b>Ajustes</b><span>Som'+(TEMVIBRA?', vibração':'')+' e créditos</span></div><em>Abrir</em></button>';
+  if(temCaramujo(noite))h+='<p class="legenda"><i class="dv">'+ICO.caramujo+'</i>Fase vencida só devagar. Vença no ritmo normal e ele sai.</p>';
+  /* Sem fim, Quintal do dia, Ranking, Álbum e Ajustes moram na tela inicial (montaInicio). O botão de voltar ganha um
+     ponto enquanto houver modo aberto que a pessoa ainda não viu. */
+  $('b-inicio').querySelector('.ponto').hidden=!((Sim.feita(SV,6)&&!SV.visto.semfim)||((SV.semfim.jogos>0||SV.dia.dias>0)&&!SV.visto.dia));
   $('mp-lista').innerHTML=h;
 }
 $('mp-lista').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;Som.fx('clique');
-  if(b.dataset.f)comeca(Sim.fase(+b.dataset.f),modoNoite&&Sim.noiteAberta(SV));
+  if(b.dataset.a==='compra')abreCompra('mapa');
+  else if(b.dataset.f)comeca(Sim.fase(+b.dataset.f),modoNoite&&Sim.noiteAberta(SV));
   else if(b.dataset.n){modoNoite=b.dataset.n==='1';if(modoNoite)SV.visto.noite=1;abreMapa()}
-  else if(b.dataset.a==='semfim'){SV.visto.semfim=1;comeca(Sim.SEMFIM,false)}
-  else if(b.dataset.a==='dia'){SV.visto.dia=1;comeca(Sim.doDia(hoje()),false)}
-  else if(b.dataset.a==='album')abreAlbum();
-  else if(b.dataset.a==='ajustes')abreAjustes();
 });
 function abreAlbum(){
   mostra('t-album');let h='',n=0;
@@ -2316,8 +2450,8 @@ function espalha(txt,onde){
     else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{onde.textContent='Copiado!'},()=>{});
   }catch(e){}
 }
-$('b-volta').onclick=()=>{Som.fx('clique');abreMapa()};
-$('b-som').onclick=()=>{Som.troca();botaoSom();Som.fx('clique')};
+$('b-volta').onclick=()=>{Som.fx('clique');abreInicio()};
+$('b-inicio').onclick=()=>{Som.fx('clique');abreInicio()};
 let cocegas=0,cocegasT=0,risada=0;
 $('b-jurema').onclick=()=>{
   const a=performance.now();cocegas=a-cocegasT<700?cocegas+1:1;cocegasT=a;risada=a+500;
@@ -2328,17 +2462,18 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOLOJA='1.0.0',VERSAOJOGO='33'; /* versão (muda quando o estúdio decide) e compilação (sobe a cada entrega) */
+const VERSAOLOJA='1.0.0',VERSAOJOGO='40'; /* versão (muda quando o estúdio decide) e compilação (sobe a cada entrega) */
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOLOJA+' ('+VERSAOJOGO+')';
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
     /* Para quem quer ajudar: manda os tempos e as estatísticas guardadas no aparelho (só números). Nada sai sozinho. */
     '<button class="linha" data-a="estat"><div><b>Enviar estatísticas</b><span>Seus tempos e tropeços, só em números, para quem fez o jogo. A Jujuba agradece.</span></div><em>Enviar</em></button>'+
     (TEMVIBRA?'<button class="linha" data-a="vib"><div><b>Vibração</b><span>'+(SV.vib===0?'Desligada':'Ligada')+'</span></div><em>'+(SV.vib===0?'Ligar':'Desligar')+'</em></button>':'')+
+    (LOJA?'<button class="linha" data-a="compra"><div><b>Jogo completo</b><span>'+(completo()?'Liberado. A Jujuba agradece.':'Comprar ou restaurar a compra.')+'</span></div><em>Ver</em></button>':'')+
     '<div class="assina"><span>Um jogo da</span><svg viewBox="200.94 111 1098.13 278" role="img" aria-label="Tres Gatos Game Studio"><use href="#tg-gatos" transform="translate(454.94 261.5) scale(1.15)"/><use href="#tg-nome" transform="translate(448 -594.95) scale(1.75)"/><use href="#tg-estudio" transform="translate(389.62 -519.39) scale(1.6)"/></svg></div>'+
     '<div class="creditos"><b>Créditos</b><p>Enrolada é um jogo original, feito no Brasil. A Jujuba agradece a quem testou.</p>'+
     '<p>Letras: Baloo 2 (© 2019 The Baloo 2 Project Authors) e Nunito (© 2014 The Nunito Project Authors), usadas sob a SIL Open Font License 1.1.</p>'+
-    '<p>O jogo não coleta dados e funciona sem internet. O progresso fica só neste aparelho.</p></div>'+
+    '<p>O jogo não coleta dados e funciona sem internet. O progresso fica só neste aparelho.'+(LOJA?' Só a compra do jogo completo'+(TEMPLACAR?' e o ranking precisam':' precisa')+' de internet, e quem cuida '+(TEMPLACAR?'deles é a Apple: os seus pontos só vão para lá se você usa o Game Center.':'dela é a loja do aparelho.'):'')+'</p></div>'+
     (DEV?'<div class="creditos mesa"><b>Mesa de som (modo desenvolvedor)</b><p>Tudo liberado; nada do que acontecer aqui é gravado. Toque para ouvir cada efeito.</p>'+
       Som.nomes().map(n=>'<button data-fx="'+n+'">'+n+'</button>').join('')+
       (TEMVIBRA?'<p>Vibrações</p>'+Object.keys(TREME).map(n=>'<button data-tr="'+n+'">'+n+'</button>').join(''):'')+'</div>':'');
@@ -2347,12 +2482,90 @@ $('aj-lista').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.fx){Som.fx(b.dataset.fx);return}
   if(b.dataset.tr){vibra(b.dataset.tr);return}
+  if(b.dataset.a==='compra'){Som.fx('clique');abreCompra('ajustes');return}
   if(b.dataset.a==='estat'){Som.fx('clique');espalha(Sim.estat(SV),b.querySelector('em'));return}
   if(b.dataset.a==='som'){Som.troca();Som.fx('clique')}
   else if(b.dataset.a==='vib'){SV.vib=SV.vib===0?1:0;salva();Som.fx('clique');vibra('abraco')}
   abreAjustes();
 });
-$('b-volta2').onclick=()=>{Som.fx('clique');abreMapa()};
+$('b-volta2').onclick=()=>{Som.fx('clique');abreInicio()};
+/* ---------- Jogo completo: uma compra só, na loja do aparelho ----------
+   Só existe dentro do app. No site dos testadores não há loja, então lá tudo fica aberto. Quem fala com a App Store e
+   com o Google Play é o LojaPlugin, no projeto de cada app:
+     Loja.estado({teste})  {comprado:'sim'|'nao'|'?', producao, pendente}   a partir do que a loja guarda no aparelho
+     Loja.produto()  {preco:'R$ 9,90', pode}                          o preço vem sempre da loja, nunca do jogo
+     Loja.compra()   {fim:'comprou'|'cancelou'|'pendente'|'falhou', producao}
+     Loja.restaura() o mesmo que estado(), depois de perguntar à loja
+   e o evento 'loja' na janela, quando algo muda por fora (aprovação de um responsável, reembolso).
+   A compra fica anotada no jogo salvo, para o jogo abrir sem internet. Só um 'nao' da loja tira; '?' (não sei) não tranca
+   ninguém. Compra de teste (2) não vale na loja de verdade. */
+let lojaSit={preco:null,pode:true,ocupada:false,pendente:false,recado:''},voltaCompra='mapa',pedidoPreco=0;
+/* a loja pode não responder: ninguém fica esperando para sempre */
+const naLoja=(met,ms)=>Promise.race([nat('Loja',met,{teste:SV.compra===2}),new Promise(r=>setTimeout(()=>r(null),ms))]);
+function anotaCompra(r){
+  if(!r)return;
+  const antes=SV.compra;
+  if(r.comprado==='sim')SV.compra=r.producao?1:2;
+  else if(r.comprado==='nao'||(SV.compra===2&&r.producao))SV.compra=0;
+  lojaSit.pendente=!!r.pendente&&!SV.compra;
+  if(SV.compra===antes)return;
+  salva();
+  if(tela==='t-mapa')abreMapa();else if(tela==='t-ajustes')abreAjustes();
+}
+function confereLoja(){if(LOJA&&copiaPronta)naLoja('estado',15000).then(r=>{anotaCompra(r);if(tela==='t-compra'&&!lojaSit.ocupada)pintaCompra()})}
+function abreCompra(de){
+  voltaCompra=de;SV.visto.compra=1;salva();mostra('t-compra');lojaSit.recado='';pintaCompra();
+  if(!completo())buscaPreco();
+}
+function buscaPreco(){
+  const n=++pedidoPreco;lojaSit.preco=null;pintaCompra();
+  naLoja('produto',15000).then(r=>{if(n!==pedidoPreco)return;lojaSit.preco=r&&r.preco||'';lojaSit.pode=!r||r.pode!==false;if(tela==='t-compra')pintaCompra()});
+}
+function pintaCompra(){
+  const L=lojaSit,pronto=completo();
+  /* pelos Ajustes dá para comprar desde a primeira partida: quem ainda não chegou lá precisa saber que a compra não pula fases */
+  const ordem=Sim.liberada(SV,PRIMEIRAPAGA,false)?'':'<p class="recado">As fases abrem em ordem. As novas vêm depois da '+(Sim.num(PRIMEIRAPAGA)-1)+'.</p>';
+  let h='<div class="cartao compra"><canvas class="bicho" width="300" height="300" aria-hidden="true"></canvas>';
+  if(pronto)h+='<h3>O quintal é todo seu!</h3><p class="graca">Obrigado! A Jujuba agradece com um abraço.</p>'+ordem+'<div class="acoes"><button class="bt" data-a="mapa">Ver o mapa</button></div>';
+  else{
+    const semLoja=L.preco==='',recado=L.recado||(L.pendente?'A compra está esperando aprovação. Quando ela sair, as fases abrem sozinhas.':!L.pode?'As compras estão desligadas neste aparelho.':semLoja?'A loja não respondeu. Confira a internet e tente de novo.':'');
+    h+='<h3>O quintal continua</h3><p class="graca">Mais '+NPAGAS+' fases'+(Sim.noiteAberta(SV)?', de dia e de noite':'')+', com lugares e bichos que a Jujuba ainda não abraçou.</p>'+
+      '<ul><li>Uma compra só, sem assinatura.</li><li>Sem anúncios.</li><li>Vale nos seus aparelhos com a mesma conta da loja.</li></ul>'+ordem+
+      (recado?'<p class="recado" role="status">'+recado+'</p>':'')+'<div class="acoes">'+
+      (semLoja&&L.pode?'<button class="bt" data-a="preco"'+(L.ocupada?' disabled':'')+'>Tentar de novo</button>'
+        :'<button class="bt" data-a="compra"'+(L.ocupada||L.preco===null||!L.preco||!L.pode||L.pendente?' disabled':'')+'>'+(L.ocupada||L.preco===null?'Falando com a loja…':L.preco?'Liberar por <span id="cp-preco"></span>':'Liberar')+'</button>')+
+      '<button class="bt leve" data-a="restaura"'+(L.ocupada?' disabled':'')+'>Já comprei: restaurar</button></div>'+
+      '<p class="miudo">É criança? Chame quem cuida de você antes de comprar.</p>';
+  }
+  $('cp-lista').innerHTML=h+'</div>';
+  const pr=$('cp-preco');if(pr)pr.textContent=L.preco;
+  const c=$('cp-lista').querySelector('canvas').getContext('2d');
+  pintaCabeca(c,140,150,0,225,1,{humor:pronto?'feliz':'normal',olhar:0,lingua:0});
+}
+$('cp-lista').addEventListener('click',ev=>{
+  const b=ev.target.closest('button'),a=b&&b.dataset.a;if(!a||b.disabled)return;Som.fx('clique');
+  if(a==='mapa'){abreMapa();return}
+  if(a==='preco'){lojaSit.recado='';buscaPreco();return}
+  lojaSit.ocupada=true;lojaSit.recado='';pintaCompra();
+  /* a compra espera a pessoa o tempo que for: senha, rosto, responsável */
+  (a==='compra'?nat('Loja','compra'):naLoja('restaura',90000)).then(r=>{
+    const tinha=completo();lojaSit.ocupada=false;
+    if(a==='compra'){
+      const f=r&&r.fim;
+      if(f==='comprou')anotaCompra({comprado:'sim',producao:r.producao});
+      else if(f==='pendente')lojaSit.pendente=true;
+      else if(f!=='cancelou')lojaSit.recado='A compra não foi concluída. Confira a internet e tente de novo.';
+    }else{
+      anotaCompra(r);
+      if(!completo())lojaSit.recado=r&&r.ok!==false?'Não achei essa compra nesta conta da loja.':'A loja não respondeu. Confira a internet e tente de novo.';
+    }
+    if(!tinha&&completo()){Som.fx('trofeu');vibra('abraco')}
+    if(tela==='t-compra')pintaCompra();
+  });
+});
+const saiDaCompra=()=>voltaCompra==='ajustes'?abreAjustes():abreMapa();
+$('b-volta3').onclick=()=>{Som.fx('clique');saiDaCompra()};
+window.addEventListener('loja',confereLoja);
 function tema(){if(!S)return TEMAS.quintal;if(S.cfg.dia)return TEMAS[['quintal','pomar','brejo','semfim'][S.cfg.dia%4]];if(S.cfg.semfim)return TEMAS.semfim;return TEMAS[lugarDe(S.cfg.id).id]}
 /* A fase 6 não tem dica própria: em tela de toque, ensina a virar sem levantar o dedo. */
 const TOQUE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
@@ -2399,7 +2612,7 @@ function comeca(cfg,noite,devagar){
   if(cfg.dia)cfg=Sim.doDia(hoje()); /* "de novo" depois da meia-noite já é o quintal do dia seguinte */
   noiteAgora=!!noite;
   S=Sim.cria(cfg,cfg.dia||(PASSO?12345:(Math.random()*2147483647)|0),{noite:noiteAgora,calma});
-  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;duv=[];tarde=null;virou=false;segura=false;parts=[];flashes=[];voos=[];lequeK=0;lequeAte=0;fantasmas=[];nasc={};felizAte=0;treme=0;escuro=noiteAgora?1:0;
+  esperando=true;pausado=false;fim=null;acc=0;antesPasso=null;desvio=null;duv=[];tarde=null;virou=false;segura=false;parts=[];flashes=[];voos=[];lequeK=0;lequeAte=0;fantasmas=[];nasc={};espia={};pulinhos={};felizAte=0;treme=0;sustoT=0;escuro=noiteAgora?1:0;
   angCab=Math.atan2(Sim.DIRS[S.dir][1],Sim.DIRS[S.dir][0]);
   falas=[];falaIni='';esbarraT=0;
   const ch=cfg.semfim?'semfim':noiteAgora?(cfg.id===1?'noite':''):CHEGADA[cfg.id]?cfg.id:'';
@@ -2485,7 +2698,15 @@ function solta(tipo,x,y,n,o){
     parts.push({tipo,x:x+(Math.random()-.5)*U*.3,y:y+(Math.random()-.5)*U*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(o.sobe||0),v:0,vm:(o.vm||.7)*(.7+Math.random()*.6),tam:(o.tam||.12)*U*(.7+Math.random()*.6),cor:o.cor,txt:o.txt});
   }
 }
-function texto(x,y,txt,cor){parts.push({tipo:'txt',x,y,vx:0,vy:-34,v:0,vm:1,tam:U*.5,txt,cor:cor||'#fff'})}
+/* Onde vai o "!" do susto: em cima da cabeça. Na primeira fileira não cabe (cairia fora do quadro, acima da cerca):
+   aí vai ao lado da cabeça, do lado do meio do quintal, e, se o corpo estiver dos dois lados, embaixo dela. */
+function exclama(h){
+  const k=S.cobra[0];if(k.y>0)return{x:h.x,y:h.y-U*.75};
+  const livre=(x,y)=>x>=0&&x<S.W&&y<S.H&&!S.cobra.some(g=>g.x===x&&g.y===y),l=k.x<S.W/2?1:-1;
+  for(const[dx,dy]of[[l,0],[-l,0],[0,1]])if(livre(k.x+dx,k.y+dy))return{x:h.x+dx*U*.95,y:h.y+dy*U+U*.38};
+  return{x:h.x,y:h.y+U*.38};
+}
+function texto(x,y,txt,cor,tam){parts.push({tipo:'txt',x,y,vx:0,vy:-34,v:0,vm:1,tam:U*(tam||.5),txt,cor:cor||'#fff'})}
 
 const FRASEBICHO={caramujo:['O caramujo vai reagir. Dê a ele uns vinte minutos.','O caramujo tentou fugir. Ninguém percebeu.','O caramujo disse que estava com pressa. Mentira.','O caramujo gritou socorro. Chega semana que vem.','O caramujo já estava em casa. Sempre está.'],galinha:['A galinha vai abrir um B.O.','A galinha fingiu desmaio. Abriu um olho para conferir.','A galinha jura que deixou. Ninguém acredita.','A galinha botou um ovo de susto. Brinde.','A galinha já contou para o galinheiro. Aumentou um pouco.'],
   sapo:['O sapo não virou príncipe. A Jujuba nem ligou.','O sapo esperava um beijo. Veio abraço mesmo.','O sapo engoliu em seco. E uma mosca.','O sapo coaxou fino.','O sapo pulou de alegria. Sem sair do lugar.'],capivara:['A capivara não ligou. Mas deixou.'],
@@ -2544,7 +2765,9 @@ function evento(e){
       if(pool&&(nova||Math.random()<(S.cfg.semfim?.15:.3))){SV.visto['fala-'+b0.t]=1;const q=PX({x:b0.x+(b0.w-1)/2,y:b0.y+(b0.w-1)/2});fala(nova?pool[0]:sorte(pool),q.x,q.y,{espera:.55})}
     }else if(e.frutas){felizAte=agora+600;for(const i of e.cel){const x=i%S.W,y=(i-x)/S.W,p=PX({x,y});solta('cor',p.x,p.y,1,{v:20,sobe:40,vm:.7,tam:.11})}}
   }else if(e.t==='susto'){if(e.n===1){
-    Som.fx(e.causa==='agua'?'agua':'susto');texto(h.x,h.y-U*.7,'!','#fff');vibra('susto');
+    /* o susto precisa ser visto: "!" grande, a cerca acende em vermelho por um instante, um anel abre em volta da
+       cabeça e a tela dá um tranco leve. É só tela: não muda a duração do susto nem segura nenhum deslize. */
+    Som.fx(e.causa==='agua'?'agua':'susto');const ex=exclama(h);texto(ex.x,ex.y,'!','#FFE14D',1.05);vibra('susto');sustoT=agora;treme=Math.max(treme,.3);
     if(e.causa==='agua'){const d=Sim.DIRS[S.dir],q=PX({x:S.cobra[0].x+d[0]*.55,y:S.cobra[0].y+d[1]*.55});solta('po',q.x,q.y,9,{cor:'#E4F6FB',v:80,vm:.5,tam:.08})}
   }}
   else if(e.t==='morre'){Som.fx('morre');treme=1;vibra('morre');solta('estrela',h.x,h.y,6,{v:70,vm:.9,tam:.15,cor:'#FFE58A'})}
@@ -2555,6 +2778,9 @@ function evento(e){
   else if(e.t==='portal')Som.fx('portal');
   else if(e.t==='sai'){const b=S.bichos.find(x=>x.id===e.id);if(b){const o=(b.w-1)/2,p=PX({x:b.x+o,y:b.y+o});nasc['b'+b.id]=agora;Som.fx('sai',120);solta('po',p.x,p.y,6*b.w,{cor:'#7A4E26',v:55*b.w,sobe:30,vm:.5,tam:.09})}}
   else if(e.t==='entra'){fantasmas.push({b:e.b,v:0,vm:.3,some:true});Som.fx('entra',120)}
+  /* tatu correndo para a toca levanta poeira; tatu que desiste dá um pulinho e vira */
+  else if(e.t==='tatu'){const b=S.bichos.find(x=>x.id===e.id);if(b&&b.corre){const o=(b.w-1)/2,p=PX({x:b.px+o,y:b.py+o});solta('po',p.x,p.y+U*.2,3*b.w,{cor:'#B98A56',v:40,sobe:14,vm:.4,tam:.07})}}
+  else if(e.t==='desiste'){const b=S.bichos.find(x=>x.id===e.id);if(b){const o=(b.w-1)/2,p=PX({x:b.x+o,y:b.y+o});pulinhos[b.id]=agora;Som.fx('esbarra',400);solta('po',p.x,p.y+U*.2,4*b.w,{cor:'#B98A56',v:45,sobe:16,vm:.4,tam:.07})}}
   else if(e.t==='porteira')Som.fx(e.f?'fecha':'abre',90);
   else if(e.t==='ponte')Som.fx('toc',70);
   else if(e.t==='voa'){
@@ -2572,7 +2798,7 @@ function evento(e){
     for(const b of e.bichos){const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});solta('po',p.x,p.y,7*b.w,{cor:'#F1E3C2',v:80,vm:.45,tam:.07})}
     if(agora-esbarraT>5000){esbarraT=agora;const b=e.bichos[0],q=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fala(sorte(DESCULPA),q.x,q.y)}
   }
-  else if(e.t==='esbarra'){Som.fx('esbarra',500);{const bb=S.bichos.find(x=>x.id===e.id);if(bb&&bb.t==='boi')Som.fx('muu',2500)}if(agora-esbarraT>6000&&Math.random()<.5){const b=S.bichos.find(x=>x.id===e.id);if(b&&ESBARRA[b.t]){esbarraT=agora;const q=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fala(sorte(ESBARRA[b.t]),q.x,q.y)}}}
+  else if(e.t==='esbarra'){Som.fx('esbarra',500);{const bb=S.bichos.find(x=>x.id===e.id);if(bb&&bb.t==='boi')Som.fx('muu',2500);if(bb&&bb.casa){const q=PX({x:bb.x+(bb.w-1)/2,y:bb.y+(bb.w-1)/2});pulinhos[bb.id]=agora;texto(q.x,q.y-U*.55*bb.w,'!','#fff')}}if(agora-esbarraT>6000&&Math.random()<.5){const b=S.bichos.find(x=>x.id===e.id);if(b&&ESBARRA[b.t]){esbarraT=agora;const q=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});fala(sorte(ESBARRA[b.t]),q.x,q.y)}}}
   else if(e.t==='luz'){Som.fx('luz');felizAte=agora+1300;vibra('luz');texto(h.x,h.y-U*.7,'acendeu!','#F4FFC2');for(const v of e.vagas){const p=PX(v);solta('po',p.x,p.y,14,{cor:'#ECFFA0',v:90,vm:.9,tam:.09})}}
   else if(e.t==='nasce')nasc[e.x+','+e.y]=agora;
   else if(e.t==='chega'){for(const b of S.bichos)if(b.id===e.id){const p=PX(b);nasc['b'+b.id]=agora;solta('po',p.x,p.y,8,{cor:'#fff',v:50,vm:.5})}}
@@ -2591,7 +2817,7 @@ function depoisDoPasso(ev){
    Refeito, o passo pode mudar o que um bicho fez: o sapo pula com a cabeça a duas casas, e com a virada ela pode nem
    chegar lá. Por isso os bichos em dúvida (Sim.duvida) esperam a janela fechar para se mexer e fazer barulho: duv
    guarda os números deles e tarde, os acontecimentos que ficaram para depois. */
-const JANELA=.45,MEXE={anda:1,pulo:1,tatu:1,sai:1,entra:1,porteira:1,boi:1,tronco:1,ponte:1,nada:1,pata:1,volta:1};
+const JANELA=.45,MEXE={anda:1,pulo:1,tatu:1,sai:1,entra:1,desiste:1,porteira:1,boi:1,tronco:1,ponte:1,nada:1,pata:1,volta:1};
 let antesPasso=null,desvio=null,duv=[],tarde=null,virou=false,segura=false;
 const perAgora=()=>Sim.periodo(S)*(desvio?desvio.estica:1);
 function tique(){
@@ -2625,14 +2851,14 @@ function acaba(){
   const lg=S.cfg.semfim?null:lugarDe(S.cfg.id),pl=lg?Sim.LUGARES[Sim.LUGARES.indexOf(lg)+1]:null,tinhaLugar=!!pl&&Sim.liberada(SV,pl.fases[0],false);
   const r=Sim.registra(SV,S),nov=Sim.trofeus(SV,S);
   if(!S.cfg.semfim){const k=S.cfg.id+(noiteAgora?'n':'');derrotas[k]=fim==='morreu'?(derrotas[k]||0)+1:0}
-  if(S.cfg.semfim&&!S.cfg.dia&&SV.semfim.jogos===1&&!SV.dia.dias)avisa('Novo no mapa: Quintal do dia');
-  salva();trofeusNovos(nov);
+  if(S.cfg.semfim&&!S.cfg.dia&&SV.semfim.jogos===1&&!SV.dia.dias)avisa('Abriu o Quintal do dia');
+  salva();trofeusNovos(nov);if(S.cfg.semfim)placar();
   /* dois finais: a capivara abre a noite; o jacaré fecha a Lagoa */
   let final='';
   if(fim==='venceu'&&!eraFeita&&!noiteAgora){
     const id=S.cfg.id;
-    if(id===6)avisa('Novo no mapa: Sem fim');
-    if(pl&&!tinhaLugar&&Sim.liberada(SV,pl.fases[0],false))avisa('Novo lugar: '+pl.nome);
+    if(id===6)avisa('Abriu o Sem fim');
+    if(pl&&!tinhaLugar&&Sim.aberta(SV,pl.fases[0],false,completo()))avisa('Novo lugar: '+pl.nome);
     if(!tinhaNoite&&Sim.noiteAberta(SV))final='noite';
     else if(id===24)final='tudo';
     else if(id===50)final='horta';
@@ -2651,9 +2877,15 @@ function cartaoFim(r,final){
   if(cfg.semfim){
     const d=cfg.dia;
     h='<h3>'+(r.rec?(d?'Melhor de hoje!':'Recorde novo!'):'Fim do passeio')+'</h3><p class="pontos">'+S.pts+'</p><p class="sub">'+(d?'Quintal do dia · '+dataBr(d)+' · '+Sim.regraDoDia(d).nome+'<br>':'')+S.abracos+(S.abracos===1?' abraço':' abraços')+' · '+S.comidas+(S.comidas===1?' laranja':' laranjas')+(r.rec||!(d?SV.dia.rec:SV.semfim.rec)?'':' · '+(d?'melhor de hoje '+SV.dia.rec:'recorde '+SV.semfim.rec))+(d&&Sim.sequencia(SV,d)>1?'<br>'+Sim.sequencia(SV,d)+' dias seguidos':'')+'</p>'+
-      '<p class="graca">'+sorte(FRASEFIM[S.causa]||FRASEFIM.cerca)+'</p><div class="acoes"><button class="bt" data-a="denovo">De novo</button>'+(d?'<div class="duas"><button class="bt leve" data-a="conta">Compartilhar</button><button class="bt leve" data-a="mapa">Mapa</button></div>':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div>';
+      '<p class="graca">'+sorte(FRASEFIM[S.causa]||FRASEFIM.cerca)+'</p><div class="acoes"><button class="bt" data-a="denovo">De novo</button>'+
+      /* o Sem fim e o Quintal do dia voltam para a tela inicial, que é de onde se entra neles.
+         com ranking: no Sem fim, Ranking e Início lado a lado; no Quintal do dia, Ranking e Compartilhar, e o Início embaixo
+         (o ranking do dia só aparece se o quintal jogado é o da data que vale no ranking: ver Sim.placares) */
+      (!TEMPLACAR||(d&&d!==Sim.diaBrasilia(Date.now()))?(d?'<div class="duas"><button class="bt leve" data-a="conta">Compartilhar</button><button class="bt leve" data-a="inicio">Início</button></div>':'<button class="bt leve" data-a="inicio">Início</button>')
+       :d?'<div class="duas"><button class="bt leve" data-a="ranking">Ranking</button><button class="bt leve" data-a="conta">Compartilhar</button></div><button class="bt leve" data-a="inicio">Início</button>'
+       :'<div class="duas"><button class="bt leve" data-a="ranking">Ranking</button><button class="bt leve" data-a="inicio">Início</button></div>')+'</div>';
   }else if(fim==='venceu'){
-    const e=r.e,seg=Math.round(S.tempo/100)/10,p=Sim.par(cfg,noiteAgora),pf=Sim.seguinte(cfg.id),prox=pf&&Sim.liberada(SV,pf.id,noiteAgora)?pf:null;
+    const e=r.e,seg=Math.round(S.tempo/100)/10,p=Sim.par(cfg,noiteAgora),pf=Sim.seguinte(cfg.id),prox=pf&&Sim.aberta(SV,pf.id,noiteAgora,completo())?pf:null;
     const frase=final==='noite'?'O brejo inteiro foi abraçado. De noite tem mais. E lá adiante também.':final==='tudo'?'A lagoa inteira coube num abraço. O jacaré não reagiu. Dizem que isso é bom sinal.':final==='horta'?'O tatu-canastra voltou para a toca. Devagar, para ninguém achar que gostou.':final==='curral'?'O boi voltou a pastar como se nada fosse. Mas abanou o rabo.':final==='mata'?'Ninguém nunca tinha abraçado o porco-espinho. Ele achou ótimo. A Jujuba achou ardido.':final==='jardim'?'O pavão abriu o leque. A pavoa fingiu que não viu. Abraço a dois é assim.':final==='riacho'?'A sucuri abraçou de volta. Levou um tempo para desfazer o nó.':final==='terreiro'?'Jiboia abraça. Agora o quintal inteiro sabe.':r.devagar?'Foi no passo do caramujo, mas foi. Ele fica no mapa até você vencer esta fase no ritmo normal.':r.livrou?'Agora foi no ritmo normal. O caramujo saiu do mapa. Devagar, mas saiu.':cfg.meta.tipo==='abracos'?sorte(FRASEBICHO[ultimoBicho]||FRASEFRUTA):sorte(FRASEFRUTA);
     h='<h3>'+(final==='noite'?'Abraçou todo mundo!':final==='tudo'?'Abraçou a lagoa!':final==='horta'?'Abraçou o tatuzão!':final==='curral'?'Abraçou o boi!':final==='mata'?'Abraçou o porco-espinho!':final==='jardim'?'Abraçou o pavão!':final==='riacho'?'Abraçou a prima!':final==='terreiro'?'Abraçou o quintal inteiro!':cfg.meta.tipo==='abracos'?'Abraçado!':'Que fome!')+'</h3><p class="sub">Fase '+Sim.num(cfg.id)+' · '+cfg.nome+'</p><div class="estrelas">'+
       '<div class="s"><i>★</i>'+(r.devagar?'<span class="dv">'+ICO.caramujo+'</span>Devagar':'Concluiu')+'</div><div class="'+(e&2?'s':'')+'"><i>★</i>'+(e&2?'Rápida: '+String(seg).replace('.',',')+' s':'Em até '+p+' s')+'</div><div class="'+(e&4?'s':'')+'"><i>★</i>'+(e&4?'Sem susto':S.sustos+(S.sustos===1?' susto':' sustos'))+'</div></div>'+
@@ -2668,7 +2900,7 @@ function cartaoFim(r,final){
 }
 function pausa(){
   if(tela!=='t-jogo'||fim||pausado)return;pausado=true;
-  cartao('<h3>Pausa</h3><p class="sub">'+(S.cfg.dia?'Quintal do dia':S.cfg.semfim?'Sem fim':'Fase '+Sim.num(S.cfg.id)+' · '+S.cfg.nome)+'</p><div class="acoes"><button class="bt" data-a="segue">Continuar</button><div class="duas"><button class="bt leve" data-a="denovo">Recomeçar</button><button class="bt leve" data-a="mapa">Mapa</button></div><button class="bt leve" data-a="som">'+NOMESOM[SV.som]+'</button></div>');
+  cartao('<h3>Pausa</h3><p class="sub">'+(S.cfg.dia?'Quintal do dia':S.cfg.semfim?'Sem fim':'Fase '+Sim.num(S.cfg.id)+' · '+S.cfg.nome)+'</p><div class="acoes"><button class="bt" data-a="segue">Continuar</button><div class="duas"><button class="bt leve" data-a="denovo">Recomeçar</button>'+(S.cfg.semfim?'<button class="bt leve" data-a="inicio">Início</button>':'<button class="bt leve" data-a="mapa">Mapa</button>')+'</div><button class="bt leve" data-a="som">'+NOMESOM[SV.som]+'</button></div>');
 }
 $('b-pausa').onclick=()=>{Som.fx('clique');pausa()};
 $('cartao').addEventListener('click',ev=>{
@@ -2679,15 +2911,17 @@ $('cartao').addEventListener('click',ev=>{
   else if(a==='normal')comeca(S.cfg,noiteAgora,false);
   else if(a==='prox')comeca(Sim.seguinte(S.cfg.id),noiteAgora);
   else if(a==='mapa'){S=null;abreMapa()}
+  else if(a==='inicio'){S=null;abreInicio()}
   else if(a==='som'){Som.troca();b.textContent=NOMESOM[SV.som]}
   else if(a==='conta')conta(b);
+  else if(a==='ranking')ranking(S.cfg.dia?'dia':'semfim');
 });
 /* Resultado do Quintal do dia em uma linha, para mandar a quem também joga. Sem link e sem nome de ninguém. */
 function conta(b){
   const sq=Sim.sequencia(SV,S.cfg.dia),txt='Enrolada · Quintal do dia '+dataBr(S.cfg.dia)+' ('+Sim.regraDoDia(S.cfg.dia).nome.toLowerCase()+') · '+S.pts+' pontos, '+S.abracos+(S.abracos===1?' abraço':' abraços')+'.'+(sq>1?' '+sq+' dias seguidos.':'')+' E você?';
   espalha(txt,b);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&tela==='t-jogo'&&!esperando&&!fim)pausa();if(!document.hidden&&NATIVO)Som.acorda()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tela==='t-jogo'&&!esperando&&!fim)pausa();if(!document.hidden&&NATIVO){Som.acorda();confereLoja()}});
 
 /* ---------- Toque: deslizar em qualquer lugar da tela. O dedo não precisa levantar para virar de novo. ---------- */
 function manda(d){
@@ -2722,23 +2956,90 @@ window.addEventListener('keydown',e=>{
     else if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(pausado){pausado=false;$('veu').hidden=true}else pausa()}
     else if(e.key==='Enter'&&!$('veu').hidden){const b=$('cartao').querySelector('.bt');if(b)b.click()}
     else if(e.key===' '&&PASSO&&!esperando&&!fim&&!pausado){e.preventDefault();tique()}
-  }else if(tela==='t-inicio'&&(e.key==='Enter'||e.key===' '))entra();
+  }else if(tela==='t-inicio'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(desperta())return;Som.fx('clique');segue()}
 });
 
-/* ---------- Início ---------- */
-let entrou=false;
-function entra(){
-  if(entrou)return;entrou=true;Som.acorda();
-  $('toque').hidden=true;
-  /* Dormindo, ela acorda no susto antes de o jogo começar, e isso vale um troféu secreto. */
-  if(sono>=1){acordaT=agora;Som.fx('susto');vibra('susto');setTimeout(()=>{const t=Sim.ganha(SV,'soneca');segue();if(t)trofeusNovos([t])},650)}
-  else{Som.fx('clique');segue()}
+/* ---------- Início: a tela de modos ----------
+   A tela inicial é o lugar de escolher o que jogar: Fases, Sem fim e Quintal do dia, e embaixo os botões miúdos
+   (Ranking, onde existe; Álbum, depois do primeiro troféu; Ajustes e Som). Pedido do Murilo em 29/12/2026: os dois modos
+   ficavam no fim do mapa, depois de cem fases. Sem fim e Quintal do dia aparecem desde a primeira vez, fechados, com
+   cadeado e a frase que diz como liberar (decisão dele; antes só apareciam depois de abertos). Quem nunca jogou começa
+   a fase 1 tocando em "Fases" ou em qualquer lugar fora dos botões, como sempre foi. */
+const ICOM={
+  fases:'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z" fill="#F4B93E" stroke="#B8860F" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  dia:'<svg viewBox="0 0 24 24" fill="none" stroke="#2C7C4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5" fill="#FFFDF3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/><circle cx="12" cy="15.2" r="2" fill="#EC6485" stroke="none"/></svg>',
+  ranking:'<svg viewBox="0 0 24 24"><path d="M4 20v-7h5v7M9 20V6h6v14M15 20v-5h5v5M3 20h18"/></svg>',
+  album:'<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8.5 20h7"/></svg>',
+  ajustes:'<svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 12h3M13 12h7M4 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg>',
+  seta:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  cadeado:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'
+};
+function montaInicio(){
+  const sf=Sim.feita(SV,6),qd=SV.semfim.jogos>0||SV.dia.dias>0,d=hoje(),r=SV.dia.d===d?SV.dia.rec:0,sq=Sim.sequencia(SV,d),rg=Sim.regraDoDia(d).nome;
+  /* a fase em que a pessoa está; quem chegou ao fim da parte grátis não lê aqui o número de uma fase que não pode abrir */
+  const prox=Sim.ORDEM.find(id=>Sim.aberta(SV,id,false,completo())&&!Sim.feita(SV,id,false));
+  const modo=(a,cl,ico,nome,sub,novo)=>'<button class="modo'+(cl?' '+cl:'')+'" data-a="'+a+'"'+(cl==='fechado'?' aria-disabled="true"':'')+'><i>'+ico+'</i><div><b>'+nome+(novo?'<span class="novo">novo</span>':'')+'</b><span class="sub">'+sub+'</span></div>'+(cl==='fechado'?ICOM.cadeado:ICOM.seta)+'</button>';
+  let h=modo('fases','principal',ICOM.fases,'Fases',!Sim.feita(SV,1)?'Começar na fase 1':prox?'Continuar na fase '+Sim.num(prox):Sim.totalEstrelas(SV,false)+' de '+Sim.FASES.length*3+' estrelas');
+  h+=sf?modo('semfim','',ICO.laranja,'Sem fim',SV.semfim.rec?'Recorde: '+SV.semfim.rec+' pontos':'Até onde a Jujuba aguenta?',!SV.visto.semfim)
+       :modo('semfim','fechado',ICO.laranja,'Sem fim','Libera depois da fase 6');
+  h+=qd?modo('dia','',ICOM.dia,'Quintal do dia',rg,!SV.visto.dia)
+       :modo('dia','fechado',ICOM.dia,'Quintal do dia','Jogue o Sem fim para liberar');
+  let m='';
+  /* o ranking aparece junto com o Quintal do dia, depois da primeira partida de Sem fim: antes disso não há ponto para comparar */
+  if(TEMPLACAR&&qd)m+='<button class="miudo" data-a="ranking"><span class="ib">'+ICOM.ranking+'</span>Ranking</button>';
+  if(Object.keys(SV.trofeus).length)m+='<button class="miudo" data-a="album"><span class="ib">'+ICOM.album+'</span>Álbum</button>';
+  m+='<button class="miudo" data-a="ajustes"><span class="ib">'+ICOM.ajustes+'</span>Ajustes</button>';
+  m+='<button class="miudo" data-a="som" aria-label="'+NOMESOM[SV.som]+'"><span class="ib">'+ICO['som'+SV.som]+'</span>Som</button>';
+  $('modos').innerHTML=h+'<div class="miudos">'+m+'</div>';
+  /* a linha do Quintal do dia diz o máximo que couber na largura do aparelho */
+  if(qd){
+    const e=$('modos').querySelector('[data-a="dia"] .sub'),dias=sq+' dias seguidos';
+    const ops=r?(sq>1?[rg+' · melhor: '+r+' · '+dias,rg+' · '+dias,rg+' · melhor: '+r]:[rg+' · seu melhor: '+r+' pontos',rg+' · melhor: '+r])
+                :(sq>1?[rg+' · '+dias,dias]:[dataBr(d)+' · '+rg+' · igual para todo mundo',rg+' · igual para todo mundo',dataBr(d)+' · '+rg]);
+    for(const o of ops.concat(rg)){e.textContent=o;if(e.scrollWidth<=e.clientWidth)break}
+  }
+}
+let acordando=false;
+function abreInicio(){
+  sono=0;parada=0;acordaT=0;dormeT=0;acordando=false;$('toque').hidden=true;$('t-inicio').classList.remove('dorme');
+  mostra('t-inicio');salva();placar();montaInicio();
 }
 function segue(){
   /* quem nunca jogou cai direto na fase 1, sem cartão no meio do caminho */
-  if(Sim.feita(SV,1))abreMapa();else comeca(Sim.fase(1),false);
+  if(!Sim.feita(SV,1)){comeca(Sim.fase(1),false);return}
+  abreMapa();
+  /* o mapa abre no lugar da fase em que a pessoa está (a do "Continuar na fase N"), sem precisar rolar até lá */
+  const prox=Sim.ORDEM.find(id=>Sim.aberta(SV,id,false,completo())&&!Sim.feita(SV,id,false)),f=prox&&$('mp-lista').querySelector('[data-f="'+prox+'"]');
+  const l=f?f.closest('.lugar'):$('mp-lista').querySelector('[data-a="compra"]'); /* no fim da parte grátis, o cartão do fim do caminho */
+  $('mp-lista').scrollTop=l?Math.max(0,l.offsetTop-$('mp-lista').offsetTop-6):0;
 }
-$('t-inicio').addEventListener('click',entra);
+/* Dormindo, ela acorda no susto, e isso vale um troféu secreto. O toque (ou a tecla) que acorda não aperta botão nenhum.
+   Devolve true quando o toque foi gasto nisso. */
+function desperta(){
+  if(acordando)return true;
+  if(sono<1){sono=0;parada=0;return false}
+  acordando=true;acordaT=agora;Som.fx('susto');vibra('susto');
+  setTimeout(()=>{
+    const t=Sim.ganha(SV,'soneca');sono=0;parada=0;acordaT=0;dormeT=0;acordando=false;$('toque').hidden=true;$('t-inicio').classList.remove('dorme');
+    if(t)trofeusNovos([t]);if(tela==='t-inicio')montaInicio();
+  },650);
+  return true;
+}
+$('t-inicio').addEventListener('click',ev=>{
+  if(desperta())return;
+  const b=ev.target.closest('button');
+  if(!b){if(!Sim.feita(SV,1)){Som.fx('clique');segue()}return}
+  Som.fx('clique');
+  if(b.getAttribute('aria-disabled')){b.classList.remove('nao');void b.offsetWidth;b.classList.add('nao');return}
+  const a=b.dataset.a;
+  if(a==='fases')segue();
+  else if(a==='semfim'){SV.visto.semfim=1;comeca(Sim.SEMFIM,false)}
+  else if(a==='dia'){SV.visto.dia=1;comeca(Sim.doDia(hoje()),false)}
+  else if(a==='ranking')ranking();
+  else if(a==='album')abreAlbum();
+  else if(a==='ajustes')abreAjustes();
+  else if(a==='som'){Som.troca();montaInicio();Som.fx('clique')}
+});
 
 /* ---------- Quadro a quadro ---------- */
 /* Quanto do passo o bicho já andou (0 a 1, suavizado). Bicho em dúvida espera a janela da virada na casa fechar e
@@ -2814,8 +3115,20 @@ function desenhaJogo(dt){
     sombra(c,p.x,p.y+.3*U,.2*U*e,.06*U*e);
     c.save();c.translate(p.x,p.y+bob);c.scale(e,e);FRUTA[f.t](c,0,0,U);c.restore();
   }
+  /* tatu dentro da toca: dois olhos no escuro; nos dois últimos passos antes de sair, a cabeça sobe e espia */
+  const saindo=tarde?tarde.filter(e=>e.t==='sai').map(e=>e.id):[];
+  for(const b of S.tocas.concat(S.bichos.filter(x=>saindo.indexOf(x.id)>=0))){
+    const fora=saindo.indexOf(b.id)>=0,q=b.casa[b.em],o=(b.w-1)/2,p=PX({x:q.x+o,y:q.y+o});
+    const alvo=fora||b.dentro<=0?1:b.dentro===1?.7:b.dentro===2?.4:0;
+    espia[b.id]=(espia[b.id]||0)+(alvo-(espia[b.id]||0))*Math.min(1,dt*9);
+    let tapa=false;for(const g of S.cobra)if(g.x>=q.x&&g.x<q.x+b.w&&g.y>=q.y&&g.y<q.y+b.w){tapa=true;break}
+    if(!tapa)dEspia(c,p.x,p.y,b.w>1?U*2.25:U,t+b.id,S.status==='jogo'&&!esperando?espia[b.id]:0,b.w>1);
+  }
+  for(const id in espia)if(!S.tocas.some(b=>b.id==id)&&saindo.indexOf(+id)<0)espia[id]=0;
+  /* tatu em dúvida que ia entrar: fica parado na boca até a janela da virada fechar */
+  if(tarde)for(const e of tarde)if(e.t==='entra'){const o=(e.b.w-1)/2,p=PX({x:e.b.x+o,y:e.b.y+o});dBicho(c,e.b,p.x,p.y,U,t,0)}
   for(const b of S.bichos){
-    if(b.t==='sucuri')continue;
+    if(b.t==='sucuri'||saindo.indexOf(b.id)>=0)continue;
     const kb=kBicho(b,k);
     const o=(b.w-1)/2,a=PX({x:b.px+o,y:b.py+o}),z=PX({x:b.x+o,y:b.y+o}),p=b.mov&&k<1?mix(a,z,kb):z,pulo=b.mov&&k<1?Math.sin(kb*Math.PI):0;
     const n=nasc['b'+b.id],e=n?Math.min(1,(agora-n)/260):1;
@@ -2830,7 +3143,14 @@ function desenhaJogo(dt){
       if(Math.abs(b.x-qx)+Math.abs(b.y-qy)===1){const f=(t*.45+b.id*.37)%1,m=PX({x:(b.x+qx)/2,y:(b.y+qy)/2});if(f<.6){c.globalAlpha=Math.sin(f/.6*Math.PI)*.9;c.fillStyle='#EC6485';coracao(c,m.x,m.y-U*(.45+.5*f),U*.11);c.globalAlpha=1}}}}
     const vo=voos.find(v=>v.id===b.id);
     if(vo){const kk=Math.min(1,vo.v/vo.vm),ke=kk*kk*(3-2*kk),q=mix(PX(vo.de),z,ke);dBicho(c,Object.assign({},b,{olha:z.x>=PX(vo.de).x?1:-1,par:0}),q.x,q.y-Math.sin(kk*Math.PI)*U*1.1,U,t,2);continue}
-    if(e<1){c.save();c.translate(p.x,p.y);c.scale(e,e);dBicho(c,b,0,0,U,t,pulo);c.restore()}else dBicho(c,b,p.x,p.y,U,t,pulo);
+    /* pulinho de quem levou esbarrão ou desistiu do caminho */
+    const hp0=pulinhos[b.id],hk=hp0?Math.max(0,1-(agora-hp0)/240):0,sobe=hk?Math.sin(hk*Math.PI)*U*.16:0;
+    if(e<1){c.save();c.translate(p.x,p.y);c.scale(e,e);dBicho(c,b,0,0,U,t,pulo);c.restore()}else dBicho(c,b,p.x,p.y-sobe,U,t,pulo||(hk?1:0));
+    /* tatu esperando a Jujuba sair da frente: um pontinho por tentativa; no terceiro ele desiste */
+    if(b.casa&&b.trava>0&&!b.corre&&S.status==='jogo'){
+      const yy=p.y-U*(.5+.34*(b.w-1)),r=U*.055,n=Sim.PACIENCIA-1;
+      for(let i=0;i<n;i++){const xx=p.x+(i-(n-1)/2)*r*3.2,on=i<b.trava;c.fillStyle='rgba(42,28,20,'+(on?.9:.28)+')';bola(c,xx,yy-(on?Math.abs(Math.sin(t*7+i))*U*.03:0),r*1.35);c.fillStyle=on?'#fff':'rgba(255,255,255,.55)';bola(c,xx,yy-(on?Math.abs(Math.sin(t*7+i))*U*.03:0),r)}
+    }
   }
   /* bicho abraçado: cresce um pouco e some */
   for(const g of fantasmas){
@@ -2843,10 +3163,11 @@ function desenhaJogo(dt){
   /* a Jujuba */
   if(S.gates.length){
     /* porteiras: a folha acompanha o estado; nos dois últimos passos antes de mudar, balança */
-    if(gAnim.length!==S.gates.length||S.tick===0)gAnim=S.gates.map(g=>g.f?1:0);
+    if(gAnim.length!==S.gates.length||S.tick===0){gAnim=S.gates.map(g=>g.f?1:0);gVel=S.gates.map(()=>0)}
     const pd=(x,y)=>x<0||y<0||x>=S.W||y>=S.H||S.pedra[y*S.W+x]===1;
     S.gates.forEach((g,i)=>{
-      gAnim[i]+=((g.f?1:0)-gAnim[i])*Math.min(1,dt*13);
+      /* a folha é uma mola: chega depressa, passa um tiquinho do ponto e assenta */
+      {const h=Math.min(.03,dt);gVel[i]+=(((g.f?1:0)-gAnim[i])*300-gVel[i]*19)*h;gAnim[i]+=gVel[i]*h}
       const p=PX(g),fl=Sim.porteira(S,g).falta,av=S.status==='jogo'&&!esperando&&fl<=2?Math.sin(t*34)*.07*(fl<=1?1.5:1):0;
       dPorteira(c,p.x,p.y,U,gAnim[i],!(pd(g.x-1,g.y)||pd(g.x+1,g.y))&&(pd(g.x,g.y-1)||pd(g.x,g.y+1)),av);
     });
@@ -2868,12 +3189,23 @@ function desenhaJogo(dt){
   if(quente&&Math.random()<dt*14)parts.push({tipo:'po',x:hp.x,y:hp.y,vx:(Math.random()-.5)*30,vy:-30-Math.random()*30,v:0,vm:.5,tam:U*.09,cor:'rgba(255,255,255,.7)'});
   if(noiteAgora)pintaNoite(c,dt,hp,t,k,kb);
   /* partículas */
+  if(sustoT){
+    const q=(agora-sustoT)/450;
+    if(q>=1||q<0)sustoT=0;
+    else{
+      const a=1-q,hc=PX(S.cobra[0]);c.save();c.lineJoin='round';
+      c.strokeStyle='rgba(236,62,62,'+(.9*a).toFixed(2)+')';c.lineWidth=U*.08;c.strokeRect(PAD+U*.04,PAD+U*.04,S.W*U-U*.08,S.H*U-U*.08);
+      c.strokeStyle='rgba(255,225,77,'+(.95*a).toFixed(2)+')';c.lineWidth=U*.12*a+1;c.beginPath();c.arc(hc.x,hc.y,U*(.55+q*.9),0,6.2832);c.stroke();
+      c.restore();
+    }
+  }
   for(const p of parts){
     const q=p.v/p.vm,a=Math.max(0,1-q);
     c.globalAlpha=a;
     if(p.tipo==='cor'){c.fillStyle='#EC6485';coracao(c,p.x,p.y,p.tam*(.6+.6*Math.min(1,q*3)))}
     else if(p.tipo==='txt'){c.font='800 '+Math.round(p.tam)+'px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(28,58,41,.85)';c.lineJoin='round';
-      const tx=Math.max(PAD+p.tam*1.5,Math.min(PAD+S.W*U-p.tam*1.5,p.x));c.strokeText(p.txt,tx,p.y);c.fillStyle=p.cor;c.fillText(p.txt,tx,p.y)}
+      /* a margem dos lados é a de sempre, mas nunca maior que meia largura do texto (o "!" é estreito); e o texto não sobe para fora do quadro */
+      const mg=Math.min(p.tam*1.5,c.measureText(p.txt).width/2+4),tx=Math.max(PAD+mg,Math.min(PAD+S.W*U-mg,p.x)),ty=Math.max(PAD+p.tam*.78,p.y);c.strokeText(p.txt,tx,ty);c.fillStyle=p.cor;c.fillText(p.txt,tx,ty)}
     else if(p.tipo==='estrela'){c.fillStyle=p.cor;c.font=Math.round(p.tam*2.4)+'px system-ui';c.textAlign='center';c.fillText('★',p.x,p.y)}
     else{c.fillStyle=p.cor;bola(c,p.x,p.y,p.tam*(1-q*.5))}
   }
@@ -2906,6 +3238,12 @@ function pintaNoite(c,dt,hp,t,k,kb){
     for(const p of brilhos){const a=longe(p.x,p.y)*(.5+.12*Math.sin(t*2.6+p.y));if(a>.02){c.fillStyle='rgba(190,255,160,'+a.toFixed(2)+')';bola(c,p.x,p.y,U*.055)}}
     for(const g of S.gates)if(g.f){const p=PX(g),a=longe(p.x,p.y)*(.55+.1*Math.sin(t*3+g.x));if(a>.02){c.fillStyle='rgba(255,176,84,'+a.toFixed(2)+')';bola(c,p.x,p.y-U*.18,U*.065)}}
     for(const f of S.frutas){const p=PX(f),a=longe(p.x,p.y)*(.4+.3*Math.sin(t*2.4+f.x*2+f.y));if(a>.02){c.fillStyle='rgba(255,236,190,'+a.toFixed(2)+')';bola(c,p.x,p.y,U*.045)}}
+    for(const bi of S.tocas){
+      const q=bi.casa[bi.em],o=(bi.w-1)/2,p=PX({x:q.x+o,y:q.y+o});
+      if((t*.7+bi.id*1.3)%3.1<.13||S.cobra.some(g=>g.x>=q.x&&g.x<q.x+bi.w&&g.y>=q.y&&g.y<q.y+bi.w))continue;
+      const a=longe(p.x,p.y)*.7;if(a<.02)continue;
+      c.fillStyle='rgba(255,246,170,'+a.toFixed(2)+')';const d=U*.075*bi.w;bola(c,p.x-d,p.y+U*.05,U*.034*Math.sqrt(bi.w));bola(c,p.x+d,p.y+U*.05,U*.034*Math.sqrt(bi.w));
+    }
     for(const bi of S.bichos){
       const o=(bi.w-1)/2,z=PX({x:bi.x+o,y:bi.y+o}),p=bi.mov&&k<1?mix(PX({x:bi.px+o,y:bi.py+o}),z,kBicho(bi,k)):z;
       if((t*.7+bi.id*1.3)%3.1<.13)continue; /* pisca */
@@ -2942,11 +3280,11 @@ function desenhaInicio(){
   /* A Jujuba dá a volta num círculo com o título bem no meio (o centro vem de onde o título está de verdade na tela). */
   const rc=ci.getBoundingClientRect(),rl=tituloIni.getBoundingClientRect(),u=Math.max(24,Math.min(34,w/12));
   const mx=rl.width?rl.left+rl.width/2-rc.left:w/2,my=rl.height?rl.top+rl.height/2-rc.top:h*.46;
-  const R=Math.max(70,Math.min(w*.41,210,h*.3,my-u*1.2));
+  const R=Math.max(70,Math.min(w*.41,210,h*.3,my-u*1.2,$('modos').getBoundingClientRect().top-rc.top-my-u*.8));
   const pt=a=>({x:mx+R*Math.cos(a),y:my+R*Math.sin(a)});
   /* Soneca (surpresa, não anunciar): depois de um minuto parada nesta tela a Jujuba vai parando e dorme. */
   const dt=Math.min(.1,Math.max(0,t-tIni));tIni=t;
-  if(!entrou&&!$('abre')){parada+=dt;if(parada>=ESPERA&&sono<1){sono=Math.min(1,sono+dt/4.5);if(sono>=1){dormeT=t;$('toque').textContent='toque para acordar'}}}
+  if(!acordando&&!$('abre')){parada+=dt;if(parada>=ESPERA&&sono<1){sono=Math.min(1,sono+dt/4.5);if(sono>=1){dormeT=t;$('toque').hidden=false;$('t-inicio').classList.add('dorme')}}}
   const dorme=sono>=1,susto=acordaT>0;
   angIni+=dt*.75*(1-sono)*(1-sono);
   const a0=angIni,pts=[];for(let j=0;j<=70;j++)pts.push(pt(a0-j*2.8/70));
@@ -2992,11 +3330,11 @@ function quadro(a){
   requestAnimationFrame(quadro);
 }
 window.addEventListener('resize',ajusta);
-botaoSom();salva();
+montaInicio();salva();
 /* No app: se o navegador de dentro perdeu o jogo salvo, a cópia nativa volta. Depois disso ela passa a ser escrita. */
 if(NATIVO)nat('Preferences','get',{key:CHAVE}).then(r=>{
-  if(!tinhaSalvo&&r&&r.value){try{SV=Sim.migra(JSON.parse(r.value));botaoSom()}catch(e){}}
-  copiaPronta=true;salva();
+  if(!tinhaSalvo&&r&&r.value){try{SV=Sim.migra(JSON.parse(r.value));if(tela==='t-inicio')montaInicio()}catch(e){}}
+  copiaPronta=true;salva();confereLoja();
   /* No app a música começa junto com a tela de início, sem esperar o primeiro toque. */
   Som.acorda();
 });
@@ -3215,14 +3553,16 @@ if('serviceWorker' in navigator&&!window.Capacitor&&window.top===window&&(locati
 /* Porta dos fundos para os testes de tela. */
 /* Botão (ou gesto) de voltar do Android: quem chama é a casca do app (MainActivity). Devolve true quando o jogo
    cuidou do pedido; com false, o sistema guarda o app, como no botão de início. Na partida, voltar pausa; na pausa,
-   continua; no cartão do fim, vai para o mapa (antes de o cartão aparecer, nada: ele ainda vai precisar da partida);
-   no álbum e nos ajustes, volta ao mapa. */
+   continua; no cartão do fim, vai para o mapa, ou para a tela inicial no Sem fim e no Quintal do dia (antes de o
+   cartão aparecer, nada: ele ainda vai precisar da partida); no mapa, no álbum e nos ajustes, volta à tela inicial;
+   na tela inicial devolve false. */
 window.__voltar=()=>{
-  if(tela==='t-jogo'){if(fim){if(!$('veu').hidden){S=null;abreMapa()}}else if(pausado){pausado=false;$('veu').hidden=true}else pausa();return true}
-  if(tela==='t-album'||tela==='t-ajustes'){abreMapa();return true}
+  if(tela==='t-jogo'){if(fim){if(!$('veu').hidden){const sf=S.cfg.semfim;S=null;if(sf)abreInicio();else abreMapa()}}else if(pausado){pausado=false;$('veu').hidden=true}else pausa();return true}
+  if(tela==='t-album'||tela==='t-ajustes'||tela==='t-mapa'){abreInicio();return true}
+  if(tela==='t-compra'){saiDaCompra();return true}
   return false;
 };
-window.__jiboia={som:()=>Som.estado(),sons:()=>Som.nomes(),toca:n=>{Som.acorda();Som.fx(n)},estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa,abertura:t=>window.__abre&&window.__abre(t)};
+window.__jiboia={som:()=>Som.estado(),sons:()=>Som.nomes(),toca:n=>{Som.acorda();Som.fx(n)},estado:()=>S,salvo:()=>SV,fase:(id,noite)=>comeca(Sim.fase(id),noite),semfim:()=>comeca(Sim.SEMFIM,false),dia:()=>comeca(Sim.doDia(hoje()),false),mapa:abreMapa,inicio:abreInicio,abertura:t=>window.__abre&&window.__abre(t)};
 })();
 </script>
 </body>
