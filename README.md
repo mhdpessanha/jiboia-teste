@@ -1,10 +1,16 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **1.0.0, compilação 41**.
+Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **1.0.0, compilação 44**.
 
-Novidades da compilação 41: o abraço que não conta agora avisa. Quando a volta fecha em torno de um bicho mas sobra espaço demais lá dentro, o espaço pisca em branco e aparece "folgado demais!": antes não acontecia nada, e parecia defeito. A regra é a de sempre: o espaço fechado não pode ter mais casas do que a Jujuba tem gomos. A dica da quarta fase passou a dizer isso: "O abraço é do tamanho dela." Nenhuma fase mudou.
+Novidades da compilação 44: uma revisão das fases 41 a 90, depois de mais gente jogar. Quinze fases foram redesenhadas ou ganharam mais espaço, três dicas ficaram mais claras e a estrela de rapidez foi refeita nesses cinco lugares; as estrelas que você já tem continuam suas. Nenhuma fase mudou de lugar e nada do que já estava aberto fecha.
 
-Antes, na compilação 40: um acerto de texto na tela inicial. Nos dois modos ainda fechados, a frase do cadeado passou a falar em liberar: "Libera depois da fase 6" e "Jogue o Sem fim para liberar". Nada mais mudou.
+Antes, na compilação 43: um conserto. Num dos lugares do meio do jogo, o vizinho grande que aparece e some tinha parado de conseguir voltar para casa: chegava na porta, ficava parado do lado de fora e dava meia-volta, sem nunca entrar. Agora ele entra e some por um tempo, como devia. Quem já venceu as fases onde ele mora continua com elas vencidas e com as estrelas. Nada mais mudou.
+
+Na compilação 42: os avisos do topo da tela falam a mesma língua da tela inicial. Quando um modo é liberado, o aviso agora diz "Liberou o Sem fim" e "Liberou o Quintal do dia" (antes dizia "Abriu"). E a noite ganhou o aviso que faltava: "Liberou a noite" aparece na hora em que ela chega. Nada mais mudou.
+
+Na compilação 41: o abraço que não conta agora avisa. Quando a volta fecha em torno de um bicho mas sobra espaço demais lá dentro, o espaço pisca em branco e aparece "folgado demais!": antes não acontecia nada, e parecia defeito. A regra é a de sempre: o espaço fechado não pode ter mais casas do que a Jujuba tem gomos. A dica da quarta fase passou a dizer isso: "O abraço é do tamanho dela." Nenhuma fase mudou.
+
+Na compilação 40: um acerto de texto na tela inicial. Nos dois modos ainda fechados, a frase do cadeado passou a falar em liberar: "Libera depois da fase 6" e "Jogue o Sem fim para liberar". Nada mais mudou.
 
 Na compilação 39: a tela inicial virou o lugar de escolher o que jogar. Fases, Sem fim e Quintal do dia ficam à mão logo na abertura, e embaixo deles os botões de Álbum, Ajustes e Som (e o de Ranking, no app do iPhone). Sem fim e Quintal do dia aparecem desde o começo: fechados, com um cadeado e a frase que diz como abrir. O mapa ficou só com as fases e ganhou um botão de voltar. No fim de uma partida de Sem fim ou de Quintal do dia, o botão "Início" leva de volta a essa tela.
 

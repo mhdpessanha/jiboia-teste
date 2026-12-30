@@ -216,8 +216,9 @@ body.noite .estrelas div.s i{color:#B8C7FF}
 .compra .miudo{margin-top:14px;font-size:13.5px;font-weight:700;color:var(--tinta2);text-wrap:balance}
 .bt[disabled]{opacity:.55;cursor:default}
 
-/* Aviso (um por vez) */
-#aviso{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--tinta);color:var(--folha);border-radius:14px;padding:9px 16px;font-weight:800;font-size:15px;text-align:center;
+/* Aviso (um por vez). width:max-content: sem ele a caixa, por nascer no meio da tela, só usava metade da largura
+   e metade dos avisos quebrava em duas linhas. A largura máxima deixa livres os botões dos cantos do topo. */
+#aviso{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);width:max-content;max-width:calc(100% - 136px);text-wrap:balance;background:var(--tinta);color:var(--folha);border-radius:14px;padding:9px 16px;font-weight:800;font-size:15px;text-align:center;
   box-shadow:0 4px 0 rgba(0,0,0,.2);z-index:9;animation:aviso 2.6s both;pointer-events:none}
 @keyframes aviso{0%{transform:translate(-50%,-70px)}10%,88%{transform:translate(-50%,0)}100%{transform:translate(-50%,-70px)}}
 @media (prefers-reduced-motion:reduce){#m-bichos canvas.on{animation:none}.fase.vez,#toque,#dedo,.modo.nao{animation:none}.modos{transition:none}#abre{transition:none}}
@@ -435,48 +436,48 @@ const FASES=[
   dica:'',
   mapa:['.~~~.......','.~~~.......','...........','..v........','...........','...........','.....S.....','...........','........v..','...........','...........','.......~~~.','.......~~~.']},
  /* --- Horta (fases 41 a 50): os buracos de tatu têm dono. O tatu sai de um, passeia até o outro e some. --- */
- {id:41,nome:'O dono do buraco',dir:'R',corpo:'LLLLDRR',frutas:2,meta:{tipo:'abracos',n:1},periodo:240,par:10,tatus:[1],
+ {id:41,nome:'O dono do buraco',dir:'R',corpo:'LLLLDRR',frutas:2,meta:{tipo:'abracos',n:1},periodo:240,par:15,tatus:[1],
   dica:'Esse buraco tem dono. Ele sai, passeia até o outro e some de novo.',
-  mapa:['...........','...........','...........','...1...1...','...........','...........','...........','.....S.....','...........']},
- {id:42,nome:'Hora marcada',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:235,par:45,tatus:[1],
+  mapa:['...........','...........','...........','...1....1..','...........','...........','...........','.....S.....','...........']},
+ {id:42,nome:'Hora marcada',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:235,par:35,tatus:[1],
   dica:'Tatu fora da toca é tatu com pressa. Abrace no caminho.',
   mapa:['...........','..c.....c..','...........','.....1.....','...........','...........','...........','.....1.....','...........','.....S.....','...........']},
  {id:43,nome:'De tocaia',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:15,tatus:[1,2],
   dica:'Às vezes basta fechar a porta.',
   mapa:['...........','..#.....#..','.#1.....1#.','..#.....#..','...........','.....S.....','...........','..#.....#..','.#2.....2#.','..#.....#..','...........']},
- {id:44,nome:'Colheita',dir:'R',len:4,frutas:2,meta:{tipo:'frutas',n:10},periodo:230,par:30,tatus:[1,2],
+ {id:44,nome:'Colheita',dir:'R',len:4,frutas:2,meta:{tipo:'frutas',n:10},periodo:230,par:35,tatus:[1,2],
   dica:'',
   mapa:['...........','.....1.....','...........','...........','.2...#...2.','...........','...........','.....1.....','...........','.....S.....','...........']},
- {id:45,nome:'Canteiros',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:60,tatus:[1,2],
+ {id:45,nome:'Canteiros',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:30,tatus:[1,2],
   dica:'',
   mapa:['...........','..###.###..','...........','.1.......1.','...........','...........','...........','.2.......2.','...........','..###.###..','.....S.....']},
- {id:46,nome:'Tatu e galinha',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:40,tatus:[1],
+ {id:46,nome:'Tatu e galinha',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:30,tatus:[1],
   dica:'',
   mapa:['...........','.g.......g.','...........','...........','..1.....1..','...........','...........','...........','...........','.....S.....','...........']},
- {id:47,nome:'Tempero',dir:'R',len:5,frutas:2,pimentas:1,meta:{tipo:'abracos',n:3},periodo:230,par:45,tatus:[1,2],
+ {id:47,nome:'Tempero',dir:'R',len:5,frutas:2,pimentas:1,meta:{tipo:'abracos',n:3},periodo:230,par:30,tatus:[1,2],
   dica:'',
   mapa:['...........','...1.......','...........','.......2...','.....c.....','...........','...1.......','...........','.......2...','.....S.....','...........']},
- {id:48,nome:'Vizinhos de toca',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:100,tatus:[1,2],
+ {id:48,nome:'Vizinhos de toca',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:80,tatus:[1,2],
   dica:'',
   mapa:['...........','.....1.....','...........','...........','...#...#...','.2...s...2.','...#...#...','...........','...........','.....1.....','...........','.....S.....','...........']},
- {id:49,nome:'Horta cheia',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:140,tatus:[1,2],
+ {id:49,nome:'Horta cheia',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:100,tatus:[1,2],
   dica:'',
   mapa:['...........','.1.......g.','...........','...##.##...','.1.......2.','.....s.....','...........','...##.##...','.c.......2.','...........','...........','.....S.....','...........']},
- {id:50,nome:'O tatu-canastra',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:3},periodo:225,par:70,tatus:[1,2],
+ {id:50,nome:'O tatu-canastra',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:4},periodo:225,par:80,tatus:[1,2],
   dica:'Ele é grande e tem hora para tudo.',
-  mapa:['...........','.1.......1.','...........','....TT.....','....TT.....','...........','...........','...........','.TT.....TT.','.TT.....TT.','...........','.2...S...2.','...........']},
+  mapa:['...........','.1.......1.','...........','....TT.....','....TT.....','...........','.....s.....','...........','.TT.....TT.','.TT.....TT.','...........','.2....S..2.','...........']},
  {id:51,nome:'A porteira',dir:'R',len:4,frutas:2,meta:{tipo:'frutas',n:6},periodo:240,par:25,
   dica:'A porteira abre e fecha sozinha. Ela balança antes de mudar.',
   mapa:['...........','...........','...........','...........','...........','#####A#####','...........','...........','.....S.....','...........','...........']},
- {id:52,nome:'Porteira e cerca',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:30,
+ {id:52,nome:'Porteira e cerca',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:20,
   dica:'Porteira fechada também é cerca.',
-  mapa:['...........','...........','.###A#F###.','....c.c....','...........','...........','.....S.....','...........','...........']},
+  mapa:['...........','...........','.##A###F##.','...c...c...','...........','...........','.....S.....','...........','...........']},
  {id:53,nome:'Duas porteiras',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:8},periodo:235,par:40,
   dica:'',
   mapa:['...........','...........','...........','##A########','...........','...........','...........','########F##','...........','.....S.....','...........']},
- {id:54,nome:'Galinha no curral',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:15,
+ {id:54,nome:'Galinha no curral',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
   dica:'',
-  mapa:['...........','...........','..#######..','..#.....#..','..A.g.g.F..','..#.....#..','..#######..','...........','.....S.....','...........','...........']},
+  mapa:['...........','...........','..#######..','..#.....#..','..A.g.g.F..','..#.....#..','..#.....#..','..#.....#..','..#######..','...........','.....S.....','...........']},
  {id:55,nome:'Baias',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'Passe por cima da porteira aberta. Você vira a porta.',
   mapa:['...........','.#####.....','.#...#.....','.A.c.F.....','.#...#.....','.#####.....','.....#####.','.....#...#.','.....F.g.A.','.....#...#.','.....#####.','...........','.....S.....']},
@@ -488,10 +489,10 @@ const FASES=[
   mapa:['.....#.....','.....#.....','.....A.....','.....#.....','.....#.....','##F#####F##','.....#.....','.....#.....','...S.A.....','.....#.....','.....#.....']},
  {id:58,nome:'Pata na porteira',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:225,par:45,
   dica:'',
-  mapa:['...........','.....v.....','...........','#####A#####','...........','..g........','...........','...........','...........','#####F#####','...........','.....S.....','...........']},
- {id:59,nome:'Curral cheio',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:80,
+  mapa:['...........','.....v.....','...........','#####A#####','...........','..g........','...........','...........','...........','...........','...........','.....S.....','...........']},
+ {id:59,nome:'Curral cheio',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:90,
   dica:'',
-  mapa:['...........','..#######..','..A.c.c.F..','..#######..','...........','...#####...','...A.g.F...','...#####...','...........','.s.......s.','...........','.....S.....','...........']},
+  mapa:['...........','..#######..','..#.c.c.#..','..A..g..F..','..#.....#..','..#.....#..','..#######..','...........','...........','.....s.....','...........','.....S.....','...........']},
  {id:60,nome:'O boi',dir:'R',len:4,frutas:3,meta:{tipo:'abracos',n:3},periodo:225,par:80,
   dica:'Com as duas porteiras fechadas ele não sai.',
   mapa:['...........','...........','...........','...........','...#####...','...A.B.F...','...A...F...','...#####...','...........','.s.......s.','...........','.....S.....','...........']},
@@ -507,24 +508,24 @@ const FASES=[
  {id:64,nome:'Atrás da pedra',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
   dica:'Ouriço não sabe dar a volta.',
   mapa:['...........','...........','.c.#...#.c.','...#.u.#...','...#...#...','...#...#...','...........','...........','.....S.....','...........','...........']},
- {id:65,nome:'Galinha e ouriço',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
+ {id:65,nome:'Galinha e ouriço',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'',
   mapa:['...........','..g.....g..','...........','...u...u...','...........','...........','...........','...........','.....S.....','...........','...........']},
- {id:66,nome:'Sapo e ouriço',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:55,
+ {id:66,nome:'Sapo e ouriço',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:50,
   dica:'',
-  mapa:['...........','.s.......s.','...........','.....u.....','...........','..u.....u..','...........','...........','.....S.....','...........','...........']},
- {id:67,nome:'Sono pesado',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:90,faro:0,
+  mapa:['...........','.s.......s.','...........','.....u.....','...........','...........','...........','...........','.....S.....','...........','...........']},
+ {id:67,nome:'Sono pesado',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:230,par:100,faro:0,
   dica:'Estes não acordam por nada. Espetam do mesmo jeito.',
-  mapa:['...........','..c.u.c.u..','...u.....c.','...........','...........','...........','...........','.....S.....','...........']},
- {id:68,nome:'Mata fechada',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:85,
+  mapa:['...........','...........','..c.u.c.u..','...u.....c.','...........','...........','...........','...........','.....S.....','...........']},
+ {id:68,nome:'Mata fechada',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:3},periodo:225,par:90,
   dica:'',
   mapa:['...........','.c...u...g.','...........','..##...##..','...........','.u...s...u.','...........','..##...##..','...........','...........','...........','.....S.....','...........']},
- {id:69,nome:'Ardida',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:225,par:15,pimentas:1,ardor:32,
+ {id:69,nome:'Ardida',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:225,par:20,pimentas:1,ardor:32,
   dica:'Quem está ardendo não sente espinho.',
   mapa:['...........','...........','..u.....u..','...........','...........','...........','...........','...........','...........','...........','...........','.....S.....','...........']},
- {id:70,nome:'O porco-espinho',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:4},periodo:225,par:50,pimentas:1,ardor:26,
+ {id:70,nome:'O porco-espinho',dir:'R',len:5,frutas:3,meta:{tipo:'abracos',n:6},periodo:225,par:50,pimentas:1,ardor:26,
   dica:'Ele também quer.',
-  mapa:['.u.......u.','...........','...........','...........','....U......','...........','...........','...........','...........','.....u.....','...........','.....S.....','...........']},
+  mapa:['.u.......u.','...........','...........','...........','....U......','...........','.c......g..','...........','...........','.....u.....','...........','.....S.....','...........']},
  {id:71,nome:'Os pombinhos',dir:'R',len:7,frutas:2,meta:{tipo:'abracos',n:2},periodo:235,par:15,
   dica:'Casal só vale junto: os dois na mesma volta.',
   mapa:['...........','...........','...........','....ww.....','...........','...........','...........','.......S...','...........']},
@@ -534,27 +535,27 @@ const FASES=[
  {id:73,nome:'Cada um de um lado',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'Pombo abraçado sozinho voa para junto do par.',
   mapa:['...........','.....w.....','...........','...........','.#########.','...........','...........','.....w.....','...........','.....S.....','...........']},
- {id:74,nome:'Dois casais',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:230,par:50,
+ {id:74,nome:'Dois casais',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:230,par:45,
   dica:'',
   mapa:['...........','.w.......x.','...........','...........','...........','...........','...........','.x.......w.','...........','.....S.....','...........']},
- {id:75,nome:'Namoro no portão',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:15,
+ {id:75,nome:'Namoro no portão',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'Tem casal que namora no portão. O portão espera.',
   mapa:['...........','...#####...','...#.w.#...','...#...#...','...##A##...','...........','...........','.....w.....','...........','.....S.....','...........']},
- {id:76,nome:'Segurando vela',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
+ {id:76,nome:'Segurando vela',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'O ouriço também queria ir junto.',
   mapa:['...........','.w.......w.','...........','.....u.....','...........','...........','...........','...........','.....S.....','...........','...........']},
  {id:77,nome:'A ilha',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:75,
-  dica:'Pombo não nada.',
+  dica:'Pombo não nada, mas voa.',
   mapa:['...........','...........','...~~~.....','...~w~.....','...~~~.....','...........','...........','.......w...','...........','.....S.....','...........']},
- {id:78,nome:'Três casais',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:6},periodo:225,par:105,
+ {id:78,nome:'Três casais',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:6},periodo:225,par:115,
   dica:'',
   mapa:['...........','.w...x...y.','...........','...##.##...','...........','...........','.y...w...x.','...........','...##.##...','...........','...........','.....S.....','...........']},
- {id:79,nome:'Baile',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:100,
+ {id:79,nome:'Baile',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:5},periodo:225,par:105,
   dica:'',
   mapa:['...........','.w...g...x.','...........','..##...##..','...........','.....u.....','...........','..##...##..','...........','.x.......w.','...........','.....S.....','...........']},
- {id:80,nome:'O pavão',dir:'R',len:6,frutas:3,meta:{tipo:'abracos',n:4},periodo:225,par:70,
-  dica:'Ele não sai do lugar. Ela foge de você.',
-  mapa:['.......~~~.','.......~q~.','.......~~~.','...........','...........','....Q......','...........','...........','.w.......w.','...........','...........','.....S.....','...........']},
+ {id:80,nome:'O pavão',dir:'R',len:6,frutas:3,meta:{tipo:'abracos',n:4},periodo:225,par:130,
+  dica:'Ele não sai do lugar. Ela voa até ele e foge de você.',
+  mapa:['......~~~..','......~q~..','......~~~..','...........','...........','....Q......','...........','...........','.w.......w.','...........','...........','.....S.....','...........']},
  {id:81,nome:'O riacho',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:6},periodo:235,par:20,
   dica:'Tronco é ponte. Com você em cima, ele espera.',
   mapa:['...........','...........','...........','...........','>>==>>>>==>','...........','...........','...........','.....S.....','...........']},
@@ -567,24 +568,24 @@ const FASES=[
  {id:84,nome:'Galinha na margem',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,
   dica:'',
   mapa:['...........','..g.....g..','...........','...........','<<==<<<==<<','...........','...........','...........','.....S.....','...........','...........']},
- {id:85,nome:'Correnteza',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:20,tronco:1,
+ {id:85,nome:'Correnteza',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:45,tronco:1,
   dica:'Aqui a água tem pressa.',
-  mapa:['...........','..c.....c..','...........','...........','>>==>>>>==>','...........','...........','...........','.....S.....','...........','...........']},
+  mapa:['...........','..s.....g..','...........','...........','>>==>>>>==>','...........','...........','...........','.....S.....','...........','...........']},
  {id:86,nome:'Rio largo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:25,
   dica:'Dois troncos lado a lado fazem uma ponte.',
   mapa:['...........','..c.....c..','...........','>>==>>>==>>','<<==<<<==<<','...........','...........','...........','.....S.....','...........','...........']},
- {id:87,nome:'Por baixo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:105,
+ {id:87,nome:'Por baixo',dir:'R',len:5,frutas:2,meta:{tipo:'abracos',n:2},periodo:230,par:45,
   dica:'Buraco de tatu passa por baixo do riacho.',
-  mapa:['...........','..c..1..s..','...........','...........','>>>==>>>>>>','...........','...........','.....1.....','...........','.....S.....','...........']},
- {id:88,nome:'Cada um numa margem',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:145,
-  dica:'Pombo não nada. Mas voa.',
-  mapa:['...........','..w.....x..','...........','...........','>>==>>>>==>','...........','...........','...........','<==<<<<==<<','...........','..x.....w..','.....S.....','...........']},
- {id:89,nome:'Enchente',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:45,
+  mapa:['...........','..c..1..s..','...........','...........','...........','...........','>>>==>>>>>>','...........','...........','.....1.....','...........','.....S.....','...........']},
+ {id:88,nome:'Cada um numa margem',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:65,
+  dica:'Dois riachos, dois casais. Quem voa não precisa de tronco.',
+  mapa:['...........','..w.....x..','...........','...........','>===>>>===>','...........','...........','...........','<===<<<===<','...........','..x.....w..','.....S.....','...........']},
+ {id:89,nome:'Enchente',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:4},periodo:225,par:40,
   dica:'Três riachos. Sem pressa em cima do tronco.',
-  mapa:['...........','..c.....c..','...........','>>==>>>>==>','...........','..c.....g..','...........','<==<<<<==<<','...........','...........','>>>==>>>==>','.....S.....','...........']},
- {id:90,nome:'A prima',dir:'R',len:6,frutas:3,meta:{tipo:'abracos',n:1},periodo:225,par:100,
+  mapa:['...........','..c.....c..','...........','>===>>>===>','...........','..c.....g..','...........','<===<<<===<','...........','...........','>>===>>===>','...........','.....S.....','...........']},
+ {id:90,nome:'A prima',dir:'R',len:6,frutas:3,meta:{tipo:'abracos',n:1},periodo:225,par:65,
   dica:'A prima não sai da água. E não passa por baixo de você.',
-  mapa:['...........','...........','...........','...........','####.......','>ZZZZ>>==>>','...........','...........','...........','...........','...........','.....S.....','...........']},
+  mapa:['...........','...........','...........','...........','####.......','>ZZZZ>>===>','####.......','...........','...........','...........','...........','.....S.....','...........']},
  {id:91,nome:'O terreiro',dir:'R',len:4,frutas:3,meta:{tipo:'frutas',n:10},periodo:230,par:45,
   dica:'O maior quintal de todos. Cabe tudo o que você já viu.',
   mapa:['...........','...........','...........','####A######','...........','...........','...........','>>==>>>==>>','...........','...........','...........','...........','...........','.....S.....','...........']},
@@ -1303,7 +1304,8 @@ function moveBichos(s,ev){
           const qx=x+i,qy=y+j;if(qx<0||qy<0||qx>=W||qy>=H)return false;
           const o=occ[qy*W+qx];if(!o)continue;
           if(o===4){if(qx>=b.x&&qx<b.x+w&&qy>=b.y&&qy<b.y+w)continue;return false}
-          if(o===2){if(plano)continue;return false}
+          /* 2 é a Jujuba, mas também a casa de toca grande (s.pedra): essa segue adiante e quem decide é `dele` */
+          if(o===2&&s.pedra[qy*W+qx]!==2){if(plano)continue;return false}
           if(dele(qx,qy)&&(plano||!naCobra(qx,qy)))continue;
           return false;
         }
@@ -2478,7 +2480,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOLOJA='1.0.0',VERSAOJOGO='41'; /* versão (muda quando o estúdio decide) e compilação (sobe a cada entrega) */
+const VERSAOLOJA='1.0.0',VERSAOJOGO='44'; /* versão (muda quando o estúdio decide) e compilação (sobe a cada entrega) */
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOLOJA+' ('+VERSAOJOGO+')';
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -2877,15 +2879,19 @@ function acaba(){
   const lg=S.cfg.semfim?null:lugarDe(S.cfg.id),pl=lg?Sim.LUGARES[Sim.LUGARES.indexOf(lg)+1]:null,tinhaLugar=!!pl&&Sim.liberada(SV,pl.fases[0],false);
   const r=Sim.registra(SV,S),nov=Sim.trofeus(SV,S);
   if(!S.cfg.semfim){const k=S.cfg.id+(noiteAgora?'n':'');derrotas[k]=fim==='morreu'?(derrotas[k]||0)+1:0}
-  if(S.cfg.semfim&&!S.cfg.dia&&SV.semfim.jogos===1&&!SV.dia.dias)avisa('Abriu o Quintal do dia');
+  if(S.cfg.semfim&&!S.cfg.dia&&SV.semfim.jogos===1&&!SV.dia.dias)avisa('Liberou o Quintal do dia');
   salva();trofeusNovos(nov);if(S.cfg.semfim)placar();
   /* dois finais: a capivara abre a noite; o jacaré fecha a Lagoa */
   let final='';
   if(fim==='venceu'&&!eraFeita&&!noiteAgora){
     const id=S.cfg.id;
-    if(id===6)avisa('Abriu o Sem fim');
+    /* o que a vitória liberou sai no aviso do topo, com o mesmo verbo dos modos fechados da tela inicial.
+       A noite também avisa (desde a compilação 42): o cartão da capivara só dizia "De noite tem mais." */
+    const veioNoite=!tinhaNoite&&Sim.noiteAberta(SV);
+    if(id===6)avisa('Liberou o Sem fim');
+    if(veioNoite)avisa('Liberou a noite');
     if(pl&&!tinhaLugar&&Sim.aberta(SV,pl.fases[0],false,completo()))avisa('Novo lugar: '+pl.nome);
-    if(!tinhaNoite&&Sim.noiteAberta(SV))final='noite';
+    if(veioNoite)final='noite';
     else if(id===24)final='tudo';
     else if(id===50)final='horta';
     else if(id===60)final='curral';
