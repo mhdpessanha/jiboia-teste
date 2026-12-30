@@ -319,7 +319,7 @@ const FASES=[
   dica:'Jiboia abraça. Dê a volta no caramujo até fechar.',
   mapa:['...........','...........','...........','...........','.....c.....','...........','...........','.......S...','...........']},
  {id:4,nome:'Abraço curto',dir:'R',len:4,frutas:2,meta:{tipo:'abracos',n:1},periodo:270,par:20,
-  dica:'Curta demais para abraçar? Coma laranjas.',
+  dica:'O abraço é do tamanho dela. Curta demais? Coma laranjas.',
   mapa:['...........','...........','...........','.......c...','...........','...........','...S.......','...........','...........']},
  {id:5,nome:'A galinha',dir:'R',len:6,frutas:2,meta:{tipo:'abracos',n:1},periodo:250,par:15,
   dica:'A galinha não para quieta. Faça uma volta maior.',
@@ -1035,7 +1035,10 @@ function repoe(s,ev){
 
 /* O abraço: todo espaço pequeno que a cobra fecha (sozinha ou com ajuda de cerca e pedra) e que não seja maior
    que ela. Bicho e fruta lá dentro são abraçados. Água não fecha nada: é por ela que a pata escapa. Para abraçar
-   quem está na água, só fechando a água inteira. */
+   quem está na água, só fechando a água inteira.
+   LARGO: volta fechada grande demais, com bicho dentro, não é abraço, e a tela avisa ("folgado demais"). O aviso só
+   sai quando passou perto: espaço de até LARGO vezes o tamanho dela, e de até um terço do quintal. */
+const LARGO=3;
 function abracos(s,ev){
   if(!s.bichos.length&&!s.frutas.length&&!s.vagas.length)return;
   const W=s.W,H=s.H,N=W*H,g=new Int16Array(N),gr=g,c=s.cobra;
@@ -1063,8 +1066,21 @@ function abracos(s,ev){
   const dentro=b=>{for(const k of casas(b)){const v=g[k.y*W+k.x];if(v<=0||!fech[v])return false}return true};
   for(let ci=0;ci<comps.length;ci++){
     if(ci===maior)continue;
-    const cp=comps[ci];if(!cp.toca||cp.cel.length>c.length)continue;
+    const cp=comps[ci];if(!cp.toca)continue;
     const id=ci+1,bs=[],fs=[];
+    /* Grande demais: nada muda na partida, só sai o acontecimento, um por fechada (largo guarda até que passo o
+       bicho esteve cercado, como o preso do ouriço). Quem espeta não conta: ali o abraço não valeria de todo jeito. */
+    if(cp.cel.length>c.length){
+      if(cp.cel.length<=Math.min(LARGO*c.length,N/3)){
+        const lb=s.bichos.filter(b=>{if(espeta(b)&&!(s.pimenta>0))return false;for(const k of casas(b))if(g[k.y*W+k.x]!==id)return false;return true});
+        if(lb.length){
+          const novo=lb.some(b=>b.largo!==s.tick);
+          for(const b of lb)b.largo=s.tick+1;
+          if(novo)ev.push({t:'largo',cel:cp.cel,sobra:cp.cel.length-c.length,bichos:lb.map(b=>({id:b.id,x:b.x,y:b.y,w:b.w}))});
+        }
+      }
+      continue;
+    }
     for(const b of s.bichos){
       let ok=true;
       for(const k of casas(b))if(g[k.y*W+k.x]!==id){ok=false;break}
@@ -1669,7 +1685,7 @@ const gesto={
   solta(g,x,y,t){return gesto.move(g,x,y,t,true)}
 };
 
-return{VERSAO,REGRAS,regraDoDia,sequencia,diaBrasilia,placares,SUSTO,SUSTO1,PACIENCIA,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,devagar,
+return{VERSAO,REGRAS,regraDoDia,sequencia,diaBrasilia,placares,SUSTO,SUSTO1,PACIENCIA,LARGO,DIRS,OPP,FASES,LUGARES,ORDEM,num,seguinte,SEMFIM,TROFEUS,fase,doDia,cria,passo,vira,periodo,graca,CALOURO,meta,par,estrelas,clona,refaz,duvida,sai,assusta,folga,FOLGA,devagar,
   novoSave,migra,feita,liberada,GRATIS,paga,aberta,terminou,noiteAberta,FIMDODIA,totalEstrelas,registra,trofeus,ganha,tempos,estat,leTempos,bichoEm,portalEm,casas,porteira,PORT,espeta,gesto};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
@@ -2462,7 +2478,7 @@ $('b-jurema').onclick=()=>{
 
 /* ---------- Partida ---------- */
 /* ---------- Ajustes: som, vibração (onde existe) e créditos ---------- */
-const VERSAOLOJA='1.0.0',VERSAOJOGO='40'; /* versão (muda quando o estúdio decide) e compilação (sobe a cada entrega) */
+const VERSAOLOJA='1.0.0',VERSAOJOGO='41'; /* versão (muda quando o estúdio decide) e compilação (sobe a cada entrega) */
 function abreAjustes(){
   mostra('t-ajustes');$('aj-versao').textContent=VERSAOLOJA+' ('+VERSAOJOGO+')';
   $('aj-lista').innerHTML='<button class="linha" data-a="som"><div><b>Som</b><span>'+NOMESOM[SV.som]+'</span></div><em>Mudar</em></button>'+
@@ -2793,6 +2809,14 @@ function evento(e){
     if(b){const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});Som.fx('esbarra',300);texto(p.x,p.y-U*.9,b.t==='pavao'?'e ela?':'sozinho, não!','#fff');
       if(b.t==='pavao'){lequeAte=agora+1600;fala(sorte(['Sem ela eu não vou.','E a plateia?']),p.x,p.y-U*.5,{espera:.3})}}
   }
+  /* volta fechada grande demais para ser abraço: o espaço pisca em branco e o bicho ganha um "folgado demais!".
+     É só aviso: não é susto, não treme e não vibra. */
+  else if(e.t==='largo'){
+    flashes.push({cel:e.cel,v:0,vm:1,largo:1});Som.fx('esbarra',400);
+    /* o texto fica em cima do bicho, mas sem sair do quintal: perto da cerca ele saía cortado */
+    const b=e.bichos[0],p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2}),m=U*2.3;
+    texto(Math.max(PAD+m,Math.min(PAD+S.W*U-m,p.x)),Math.max(PAD+U*.9,p.y-U*.8),'folgado demais!','#fff');
+  }
   else if(e.t==='espeta'){
     Som.fx('espeta');vibra('susto');treme=Math.max(treme,.4);texto(h.x,h.y-U*.7,'ai!','#FFD9C9');
     for(const b of e.bichos){const p=PX({x:b.x+(b.w-1)/2,y:b.y+(b.w-1)/2});solta('po',p.x,p.y,7*b.w,{cor:'#F1E3C2',v:80,vm:.45,tam:.07})}
@@ -2817,7 +2841,7 @@ function depoisDoPasso(ev){
    Refeito, o passo pode mudar o que um bicho fez: o sapo pula com a cabeça a duas casas, e com a virada ela pode nem
    chegar lá. Por isso os bichos em dúvida (Sim.duvida) esperam a janela fechar para se mexer e fazer barulho: duv
    guarda os números deles e tarde, os acontecimentos que ficaram para depois. */
-const JANELA=.45,MEXE={anda:1,pulo:1,tatu:1,sai:1,entra:1,desiste:1,porteira:1,boi:1,tronco:1,ponte:1,nada:1,pata:1,volta:1};
+const JANELA=.45,MEXE={anda:1,pulo:1,tatu:1,sai:1,entra:1,desiste:1,porteira:1,boi:1,tronco:1,ponte:1,nada:1,pata:1,volta:1,largo:1};
 let antesPasso=null,desvio=null,duv=[],tarde=null,virou=false,segura=false;
 const perAgora=()=>Sim.periodo(S)*(desvio?desvio.estica:1);
 function tique(){
@@ -2828,8 +2852,10 @@ function tique(){
   antesPasso=guarda&&reto&&S.moveu&&S.status==='jogo'&&S.dir===dirA&&!S.cobra[0].de&&ev.every(e=>MEXE[e.t])?guarda:null;
   if(tarde)for(const e of tarde)evento(e);
   duv=antesPasso?Sim.duvida(antesPasso,S):[];
-  tarde=duv.length?ev.filter(e=>duv.indexOf(e.id)>=0):null;
-  depoisDoPasso(tarde?ev.filter(e=>duv.indexOf(e.id)<0):ev);
+  /* o aviso de volta folgada também espera a janela fechar: se a virada refizer o passo, a volta pode nem ter fechado */
+  const espera=e=>duv.indexOf(e.id)>=0||(!!antesPasso&&e.t==='largo');
+  tarde=ev.some(espera)?ev.filter(espera):null;
+  depoisDoPasso(tarde?ev.filter(e=>!espera(e)):ev);
 }
 function viraNaCasa(d){
   if(!antesPasso||desvio||S.fila.length||d===S.dir||d===Sim.OPP[S.dir])return false;
@@ -2841,7 +2867,7 @@ function viraNaCasa(d){
   S=T;antesPasso=null;acc=0;virou=true;duv=[];tarde=null;
   /* novos: os bichos em dúvida ainda não tinham se mexido na tela; no passo refeito começam do zero */
   desvio={cab,k0,novos,estica:Math.max(1,Math.hypot(alvo.x-cab.x,alvo.y-cab.y)/U)};
-  depoisDoPasso(ev.filter(e=>!MEXE[e.t]||novos.indexOf(e.id)>=0)); /* os outros já fizeram barulho neste passo */
+  depoisDoPasso(ev.filter(e=>!MEXE[e.t]||e.t==='largo'||novos.indexOf(e.id)>=0)); /* os outros já fizeram barulho neste passo */
   return true;
 }
 function acaba(){
@@ -3107,7 +3133,7 @@ function desenhaJogo(dt){
   const per=perAgora(),k=PASSO||esperando?1:Math.min(1,acc/per),kr=desvio?desvio.k0+(1-desvio.k0)*k:k,kb=kr*kr*(3-2*kr);
   /* espaço abraçado: pisca em rosa */
   for(const f of flashes){
-    const a=1-f.v/f.vm;c.fillStyle='rgba(236,100,133,'+(.55*a).toFixed(3)+')';
+    const a=1-f.v/f.vm;c.fillStyle=f.largo?'rgba(255,255,255,'+(.5*a).toFixed(3)+')':'rgba(236,100,133,'+(.55*a).toFixed(3)+')';
     for(const i of f.cel){const x=i%S.W,y=(i-x)/S.W;rr(c,PAD+x*U+2,PAD+y*U+2,U-4,U-4,U*.2);c.fill()}
   }
   for(const f of S.frutas){

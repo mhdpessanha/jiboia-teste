@@ -1,10 +1,12 @@
 # Enrolada · versão de teste
 
-Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **1.0.0, compilação 40**.
+Jogo de cobrinha feito para o dedo. A Jujuba é uma jiboia, e jiboia abraça: coma laranjas para crescer e feche voltas em torno dos bichos para abraçá-los. Esta é a versão de teste **1.0.0, compilação 41**.
 
-Novidades da compilação 40: um acerto de texto na tela inicial. Nos dois modos ainda fechados, a frase do cadeado passou a falar em liberar: "Libera depois da fase 6" e "Jogue o Sem fim para liberar". Nada mais mudou.
+Novidades da compilação 41: o abraço que não conta agora avisa. Quando a volta fecha em torno de um bicho mas sobra espaço demais lá dentro, o espaço pisca em branco e aparece "folgado demais!": antes não acontecia nada, e parecia defeito. A regra é a de sempre: o espaço fechado não pode ter mais casas do que a Jujuba tem gomos. A dica da quarta fase passou a dizer isso: "O abraço é do tamanho dela." Nenhuma fase mudou.
 
-Antes, na compilação 39: a tela inicial virou o lugar de escolher o que jogar. Fases, Sem fim e Quintal do dia ficam à mão logo na abertura, e embaixo deles os botões de Álbum, Ajustes e Som (e o de Ranking, no app do iPhone). Sem fim e Quintal do dia aparecem desde o começo: fechados, com um cadeado e a frase que diz como abrir. O mapa ficou só com as fases e ganhou um botão de voltar. No fim de uma partida de Sem fim ou de Quintal do dia, o botão "Início" leva de volta a essa tela.
+Antes, na compilação 40: um acerto de texto na tela inicial. Nos dois modos ainda fechados, a frase do cadeado passou a falar em liberar: "Libera depois da fase 6" e "Jogue o Sem fim para liberar". Nada mais mudou.
+
+Na compilação 39: a tela inicial virou o lugar de escolher o que jogar. Fases, Sem fim e Quintal do dia ficam à mão logo na abertura, e embaixo deles os botões de Álbum, Ajustes e Som (e o de Ranking, no app do iPhone). Sem fim e Quintal do dia aparecem desde o começo: fechados, com um cadeado e a frase que diz como abrir. O mapa ficou só com as fases e ganhou um botão de voltar. No fim de uma partida de Sem fim ou de Quintal do dia, o botão "Início" leva de volta a essa tela.
 
 Na compilação 38: o app ganhou a tela do jogo completo. No app para celular, as 30 primeiras fases são grátis, sem prazo, e uma compra única libera as outras 70, sem assinatura e sem anúncio. Quem testa pelo TestFlight também vê essa tela: a compra lá é de teste e nada é cobrado, mesmo com o preço na tela. Quem já tinha passado da fase 30 encontra as seguintes trancadas até fazer a compra de teste; as estrelas e os recordes ficam guardados e voltam na hora. Por este site nada muda: o jogo continua todo aberto.
 
